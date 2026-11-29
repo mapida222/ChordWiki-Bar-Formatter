@@ -2,6 +2,7 @@ import {selectConversionFile} from './conversion-file-selection.js';
 import { LAYOUT_KEY, normalizeLayout } from './conversion-layout-state.js';
 import {convertChordTube,validateChordTubeData,parseChordTubeJson} from './chordtube-converter.js';
 import {sampleData} from './chordtube-sample.js';
+import {parseChordTubeHtml} from './chordtube-html.js';
 import {apiBase,requestChordTube,validateChordTubeUrl} from './chordtube-api.js';
 import {bindOutputHighlight} from './conversion-syntax.js';
 
@@ -133,28 +134,29 @@ async function refreshQuota(){
   try{const q=await requestChordTube('/quota');if(![q.used,q.limit,q.remaining,q.interval].every(n=>Number.isFinite(n)&&n>=0))throw Error();quotaAvailable=true;$('tube-quota').textContent=`本日あと${q.remaining}回`;$('tube-quota-detail').textContent=`${q.used} / ${q.limit}回使用 · 日本時間0時リセット · 取得間隔${q.interval}秒。同じ曲は同一サーバープロセスで10分間隔です。`;$('tube-connection').textContent=q.scope==='local-preview'?'URL取得・HTML解析は、このPCのローカルサーバーで処理します。取得上限はこの検証版独自の設定です。':'URL・HTML本文は、設定された取得・解析サーバーへ送信されます。';}
   catch{quotaAvailable=false;$('tube-quota').textContent='利用回数・取得間隔を確認できないため、URL取得を停止しています。';$('tube-connection').textContent='HTMLファイルの解析は利用できます。利用回数の記録を確認したあと「接続を確認」を押してください。';}
  }
- catch{apiConnected=false;quotaAvailable=false;$('tube-quota').textContent='URL取得・HTML解析は利用できません（サーバー未接続）。JSON・サンプルは利用できます。';$('tube-connection').textContent='取得・解析サーバーに接続できません。起動ファイルでローカル検証版を起動し「接続を確認」を押してください。サンプルは利用できます。';}
+ catch{apiConnected=false;quotaAvailable=false;$('tube-quota').textContent='URLからの読み込みは現在利用できません。保存したHTMLファイルで変換できます。';$('tube-connection').textContent='保存したHTML・JSONはブラウザ内で変換します。ファイルの送信や曲ページへの再取得は行いません。';}
  finally{checkingConnection=false;$('tube-reconnect').hidden=apiConnected&&quotaAvailable;updateApiControls();}
 }
 function updateApiControls(){
+ tubePanel.classList.toggle('api-unavailable',!apiConnected||!quotaAvailable);
  $('tube-fetch').disabled=tubeBusy||!apiConnected||!quotaAvailable;
- $('tube-file').disabled=tubeBusy||!apiConnected;
- $('tube-file').closest('label').setAttribute('aria-disabled',String(tubeBusy||!apiConnected));
+ $('tube-file').disabled=tubeBusy;
+ $('tube-file').closest('label').setAttribute('aria-disabled',String(tubeBusy));
 }
 async function loadTube(endpoint,body,label){
  if(tubeBusy)return;tubeBusy=true;const revision=++tubeRevision;$('tube-fetch').disabled=true;$('tube-file').disabled=true;tubeStatus('取得・解析中…');
- try{const data=await requestChordTube(endpoint,body);if(revision!==tubeRevision)return;if(setTubeData(data,label))tubeUi?.setSourceUrl(endpoint==='/fetch'?body.url:null);}
+ try{const data=endpoint==='/parse'?parseChordTubeHtml(body.html):await requestChordTube(endpoint,body);if(revision!==tubeRevision)return;if(setTubeData(data,label))tubeUi?.setSourceUrl(endpoint==='/fetch'?body.url:null);}
  catch(e){if(revision===tubeRevision)tubeStatus(e.message+' 前の結果は保持しています。',true);}
- finally{tubeBusy=false;updateApiControls();refreshQuota();}
+ finally{tubeBusy=false;updateApiControls();if(endpoint==='/fetch')refreshQuota();}
 }
 updateApiControls();
-if(apiBase===null){$('tube-connection').textContent='取得・HTML解析サーバーが未設定です。サンプルは利用できます。';$('tube-fetch').title='取得サーバーが未接続です';$('tube-file').closest('label').title='HTML解析サーバーが未接続です';}
+if(apiBase===null){$('tube-quota').textContent='URLからの読み込みは現在利用できません。保存したHTMLファイルで変換できます。';$('tube-connection').textContent='保存したHTML・JSONはブラウザ内で変換します。';}
 else{$('tube-connection').textContent='ローカルの取得・解析サーバーに接続しています…';refreshQuota();}
 $('tube-reconnect').addEventListener('click',refreshQuota);
 $('tube-fetch').addEventListener('click',()=>{try{loadTube('/fetch',{url:validateChordTubeUrl($('tube-url').value.trim())},'変換完了');}catch(e){tubeStatus(e.message,true);}});
 $('tube-sample').addEventListener('click',()=>{tubeRevision++;setTubeData(structuredClone(sampleData),'自作サンプル（ライブ取得ではありません）');});
-$('tube-paste-convert').addEventListener('click',()=>{try{const text=$('tube-paste').value;if(text.trimStart().startsWith('<')){if(!apiConnected)throw Error('HTML解析用のローカルサーバーに接続してください。JSONは接続なしで変換できます。');if(new TextEncoder().encode(text).length>5_000_000)throw Error('HTMLは5MB以下にしてください。');loadTube('/parse',{html:text},'貼り付けたHTMLをローカルで変換しました');return;}const data=parseChordTubeJson(text);tubeRevision++;setTubeData(data,'貼り付けたJSONを端末内で変換しました');}catch(e){tubeStatus(e.message+' 前の結果は保持しています。',true);}});
-async function loadTubeFiles(files){try{const file=selectConversionFile(files,'html');if(!file)return;if(tubeBusy)throw Error('取得・解析が終わるまでお待ちください。');if(!apiConnected)throw Error('HTML解析用のローカルサーバーに接続してください。');if(file.size>5_000_000)throw Error('HTMLファイルは5MB以下にしてください。');const filename=$('ct-filename');if(filename){filename.textContent=file.name;filename.hidden=false;}if($('ct-file-error'))$('ct-file-error').hidden=true;await loadTube('/parse',{html:await file.text()},'HTML解析成功');}catch(e){tubeStatus(e.message,true);if($('ct-file-error')){$('ct-file-error').textContent=e.message;$('ct-file-error').hidden=false;}}finally{$('tube-file').value='';}}
+$('tube-paste-convert').addEventListener('click',()=>{try{const text=$('tube-paste').value;if(text.trimStart().startsWith('<')){loadTube('/parse',{html:text},'貼り付けたHTMLをブラウザ内で変換しました');return;}const data=parseChordTubeJson(text);tubeRevision++;setTubeData(data,'貼り付けたJSONを端末内で変換しました');}catch(e){tubeStatus(e.message+' 前の結果は保持しています。',true);}});
+async function loadTubeFiles(files){try{const file=selectConversionFile(files,'html');if(!file)return;if(tubeBusy)throw Error('取得・解析が終わるまでお待ちください。');if(file.size>5_000_000)throw Error('HTMLファイルは5MB以下にしてください。');const filename=$('ct-filename');if(filename){filename.textContent=file.name;filename.hidden=false;}if($('ct-file-error'))$('ct-file-error').hidden=true;await loadTube('/parse',{html:await file.text()},'保存したHTMLをブラウザ内で変換しました');}catch(e){tubeStatus(e.message,true);if($('ct-file-error')){$('ct-file-error').textContent=e.message;$('ct-file-error').hidden=false;}}finally{$('tube-file').value='';}}
 $('tube-file').addEventListener('change',()=>loadTubeFiles($('tube-file').files));
 document.addEventListener('chordtube-file-drop',e=>loadTubeFiles(e.detail));
 $('tube-copy').addEventListener('click',async()=>{try{await navigator.clipboard.writeText($('tube-output').value);tubeStatus('コピーしました。');}catch{tubeStatus('コピーできませんでした。出力を選択してコピーしてください。',true);}});
