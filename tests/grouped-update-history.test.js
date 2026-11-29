@@ -1,4 +1,4 @@
-const assert=require('node:assert/strict'),fs=require('node:fs'),path=require('node:path');const root=path.join(__dirname,'..');const html=fs.readFileSync(path.join(root,'index.html'),'utf8');const historyMarkup=html.slice(html.indexOf('class="header-notice-history"'),html.indexOf('id="header-notice-status"'));assert.equal((historyMarkup.match(/class="header-notice-entry"/g)||[]).length,23,'retain 22 historical entries and one new page announcement');assert.equal((historyMarkup.match(/class="header-notice-group"/g)||[]).length,12);assert.equal((historyMarkup.match(/datetime="2026-11-24"/g)||[]).length,1);assert.match(historyMarkup,/新規譜面の貼り付け時に移調設定をリセットするように変更/);assert.match(historyMarkup,/英単語の途中にハイフンや小節線が挿入される問題を修正/);const menu=html.slice(html.indexOf('id="conversion-menu"'),html.indexOf('id="header-realtime-editor"'));assert(menu.indexOf('tab=chordtube')<menu.indexOf('tab=musicxml'),'ChordTube must be first in the conversion dropdown');
+const assert=require('node:assert/strict'),fs=require('node:fs'),path=require('node:path');const root=path.join(__dirname,'..');const html=fs.readFileSync(path.join(root,'index.html'),'utf8');const historyMarkup=html.slice(html.indexOf('class="header-notice-history"'),html.indexOf('id="header-notice-status"'));assert.equal((historyMarkup.match(/class="header-notice-entry"/g)||[]).length,22,'retain the 22 published historical entries');assert.equal((historyMarkup.match(/class="header-notice-group"/g)||[]).length,11);assert.equal((historyMarkup.match(/datetime="2026-11-24"/g)||[]).length,1);assert.match(historyMarkup,/新規譜面の貼り付け時に移調設定をリセットするように変更/);assert.match(historyMarkup,/英単語の途中にハイフンや小節線が挿入される問題を修正/);const menu=html.slice(html.indexOf('id="conversion-menu"'),html.indexOf('id="header-realtime-editor"'));assert(menu.indexOf('tab=chordtube')<menu.indexOf('tab=musicxml'),'ChordTube must be first in the conversion dropdown');
 
 {
   const vm = require('node:vm');
@@ -86,3 +86,5 @@ const assert=require('node:assert/strict'),fs=require('node:fs'),path=require('n
 }
 
 console.log('PASS: recovered grouped history, lazy scroll batches and ChordTube-first menu');
+
+assert(!html.includes('ChordTube変換ページを新設'),'hide the announcement until URL retrieval is available');
