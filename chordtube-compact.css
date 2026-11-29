@@ -1,0 +1,27 @@
+#panel-chordtube .tube-info-row{display:grid;grid-template-columns:88px minmax(0,1fr);gap:8px;align-items:start;padding:7px 0;margin:0;border:0;border-bottom:1px solid var(--line);border-radius:0;background:transparent;min-width:0;font-size:13px}
+#panel-chordtube .tube-row-label{font-weight:bold;padding-top:5px}#panel-chordtube .tube-row-body{display:flex;flex-wrap:wrap;align-items:center;gap:5px 12px;min-width:0}
+#panel-chordtube .tube-input-row{display:flex;flex-wrap:wrap;gap:5px 10px;align-items:center;margin:0;width:100%;min-width:0}#panel-chordtube .url-field{flex:1 1 280px;min-width:140px}#panel-chordtube .url-field input{margin:0;padding:5px 7px}
+.tube-visually-hidden{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+#panel-chordtube .tube-input-row>details[open]{flex-basis:100%;min-width:0}#panel-chordtube .tube-input-row>details[open]>summary{width:max-content}
+#panel-chordtube .tube-meta{display:flex;flex-wrap:wrap;align-items:center;gap:3px 12px;margin:0;font-size:13px;min-width:0;max-width:100%}#panel-chordtube .tube-meta h2{font-size:14px;line-height:1.5;margin:0;min-width:0;overflow-wrap:anywhere}#panel-chordtube .tube-facts{gap:3px 12px;font-size:13px}
+#panel-chordtube #tube-credits{display:block;margin:0;max-width:100%;min-width:0}#panel-chordtube #tube-credits[open]{flex-basis:100%}#panel-chordtube #tube-credits>a{font-size:13px}
+#panel-chordtube .tube-duration{display:flex;align-items:center;gap:0;flex-wrap:nowrap}#panel-chordtube .tube-duration>span{margin-right:6px}#panel-chordtube .tube-duration button{border-radius:0;white-space:nowrap}#panel-chordtube .tube-duration button[aria-pressed=true]{background:var(--accent-soft);color:var(--accent);box-shadow:inset 0 -2px var(--accent)}
+#panel-chordtube .tube-converted-info{color:var(--accent);font-size:13px}#panel-chordtube .tube-duration-error{margin:0;color:var(--danger);flex-basis:100%;overflow-wrap:anywhere}#panel-chordtube .tube-duration-error:empty{display:none}
+#panel-chordtube .tube-row-body label{white-space:nowrap}#panel-chordtube button,#panel-chordtube .help-open-button{white-space:nowrap}
+#panel-chordtube #chordtube-comparison{margin-top:8px}#panel-chordtube .comparison-content,#panel-chordtube .output-text-layer{height:var(--tube-view-height,55vh);min-height:320px;flex:1 1 auto}
+#panel-chordtube .tube-warning-badge{font-size:12px;color:var(--warning-text);font-weight:normal}#panel-chordtube .tube-row-body>details{min-width:0;max-width:100%}#panel-chordtube .tube-row-body>details[open]{flex-basis:100%}#panel-chordtube .tube-row-body>details[open]>summary{width:max-content}
+#panel-chordtube .tube-important-warnings{margin:4px 0}#panel-chordtube .tube-important-warnings li{margin:4px 0}#panel-chordtube .tube-jump-status{font-size:12px;color:var(--accent);overflow-wrap:anywhere}
+#panel-chordtube .tube-source-selected{outline:2px solid var(--accent);outline-offset:-2px;background:var(--accent-soft)}#panel-chordtube .tube-output-selected{color:inherit;background:var(--accent-soft);box-shadow:inset 0 -2px var(--accent)}
+#panel-chordtube .tube-warning-table button{margin-left:8px}#panel-chordtube .tube-row-body details .converter-lead{white-space:normal}#panel-chordtube #tube-status{font-size:12px;margin:0}
+@media(max-width:700px){#panel-chordtube .tube-info-row{grid-template-columns:72px minmax(0,1fr);gap:5px}#panel-chordtube .url-field{flex-basis:130px;min-width:90px}#panel-chordtube .tube-input-row{gap:5px}#panel-chordtube .tube-row-body{gap:5px 9px}#panel-chordtube .comparison-content,#panel-chordtube .output-text-layer{height:45vh;min-height:300px}}
+
+/* First-use guidance follows the existing has-result state; no saved state. */
+#panel-chordtube .tube-first-use{margin:10px 0 12px;font-size:14px}
+#panel-chordtube .tube-first-use p{margin:0 0 8px;line-height:1.7}
+#panel-chordtube .tube-first-use-actions{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+#panel-chordtube #tube-url-hint{flex-basis:100%;margin:2px 0;font-size:13px;line-height:1.7}
+#panel-chordtube #tube-search{font-size:13px;white-space:nowrap}
+#panel-chordtube .tube-empty-output{margin-top:16px;padding:16px;border:1px dashed var(--line);border-radius:6px;min-height:180px;color:var(--muted);font-size:13px}
+#panel-chordtube .tube-empty-output p{margin:56px 0;text-align:center;line-height:1.7}
+#panel-chordtube.has-result .tube-first-use,#panel-chordtube.has-result .tube-first-use-only,#panel-chordtube.has-result .tube-empty-output{display:none}
+@media(max-width:700px){#panel-chordtube .tube-empty-output{min-height:140px}#panel-chordtube .tube-empty-output p{margin:40px 0}}

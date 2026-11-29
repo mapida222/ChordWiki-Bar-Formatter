@@ -152,6 +152,24 @@ function addHarmony(grid, harmony, position, divisions, cellsPerQuarter, warning
   return true;
 }
 
+function hasParallelTimelines(measure) {
+  const timelineKeys = new Set();
+  let hasNotes = false;
+  let hasBackup = false;
+  for (const child of Array.from(measure.children ?? [])) {
+    const name = localName(child);
+    if (name === 'note') {
+      hasNotes = true;
+      const voice = textOf(child, 'voice');
+      const staff = textOf(child, 'staff');
+      timelineKeys.add(`${staff}\u0000${voice}`);
+    } else if (name === 'backup') {
+      hasBackup = true;
+    }
+  }
+  return timelineKeys.size > 1 || (hasBackup && hasNotes);
+}
+
 function measureDuration(measure, divisions, beats, beatType) {
   const nominal = divisions * beats * (4 / beatType);
   let cursor = 0;
@@ -168,7 +186,7 @@ function measureDuration(measure, divisions, beats, beatType) {
       cursor = Math.max(0, cursor - integerOf(child, 'duration', 0));
     }
   }
-  return Math.max(nominal, maximum);
+  return hasParallelTimelines(measure) ? nominal : Math.max(nominal, maximum);
 }
 
 function defaultHyphenSpacing(beatType) {
@@ -205,7 +223,8 @@ function formatMeasure(measure) {
       if (position === halfMeasure && position < measure.cells && !measure.grid[position]) output.push(' ');
     }
   }
-  return `|${output.join('')}|`;
+  const meterChange = measure.timeChange ? `(${measure.time})` : EMPTY;
+  return `|${meterChange}${output.join('')}|`;
 }
 
 
@@ -228,6 +247,183 @@ function formatMeasureGroups(measures) {
     lines.push(joinMeasureLines(measureLines.slice(index, index + 4)));
   }
   return lines;
+}
+
+export function applyMusicXmlTimeChangeMarkers(text, measures = []) {
+  let measureIndex = 0;
+  return String(text).replace(/\|([^|\r\n]*)/gu, (match, body) => {
+    if (!body) return match;
+    const measure = measures[measureIndex];
+    const previous = measureIndex > 0 ? measures[measureIndex - 1] : null;
+    measureIndex += 1;
+    if (!measure) return match;
+    const time = String(measure.time || '');
+    const changed = Boolean(time && previous?.time && time !== previous.time);
+    const withoutExistingMarker = body.replace(/^\(\d+\/\d+\)/u, '');
+    return `|${changed ? `(${time})` : ''}${withoutExistingMarker}`;
+  });
+}
+
+function tempoBarMatches(text) {
+  return [...String(text).matchAll(/(?=(\|(?:\([^|\r\n]*\))?[^|\r\n]*\|))/gu)]
+    .map((match) => ({ index: match.index, 0: match[1] }));
+}
+
+function tempoRehearsalMarkers(text, matches) {
+  const markers = new Map();
+  for (const match of String(text).matchAll(/\{c:【[^}\r\n]+】\}/gu)) {
+    const sourceBarIndex = matches.findIndex((bar) => bar.index > match.index);
+    if (sourceBarIndex < 0) continue;
+    const current = markers.get(sourceBarIndex) || [];
+    current.push(match[0]);
+    markers.set(sourceBarIndex, current);
+  }
+  return markers;
+}
+
+function parseTempoBar(segment) {
+  const body = segment.slice(1, -1);
+  const markerMatch = /^\(([^)]+)\)/u.exec(body);
+  const marker = markerMatch ? markerMatch[1] : '';
+  const content = markerMatch ? body.slice(markerMatch[0].length) : body;
+  const events = [];
+  let position = 0;
+  for (let index = 0; index < content.length; index += 1) {
+    const character = content[index];
+    if (character === '[') {
+      const end = content.indexOf(']', index + 1);
+      if (end >= 0) {
+        const label = content.slice(index + 1, end);
+        if (label && label !== '|') events.push({ label, position });
+        index = end;
+      }
+    } else if (character === '-') {
+      position += 1;
+    } else if (character === '=') {
+      position += 0.5;
+    }
+  }
+  return { marker, events, units: position || 8 };
+}
+
+function formatTempoHyphens(units) {
+  const count = Math.max(0, Math.round(units));
+  if (!count) return '';
+  const groups = [];
+  let remaining = count;
+  while (remaining >= 4) {
+    groups.push('----');
+    remaining -= 4;
+  }
+  if (remaining) groups.push('-'.repeat(remaining));
+  return groups.join(' ');
+}
+
+function formatTempoDuration(units, useSixteenths = false) {
+  if (units <= 0) return '';
+  const doubled = Math.max(1, Math.round(units * 2));
+  if (useSixteenths || Math.abs(units - Math.round(units)) > 0.001) return '='.repeat(doubled);
+  return formatTempoHyphens(units);
+}
+
+function renderTempoBar(events, units, marker = '') {
+  const sortedEvents = events
+    .filter((event) => event.position >= 0 && event.position < units)
+    .sort((left, right) => left.position - right.position);
+  const fractionalPosition = sortedEvents.find((event) => Math.abs(event.position - Math.round(event.position)) > 0.001)?.position;
+  let output = marker ? `(${marker})` : '';
+  let position = 0;
+  for (const event of sortedEvents) {
+    if (event.position > position) {
+      output += formatTempoDuration(event.position - position, fractionalPosition !== undefined && position >= fractionalPosition);
+    }
+    output += `[${event.label}]`;
+    position = event.position;
+  }
+  output += formatTempoDuration(units - position, fractionalPosition !== undefined && position >= fractionalPosition);
+  return `|${output}|`;
+}
+
+export function scaleMusicXmlTempoMarkers(text, factor = 1) {
+  const source = String(text);
+  const numericFactor = Number(factor);
+  if (!Number.isFinite(numericFactor) || numericFactor <= 0 || numericFactor === 1) return source;
+  const matches = tempoBarMatches(source);
+  if (!matches.length) return source;
+
+  const bars = matches.map((match) => parseTempoBar(match[0]));
+  const targetUnits = bars[0].units || 8;
+  const starts = [];
+  let sourcePosition = 0;
+  bars.forEach((bar) => {
+    starts.push(sourcePosition);
+    sourcePosition += bar.units || targetUnits;
+  });
+  const mappedEvents = [];
+  bars.forEach((bar, barIndex) => {
+    bar.events.forEach((event) => {
+      mappedEvents.push({
+        label: event.label,
+        position: (starts[barIndex] + event.position) * numericFactor,
+      });
+    });
+  });
+  mappedEvents.sort((left, right) => left.position - right.position);
+  const outputBarCount = Math.max(1, Math.ceil((sourcePosition * numericFactor) / targetUnits - 0.000001));
+  const sourceRehearsalMarkers = tempoRehearsalMarkers(source, matches);
+  const outputRehearsalMarkers = new Map();
+  sourceRehearsalMarkers.forEach((markers, sourceBarIndex) => {
+    const targetBarIndex = Math.min(outputBarCount - 1, Math.floor((starts[sourceBarIndex] * numericFactor) / targetUnits));
+    outputRehearsalMarkers.set(targetBarIndex, [
+      ...(outputRehearsalMarkers.get(targetBarIndex) || []),
+      ...markers,
+    ]);
+  });
+  const outputBars = [];
+  for (let barIndex = 0; barIndex < outputBarCount; barIndex += 1) {
+    const start = barIndex * targetUnits;
+    const end = start + targetUnits;
+    const previous = [...mappedEvents].reverse().find((event) => event.position < start);
+    const events = [];
+    const hasEventAtStart = mappedEvents.some((event) => event.position === start);
+    if (previous && !hasEventAtStart) events.push({ label: previous.label, position: 0 });
+    mappedEvents
+      .filter((event) => event.position >= start && event.position < end)
+      .forEach((event) => {
+        const position = Math.round((event.position - start) * 2) / 2;
+        const last = events[events.length - 1];
+        if (last?.label === event.label && last.position === position) return;
+        if (last?.label === event.label) return;
+        events.push({ label: event.label, position });
+      });
+    const sourceBarIndex = Math.min(bars.length - 1, Math.floor(start / Math.max(1, targetUnits * numericFactor)));
+    outputBars.push(renderTempoBar(events, targetUnits, bars[sourceBarIndex]?.marker));
+  }
+
+  const firstMatch = matches[0];
+  const lastMatch = matches[matches.length - 1];
+  const leading = source.slice(0, firstMatch.index).replace(/\{c:【[^}\r\n]+】\}\s*$/u, '');
+  const trailing = source.slice(lastMatch.index + lastMatch[0].length);
+  const lines = [];
+  let group = [];
+  const flushGroup = () => {
+    if (!group.length) return;
+    lines.push(group.map((bar, barIndex) => (barIndex ? bar.slice(1) : bar)).join(''));
+    group = [];
+  };
+  for (let index = 0; index < outputBars.length; index += 1) {
+    const rehearsalMarkers = outputRehearsalMarkers.get(index) || [];
+    if (rehearsalMarkers.length) {
+      flushGroup();
+      lines.push(...rehearsalMarkers);
+    }
+    group.push(outputBars[index]);
+    if (group.length === 4) flushGroup();
+  }
+  flushGroup();
+  let result = `${leading}${lines.join('\n')}`;
+  if (trailing) result += `${/^[\r\n]/u.test(trailing) ? '' : '\n'}${trailing}`;
+  return result;
 }
 
 const ROOT_PITCH_CLASSES = { C: 0, D: 2, E: 4, F: 5, G: 7, A: 9, B: 11 };
@@ -372,6 +568,7 @@ function transformTempoMeasures(measures, tempoMode) {
         ...measure,
         number: `${measure.number}.${index + 1}`,
         rehearsal: index === 0 ? measure.rehearsal : EMPTY,
+        timeChange: index === 0 && Boolean(measure.timeChange),
         cells: measure.cells,
         grid,
         breakBefore: index === 0 ? measure.breakBefore : false,
@@ -412,10 +609,10 @@ function formatOutput(metadata, measures, tempoMode = 'normal') {
   flush();
   return lines.join('\n');
 }
-
 export function formatMusicXmlOutput(result, tempoMode = 'normal') {
   return formatOutput(result.metadata, result.measures, tempoMode);
 }
+
 function parsePart(part, partName = '') {
   const measures = [];
   const timingWarnings = [];
@@ -424,12 +621,13 @@ function parsePart(part, partName = '') {
   let beatType = 4;
   let keySignature = EMPTY;
   let previousChord = EMPTY;
+  let previousTime = EMPTY;
   let cursorTime = 0;
+  const pendingBoundaryHarmonies = [];
 
   for (const measure of childElements(part, 'measure')) {
     const measureNumber = String(measures.length + 1);
-    const attributes = firstChild(measure, 'attributes');
-    if (attributes) {
+    for (const attributes of childElements(measure, 'attributes')) {
       divisions = Math.max(1, integerOf(attributes, 'divisions', divisions));
       const time = firstChild(attributes, 'time');
       beats = Math.max(1, integerOf(time, 'beats', beats));
@@ -439,6 +637,8 @@ function parsePart(part, partName = '') {
     }
 
     const duration = measureDuration(measure, divisions, beats, beatType);
+    const time = `${beats}/${beatType}`;
+    const timeChange = Boolean(previousTime && time !== previousTime);
     const cellsPerQuarter = 2;
     const cells = Math.max(1, Math.ceil((duration / divisions) * cellsPerQuarter));
     const grid = Array.from({ length: cells }, () => EMPTY);
@@ -450,14 +650,35 @@ function parsePart(part, partName = '') {
     let cursor = 0;
     let lyrics = 0;
 
+    for (const pending of pendingBoundaryHarmonies.splice(0)) {
+      if (addHarmony(
+        grid,
+        pending.harmony,
+        0,
+        divisions,
+        cellsPerQuarter,
+        measureWarnings,
+        measureNumber,
+      )) harmonyCount += 1;
+    }
+
     for (const child of Array.from(measure.children ?? [])) {
       const name = localName(child);
       if (name === 'harmony') {
         const parsedHarmony = parseHarmony(child);
+        const position = cursor + parsedHarmony.offset;
+        const rawIndex = (position / divisions) * cellsPerQuarter;
+        if (Math.abs(rawIndex - grid.length) <= 1e-9) {
+          pendingBoundaryHarmonies.push({
+            harmony: parsedHarmony,
+            sourceMeasureNumber: measureNumber,
+          });
+          continue;
+        }
         if (addHarmony(
           grid,
           parsedHarmony,
-          cursor + parsedHarmony.offset,
+          position,
           divisions,
           cellsPerQuarter,
           measureWarnings,
@@ -494,7 +715,8 @@ function parsePart(part, partName = '') {
       key: keySignature,
       breakBefore: false,
       harmonyCount,
-      time: `${beats}/${beatType}`,
+      time,
+      timeChange,
       divisions,
       duration,
       cells,
@@ -503,8 +725,13 @@ function parsePart(part, partName = '') {
       lyrics,
       offset: cursorTime,
     });
+    previousTime = time;
     timingWarnings.push(...measureWarnings);
     cursorTime += duration / divisions;
+  }
+
+  for (const pending of pendingBoundaryHarmonies) {
+    timingWarnings.push(`小節${pending.sourceMeasureNumber}の${pending.harmony.label}は小節範囲外のため出力できません。`);
   }
 
   markSustainedKeyChanges(measures);
