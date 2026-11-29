@@ -37,5 +37,6 @@ export function normalizeStoredMusicXmlResult(saved) {
     },
     fileName: typeof saved.fileName === 'string' ? saved.fileName : '',
     fileSize: Number.isFinite(saved.fileSize) && saved.fileSize >= 0 ? saved.fileSize : 0,
+    sourceText: typeof saved.sourceText === 'string' ? saved.sourceText : '',
   };
 }

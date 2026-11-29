@@ -1,0 +1,188 @@
+{
+  "title": "単純な4コード進行",
+  "artist": "UI比較用の自作データ（実曲ではありません）",
+  "credits": {},
+  "meta": {
+    "テンポ": "120 BPM",
+    "拍子": "4/4"
+  },
+  "raw": {
+    "keys": [
+      [
+        0,
+        0,
+        "major"
+      ]
+    ]
+  },
+  "bars": [
+    {
+      "number": 1,
+      "start": 0,
+      "beats": 4,
+      "den": 4,
+      "section": "イントロ",
+      "events": [
+        {
+          "name": "C",
+          "left": 0,
+          "right": 0
+        }
+      ]
+    },
+    {
+      "number": 2,
+      "start": 4,
+      "beats": 4,
+      "den": 4,
+      "section": "イントロ",
+      "events": [
+        {
+          "name": "G",
+          "left": 0,
+          "right": 0
+        }
+      ]
+    },
+    {
+      "number": 3,
+      "start": 8,
+      "beats": 4,
+      "den": 4,
+      "section": "イントロ",
+      "events": [
+        {
+          "name": "Am",
+          "left": 0,
+          "right": 0
+        }
+      ]
+    },
+    {
+      "number": 4,
+      "start": 12,
+      "beats": 4,
+      "den": 4,
+      "section": "イントロ",
+      "events": [
+        {
+          "name": "F",
+          "left": 0,
+          "right": 0
+        }
+      ]
+    },
+    {
+      "number": 5,
+      "start": 16,
+      "beats": 4,
+      "den": 4,
+      "section": "Aメロ",
+      "events": [
+        {
+          "name": "C",
+          "left": 0,
+          "right": 0
+        }
+      ]
+    },
+    {
+      "number": 6,
+      "start": 20,
+      "beats": 4,
+      "den": 4,
+      "section": "Aメロ",
+      "events": [
+        {
+          "name": "G",
+          "left": 0,
+          "right": 0
+        }
+      ]
+    },
+    {
+      "number": 7,
+      "start": 24,
+      "beats": 4,
+      "den": 4,
+      "section": "Aメロ",
+      "events": [
+        {
+          "name": "Am",
+          "left": 0,
+          "right": 0
+        }
+      ]
+    },
+    {
+      "number": 8,
+      "start": 28,
+      "beats": 4,
+      "den": 4,
+      "section": "Aメロ",
+      "events": [
+        {
+          "name": "F",
+          "left": 0,
+          "right": 0
+        }
+      ]
+    },
+    {
+      "number": 9,
+      "start": 32,
+      "beats": 4,
+      "den": 4,
+      "section": "Aメロ",
+      "events": [
+        {
+          "name": "C",
+          "left": 0,
+          "right": 0
+        }
+      ]
+    },
+    {
+      "number": 10,
+      "start": 36,
+      "beats": 4,
+      "den": 4,
+      "section": "Aメロ",
+      "events": [
+        {
+          "name": "G",
+          "left": 0,
+          "right": 0
+        }
+      ]
+    },
+    {
+      "number": 11,
+      "start": 40,
+      "beats": 4,
+      "den": 4,
+      "section": "Aメロ",
+      "events": [
+        {
+          "name": "Am",
+          "left": 0,
+          "right": 0
+        }
+      ]
+    },
+    {
+      "number": 12,
+      "start": 44,
+      "beats": 4,
+      "den": 4,
+      "section": "Aメロ",
+      "events": [
+        {
+          "name": "F",
+          "left": 0,
+          "right": 0
+        }
+      ]
+    }
+  ]
+}

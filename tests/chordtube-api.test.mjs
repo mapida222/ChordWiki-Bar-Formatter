@@ -1,0 +1,37 @@
+import assert from 'node:assert/strict';
+import fs from 'node:fs';
+const root=new URL('../',import.meta.url);
+const asModule=text=>'data:text/javascript,'+encodeURIComponent(text);
+const converter=asModule(fs.readFileSync(new URL('js/chordtube-converter.js',root),'utf8'));
+const source=fs.readFileSync(new URL('js/chordtube-api.js',root),'utf8').replace("'./chordtube-converter.js'",JSON.stringify(converter));
+const savedDocument=globalThis.document,savedFetch=globalThis.fetch;
+try{
+ globalThis.document={querySelector:()=>({content:''})};
+ const disconnected=await import(asModule(source+'\n// disconnected'));
+ assert.equal(disconnected.apiBase,null);
+ await assert.rejects(disconnected.requestChordTube('/fetch',{url:'https://chordtube.net/videos/cw0Rel6q7oc'}),/未接続/);
+ for(const url of ['http://chordtube.net/videos/cw0Rel6q7oc','https://chordtube.net.evil.test/videos/cw0Rel6q7oc','https://chordtube.net@127.0.0.1/videos/cw0Rel6q7oc','https://chordtube.net/videos/cw0Rel6q7oc?redirect=1','https://chordtube.net:444/videos/cw0Rel6q7oc'])assert.throws(()=>disconnected.validateChordTubeUrl(url));
+ assert.equal(disconnected.validateChordTubeUrl('https://chordtube.net/videos/cw0Rel6q7oc'),'https://chordtube.net/videos/cw0Rel6q7oc');
+ globalThis.document={querySelector:()=>({content:'/chordtube-api'})};
+ const connected=await import(asModule(source+'\n// test configured adapter'));
+ let request;
+ const sample=JSON.parse(fs.readFileSync(new URL('tests/fixtures/chordtube-sample.json',root),'utf8'));
+ globalThis.fetch=async(url,options)=>{request={url,options};return new Response(JSON.stringify(sample),{headers:{'Content-Type':'application/json'}});};
+ assert.equal((await connected.requestChordTube('/fetch',{url:'fixture'})).bars.length,12);
+ assert.equal(request.url,'/chordtube-api/fetch');assert.equal(request.options.method,'POST');assert.equal(request.options.redirect,'error');assert.deepEqual(JSON.parse(request.options.body),{url:'fixture'});
+ globalThis.fetch=async()=>new Response('<html>fallback</html>',{headers:{'Content-Type':'text/html'}});
+ await assert.rejects(connected.requestChordTube('/quota'),/JSONを返しません/);
+ globalThis.fetch=async()=>new Response(JSON.stringify({error:'本日の上限です'}),{status:429,headers:{'Content-Type':'application/json'}});
+ await assert.rejects(connected.requestChordTube('/fetch',{}),/本日の上限/);
+ globalThis.fetch=async()=>new Response(JSON.stringify({error:'曲が見つかりません'}),{status:404,headers:{'Content-Type':'application/json'}});
+ await assert.rejects(connected.requestChordTube('/fetch',{}),/見つかりません/);
+ let attempts=0;
+ globalThis.fetch=async()=>{attempts++;throw new TypeError('Failed to fetch');};
+ await assert.rejects(connected.requestChordTube('/fetch',{}),/Failed to fetch/);
+ assert.equal(attempts,1,'network failure must not trigger automatic retry');
+ globalThis.fetch=async()=>{throw new DOMException('request timed out','TimeoutError');};
+ await assert.rejects(connected.requestChordTube('/fetch',{}),{name:'TimeoutError'});
+ globalThis.fetch=async()=>new Response(JSON.stringify({bars:[]}),{headers:{'Content-Type':'application/json'}});
+ await assert.rejects(connected.requestChordTube('/fetch',{}),/小節/);
+}finally{globalThis.document=savedDocument;globalThis.fetch=savedFetch;}
+console.log('PASS: ChordTube API adapter remains disconnected by default, validates URLs, requests, errors and response schema');

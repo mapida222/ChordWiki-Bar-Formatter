@@ -18,3 +18,5 @@ cgi/
 
 # Alternate local screenshot; the PNG version is used by README.md.
 help-usage-screenshot.jpg
+
+.chordtube-quota.json

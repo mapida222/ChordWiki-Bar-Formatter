@@ -1,0 +1,16 @@
+import assert from 'node:assert/strict';
+import {normalizeTubeView,mapOutputBars,safeSourceWarnings,uniqueWarningIndex} from '../js/chordtube-view-state.js';
+assert.deepEqual(normalizeTubeView(),{showSource:false,orientation:'side',wrap:true,ratio:.5});
+assert.deepEqual(normalizeTubeView(null,{layout:'stack',wrap:false,ratio:.3}),{showSource:true,orientation:'stack',wrap:false,ratio:.3});
+assert.deepEqual(normalizeTubeView({showSource:false,orientation:'stack',wrap:false,ratio:.7},{layout:'side'}),{showSource:false,orientation:'stack',wrap:false,ratio:.7});
+assert.deepEqual(normalizeTubeView({showSource:'false',orientation:'bad',wrap:'no',ratio:NaN}),normalizeTubeView());
+assert.equal(normalizeTubeView(null,{layout:'output',wrap:false}).showSource,false);
+const text='{t:test}\n|[C|x]----|[G]----|\n';
+assert.deepEqual(mapOutputBars(text),[{start:9,end:20},{start:19,end:28}]);
+for(const value of [{},'text',null,17])assert.deepEqual(safeSourceWarnings(value),[]);
+assert.deepEqual(safeSourceWarnings(['warning',null,{}]),['warning']);
+const source={bars:[{number:1},{number:2}]};
+assert.equal(uniqueWarningIndex(source,source,[[1],[2]],2),1);
+assert.equal(uniqueWarningIndex({bars:[{number:1},{number:1}]},source,[[1],[2]],1),-1);
+assert.equal(uniqueWarningIndex(source,{bars:[{number:1},{number:1}]},[[1],[1]],1),-1);
+console.log('PASS: fresh tube output/wrap defaults, validated legacy migration, independent view settings, exact bar spans');

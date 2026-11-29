@@ -1,0 +1,62 @@
+import {TUBE_VIEW_KEY,normalizeTubeView,mapOutputBars,safeSourceWarnings,uniqueWarningIndex} from './chordtube-view-state.js';
+import {LAYOUT_KEY} from './conversion-layout-state.js';
+import {colorizeOutput} from './conversion-syntax.js';
+export function setupCompactTube({getData,getGenerated}){
+ const $=id=>document.getElementById(id),panel=$('panel-chordtube'),grid=$('chordtube-comparison'),output=$('tube-output');
+ const node=(tag,cls,text)=>{const n=document.createElement(tag);n.className=cls;if(text!==undefined)n.textContent=text;return n;};
+ const read=key=>{try{return JSON.parse(localStorage.getItem(key));}catch{return null;}};
+ let view=normalizeTubeView(read(TUBE_VIEW_KEY),read(LAYOUT_KEY)),rendered=null;
+ const persist=()=>{try{localStorage.setItem(TUBE_VIEW_KEY,JSON.stringify(view));}catch{jumpStatus.textContent='表示設定を保存できません。現在の画面では利用できます。';}};
+ function row(label,id){const n=node('section','tube-info-row');n.id=id;n.dataset.resultOnly='';n.hidden=true;const title=node('span','tube-row-label',label),body=node('div','tube-row-body');n.append(title,body);return {element:n,body};}
+ // Move existing controls; their original action handlers and API safeguards remain owners.
+ const input=panel.querySelector('.tube-input'),oldChildren=[...input.childNodes],inputBody=node('div','tube-row-body');input.replaceChildren(node('span','tube-row-label','楽曲取得'),inputBody);inputBody.append(...oldChildren);input.classList.add('tube-info-row');
+ const inputRow=panel.querySelector('.tube-input-row'),label=inputRow.querySelector('.url-field'),labelText=label.firstChild;
+ if(labelText?.nodeType===Node.TEXT_NODE){const span=node('span','tube-visually-hidden',labelText.textContent);labelText.replaceWith(span);}
+ const other=panel.querySelector('.tube-secondary-actions>details'),conditions=panel.querySelector('.tube-environment');other.querySelector('summary').textContent='その他';conditions.querySelector('summary').textContent='取得条件';other.append(conditions);
+ $('tube-first-use-actions').append($('tube-sample'));
+ const search=$('tube-search');inputRow.append(search);
+ inputRow.append($('tube-quota'),$('tube-reconnect'),other);panel.querySelector('.tube-secondary-actions').remove();
+ const status=$('tube-status');inputRow.append(status);inputBody.querySelector('.tube-result-status').remove();
+ const searchRow=node('div','tube-search-row'),hint=$('tube-url-hint');hint.textContent='楽曲ページのURLをコピーして貼り付け';searchRow.append(search,hint);inputBody.prepend(searchRow);
+ const aux=node('div','tube-aux'),actions=node('div','tube-aux-actions');actions.append($('tube-sample'),other);aux.append($('tube-quota'),actions);inputBody.append(aux,$('tube-reconnect'),status);$('tube-first-use-actions').remove();
+ search.insertAdjacentHTML('afterbegin','<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="10.5" cy="10.5" r="7.5"/><path d="m16 16 6 6"/></svg>');
+ const metadata=row('楽曲情報','tube-information-row');input.after(metadata.element);metadata.body.append($('tube-meta'));$('tube-credits').querySelector('summary').textContent='詳細';
+ const sourceLink=node('a','', 'ChordTubeを開く ↗');sourceLink.id='tube-source-link';sourceLink.href='https://chordtube.net/';sourceLink.target='_blank';sourceLink.rel='noopener noreferrer';$('tube-credits').append(sourceLink);
+ document.addEventListener('chordtube-source-changing',()=>{sourceLink.href='https://chordtube.net/';sourceLink.textContent='ChordTubeを開く ↗';});
+ const layout=row('レイアウト','tube-layout-row');metadata.element.after(layout.element);
+ const controls=panel.querySelector('.comparison-controls'),select=controls.querySelector('[data-layout-select]'),wrap=controls.querySelector('[data-wrap]'),settings=controls.querySelector('details');
+ const showLabel=node('label',''),show=node('input','');show.id='tube-show-source';show.type='checkbox';showLabel.append(show,document.createTextNode(' 変換前も表示'));
+ select.querySelector('[value=output]').remove();layout.body.append(showLabel,select,wrap.closest('label'));
+ const duration=node('div','tube-duration');duration.setAttribute('role','group');duration.setAttribute('aria-label','音価');duration.append(node('span','','音価'));
+ for(const [factor,title]of [[.5,'1/2'],[1,'等倍'],[2,'2倍']]){const b=node('button','',title);b.type='button';b.dataset.durationFactor=factor;b.disabled=true;b.setAttribute('aria-pressed',String(factor===1));duration.append(b);}layout.body.append(duration,settings);controls.remove();
+ const note=node('span','tube-converted-info');note.id='tube-converted-info';metadata.body.append(note);
+ const durationError=node('p','tube-duration-error');durationError.id='tube-duration-error';durationError.setAttribute('role','alert');layout.body.append(durationError);
+ const warnings=row('警告','tube-warning-row');grid.after(warnings.element);
+ const critical=node('details','tube-critical-details'),criticalSummary=node('summary','','要確認0件');critical.id='tube-critical-details';critical.append(criticalSummary,$('tube-important-warnings'));warnings.body.append(critical,$('tube-warnings'));
+ const jumpStatus=node('span','tube-jump-status');jumpStatus.id='tube-jump-status';jumpStatus.setAttribute('role','status');warnings.body.append(jumpStatus);
+ const exports=row('変換・出力','tube-export-row');warnings.element.after(exports.element);
+ const follow=$('tube-realtime').closest('.conversion-followup'),oldFooter=follow.parentElement;exports.body.append(...follow.childNodes);follow.remove();
+ const more=exports.body.querySelector('details');more.querySelector('summary').textContent='その他';const footerGuide=oldFooter.querySelector('p');if(footerGuide)more.append(footerGuide);oldFooter.remove();
+ const copy=node('button','help-open-button','コピー');copy.id='tube-copy-bottom';copy.type='button';copy.addEventListener('click',()=>$('tube-copy').click());exports.body.insertBefore(copy,more);exports.body.insertBefore($('tube-save'),more);
+ panel.querySelector('.tube-top-followup').remove();
+ const badge=node('strong','tube-warning-badge');badge.id='tube-warning-badge';badge.setAttribute('role','status');$('tube-output-title').after(badge);
+ function area(){const top=grid.getBoundingClientRect().top+scrollY;grid.style.setProperty('--tube-view-height',Math.max(320,innerHeight-top-125)+'px');}
+ function apply(){const start=output.selectionStart,end=output.selectionEnd,scrollTop=output.scrollTop;grid.dataset.layout=view.showSource?view.orientation:'output';grid.classList.toggle('is-wrap',view.wrap);grid.style.setProperty('--comparison-left',view.ratio*100+'fr');grid.style.setProperty('--comparison-right',(1-view.ratio)*100+'fr');show.checked=view.showSource;select.hidden=!view.showSource;select.value=view.orientation;wrap.checked=view.wrap;output.wrap=view.wrap?'soft':'off';grid.querySelector('.comparison-divider').setAttribute('aria-valuenow',String(Math.round(view.ratio*100)));output.setSelectionRange(start,end);output.scrollTop=scrollTop;output.dispatchEvent(new Event('scroll'));area();}
+ show.addEventListener('change',()=>{view.showSource=show.checked;apply();persist();});select.addEventListener('change',()=>{view.orientation=select.value;apply();persist();});wrap.addEventListener('change',()=>{view.wrap=wrap.checked;apply();persist();});
+ const divider=grid.querySelector('.comparison-divider');let dragging=false;
+ divider.addEventListener('pointerdown',e=>{if(e.button!==0||!view.showSource||view.orientation!=='side')return;e.preventDefault();dragging=true;divider.setPointerCapture(e.pointerId);divider.classList.add('is-dragging');});
+ divider.addEventListener('pointermove',e=>{if(!dragging)return;const r=grid.getBoundingClientRect();view.ratio=Math.max(.2,Math.min(.8,(e.clientX-r.left)/r.width));apply();});
+ const endDrag=()=>{if(!dragging)return;dragging=false;divider.classList.remove('is-dragging');persist();};for(const name of ['pointerup','pointercancel','lostpointercapture'])divider.addEventListener(name,endDrag);
+ divider.addEventListener('dblclick',()=>{view.ratio=.5;apply();persist();});divider.addEventListener('keydown',e=>{if(!['ArrowLeft','ArrowRight','Home'].includes(e.key))return;e.preventDefault();view.ratio=e.key==='Home'?.5:Math.max(.2,Math.min(.8,view.ratio+(e.key==='ArrowLeft'?-.02:.02)));apply();persist();});
+ const clear=()=>{panel.querySelectorAll('.tube-source-selected').forEach(n=>n.classList.remove('tube-source-selected'));$('tube-highlight').innerHTML=colorizeOutput(output.value)+(output.value.endsWith('\n')?' ':'');};
+ function jump(index){if(!rendered)return;clear();view.showSource=true;apply();persist();const numbers=rendered.transformed.sourceBars[index]||[],bars=[...$('tube-bars').querySelectorAll('.source-bar')],source=getData();let first;
+  source.bars.forEach((bar,i)=>{if(numbers.includes(bar.number)){bars[i].classList.add('tube-source-selected');first??=bars[i];}});if(first){const viewport=first.closest('.comparison-content');viewport.scrollTop+=first.getBoundingClientRect().top-viewport.getBoundingClientRect().top-8;}
+  const ranges=mapOutputBars(output.value);if(output.value!==getGenerated()||ranges.length!==rendered.transformed.data.bars.length){jumpStatus.textContent='元の'+numbers.join('・')+'小節を表示。手動編集後のため右の対応表示は停止しています。';return;}
+  const range=ranges[index];if(!range)return;const text=output.value;$('tube-highlight').innerHTML=colorizeOutput(text.slice(0,range.start))+'<mark class="tube-output-selected">'+colorizeOutput(text.slice(range.start,range.end))+'</mark>'+colorizeOutput(text.slice(range.end));
+  const mirror=node('div',''),style=getComputedStyle(output);for(const name of ['font','lineHeight','letterSpacing','padding','whiteSpace','overflowWrap','wordBreak','boxSizing'])mirror.style[name]=style[name];Object.assign(mirror.style,{width:output.clientWidth+'px',position:'fixed',visibility:'hidden',top:'0',left:'0'});mirror.append(document.createTextNode(text.slice(0,range.start)));const marker=node('span','',text.slice(range.start,range.end));mirror.append(marker);document.body.append(mirror);const top=marker.getBoundingClientRect().top-mirror.getBoundingClientRect().top;mirror.remove();output.focus({preventScroll:true});output.setSelectionRange(range.start,range.end);output.scrollTop=Math.max(0,top-30);output.scrollLeft=0;output.dispatchEvent(new Event('scroll'));jumpStatus.textContent='変換後'+(index+1)+'小節（元の'+numbers.join('・')+'小節）を左右で表示。';
+ }
+ function jumpButton(bar){const index=uniqueWarningIndex(rendered.transformed.data,getData(),rendered.transformed.sourceBars,bar);const b=node('button','help-open-button','確認する');b.type='button';b.disabled=index<0;if(index<0)b.title='小節番号が重複しているため、対応箇所を特定できません。';b.setAttribute('aria-label','変換後'+bar+'小節を確認する');b.addEventListener('click',()=>jump(index));return b;}
+ output.addEventListener('input',()=>{clear();jumpStatus.textContent='手動編集後は、右の対応表示を停止しています。';});
+ new ResizeObserver(area).observe(input);new ResizeObserver(area).observe(metadata.element);new ResizeObserver(area).observe(layout.element);window.addEventListener('resize',area);apply();
+ return {setSourceUrl(url){sourceLink.href=url||'https://chordtube.net/';sourceLink.textContent=url?'元のChordTube解析を開く ↗':'ChordTubeを開く ↗';},render(state){rendered=state;clear();jumpStatus.textContent='';const {result,source,transformed}=state;const important=result.warningDetails.filter(w=>w.severity==='important'),normal=result.warningDetails.filter(w=>w.severity==='normal'),extra=[...(transformed.warnings||[]),...safeSourceWarnings(source.sourceWarnings)];criticalSummary.textContent='要確認'+(important.length+extra.length)+'件';badge.textContent=important.length+extra.length?'要確認'+(important.length+extra.length)+'件 · 下の警告を確認':'';badge.hidden=!badge.textContent;critical.hidden=!(important.length+extra.length);const list=node('ul','');for(const warning of important){const li=node('li','',`${warning.bar}小節 ${warning.code}：${warning.type==='boundary'?'小節境界の位置調整':'コード位置の衝突'}（${warning.before.toFixed(3)} → ${warning.after}） `);li.append(jumpButton(warning.bar));list.append(li);}for(const message of extra)list.append(node('li','',message));$('tube-important-warnings').hidden=false;$('tube-important-warnings').replaceChildren(list);$('tube-warning-summary').textContent='拍位置の丸め'+normal.length+'件';$('tube-warning-rows').querySelectorAll('tr').forEach((tr,i)=>tr.firstElementChild.append(jumpButton(normal[i].bar)));$('tube-credits').hidden=false;note.textContent=transformed.data!==source?`変換後：${transformed.data.meta['テンポ']||'BPM未取得'}・${transformed.data.bars.length}小節（元情報は左記）`:'';area();}};
+}
