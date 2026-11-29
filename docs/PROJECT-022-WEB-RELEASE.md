@@ -22,3 +22,9 @@ GitHub Pages serves static assets only. URL fetch and HTML parsing require an AP
 Actual HTML file-picker completion, OS drag and drop, physical touch devices, Firefox, manual-edit confirmation cancellation and clipboard byte-for-byte readback remain manual checks. The browser clipboard API returned an empty string despite the page reporting copy success, so clipboard correctness is not claimed.
 
 Earlier PROJECT-022 documents record historical implementation snapshots; this document describes the public-main integration.
+
+## Follow-up: static HTML input
+
+Saved HTML is now parsed in the browser with the same validated, non-executing parser as the local server. HTML paste and file/drop input no longer require an API; URL retrieval still does. When retrieval is unavailable, the URL field, disabled fetch button and reconnect controls are hidden, and the expanded HTML input provides a usable alternative.
+
+Validation: 88 tests and syntax checks plus production build passed. A static IAB page converted a synthetic saved HTML document through the visible paste controls and retained the previous result after malformed HTML input. Both themes, a 390px viewport without horizontal overflow and the MusicXML sample were checked. Actual HTML file chooser completion remains unconfirmed because the browser automation tool stalled; no application error was reproduced.

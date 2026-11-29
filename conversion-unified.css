@@ -55,3 +55,9 @@ body.unified-ui .conversion-tabs{border-bottom:1px solid var(--line)}body.unifie
 
 /* Light tabs: the active tab is white; inactive tabs are recessed. */
 html:not([data-theme=dark]) body.unified-ui .conversion-tabs [role=tab]{background:#f0f3eb}html:not([data-theme=dark]) body.unified-ui .conversion-tabs [aria-selected=true]{background:var(--panel)}
+
+/* Offer only usable inputs when URL retrieval is unavailable. */
+body.unified-ui #panel-chordtube.api-unavailable .tube-input-row,
+body.unified-ui #panel-chordtube.api-unavailable #tube-reconnect,
+body.unified-ui #panel-chordtube.api-unavailable #quota-info,
+body.unified-ui #panel-chordtube.api-unavailable #quota-details{display:none!important}

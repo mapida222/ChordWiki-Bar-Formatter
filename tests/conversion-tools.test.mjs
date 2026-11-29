@@ -67,10 +67,10 @@ assert.equal(normalizeStoredMusicXmlResult({...stored,sourceText:undefined}).sou
 assert.equal(normalizeStoredMusicXmlResult({...stored,sourceText:{bad:true}}).sourceText,'','invalid stored source is not rendered');
 const shell=fs.readFileSync(new URL('js/conversion-tools-page.js',root),'utf8');
 const apiElements={};const apiElement=id=>apiElements[id]??={textContent:'',closest:()=>({setAttribute(){}})};
-const apiState={apiBase:'/chordtube-api',checkingConnection:false,apiConnected:true,quotaAvailable:true,tubeBusy:false,$:apiElement,requestChordTube:async()=>{throw Error('static API absent');}};
+const apiState={apiBase:'/chordtube-api',checkingConnection:false,apiConnected:true,quotaAvailable:true,tubeBusy:false,tubePanel:{classList:{toggle(){}}},$:apiElement,requestChordTube:async()=>{throw Error('static API absent');}};
 await vm.runInNewContext(shell.slice(shell.indexOf('async function refreshQuota(){'),shell.indexOf('async function loadTube('))+';refreshQuota()',apiState);
-assert.match(apiElements['tube-quota'].textContent,/URL取得・HTML解析.*利用できません/,'unavailable operations must be explained outside disclosures');
-assert.equal(apiElements['tube-fetch'].disabled,true);assert.equal(apiElements['tube-file'].disabled,true);
+assert.match(apiElements['tube-quota'].textContent,/保存したHTMLファイル/,'unavailable URL fetch must direct users to a working alternative');
+assert.equal(apiElements['tube-fetch'].disabled,true);assert.equal(apiElements['tube-file'].disabled,false,'saved HTML must remain usable without an API');
 const restoreOptions=shell.slice(shell.indexOf('for(const name of optionIds){const input='),shell.indexOf("$('tube-url').value="));
 const precisionInput={type:'select-one',options:[{value:'16'},{value:'8'}],value:'16'};
 assert.doesNotThrow(()=>vm.runInNewContext(restoreOptions,{optionIds:['precision'],savedSettings:{precision:{toString:null}},$:()=>precisionInput}),'corrupted stored options must not stop page initialization');
