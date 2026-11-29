@@ -204,3 +204,8 @@
 | `PUBLIC` | 公開準備・配信・公開後確認 |
 | `SAMPLE` | 入力サンプル・画面キャプチャ用データ |
 | `HELP` | 画面内ヘルプ・補足説明 |
+
+| `PROJECT-019` | MusicXML画面へ既存HTML/CSS互換の共通Button/Card Primitiveを最小導入 | 有効 | `ui-primitives.css`、`musicxml-converter.html`、`tests/musicxml-ui-primitives.test.js` |
+| `PROJECT-020` | 共通UI Primitiveの契約・互換移行ルール・reduced-motion対応を固定 | 有効 | `ui-primitives.css`、`docs/UI_PRIMITIVES.md`、`tests/musicxml-ui-primitives.test.js`、`tests/musicxml-ui-primitives-doc.test.js` |
+| `PROJECT-021` | 共通UI PrimitiveのP1-P2再利用境界と見送り条件を固定 | 有効 | `docs/UI_PRIMITIVES.md`、`tests/musicxml-ui-primitives-doc.test.js` |
+| `PROJECT-022` | 共通変換UI・ローカル取得・手動読み込み。MusicXML・ChordTube統一v3見本UI・ファイル選択とドロップ検証・初回案内・検索リンク・A表示・5情報行・独立表示設定・原本からの音価変更と安全な小節確認 | 正式ソースへ実装済み・未公開 | `js/conversion-tools-page.js`、`js/chordtube-compact-ui.js`、`js/chordtube-duration.js`、`docs/PROJECT-022-COMPACT-SPEC.md` |

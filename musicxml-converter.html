@@ -4,32 +4,40 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="description" content="MusicXMLのコード進行をChordPro形式の下書きへ変換するブラウザー内ツール">
-  <title>MusicXML変換 | ChordWiki Bar Formatter</title>
+  <title>変換ツール | ChordWiki Bar Formatter</title>
   <link rel="icon" type="image/png" href="logo/260810_favicon_touka.png">
+  <script type="module" src="js/musicxml-theme.js"></script>
+  <link rel="stylesheet" href="ui-primitives.css">
   <link rel="stylesheet" href="style.css">
-  <link rel="stylesheet" href="musicxml-converter.css">
+  <link rel="stylesheet" href="musicxml-converter.css?v=20261003-013">
+  <link rel="stylesheet" href="conversion-tools.css">
+  <meta name="chordtube-api-base" content="/chordtube-api">
+<link rel="stylesheet" href="chordtube-compact.css">
+<link rel="stylesheet" href="conversion-unified.css">
 </head>
-<body>
+<body class="conversion-tools">
   <main class="app-shell">
     <header class="converter-topbar">
       <a class="converter-back-link" href="index.html">ChordWiki Bar Formatterへ戻る</a>
-    </header>
-
+    <button id="conversion-theme" type="button" class="help-open-button" aria-label="表示テーマを切り替え">ダークモード</button></header>
+    <h1 class="conversion-title">変換ツール</h1>
+    <div class="conversion-tabs" role="tablist" aria-label="変換元を選択"><button id="tab-chordtube" role="tab" aria-selected="false" aria-controls="panel-chordtube" tabindex="-1">ChordTube変換<small>解析済みのコード進行から変換</small></button><button id="tab-musicxml" role="tab" aria-selected="true" aria-controls="panel-musicxml">MusicXML変換<small>楽譜ファイルから変換</small></button></div>
+    <section id="panel-musicxml" class="conversion-panel" role="tabpanel" aria-labelledby="tab-musicxml">
     <section class="converter-heading section-heading">
       <div>
-        <p class="section-kicker">MUSICXML変換 <span>/ CONVERTER</span></p>
-        <h2>MusicXMLをChordPro形式へ変換</h2>
-        <p class="converter-lead">MusicXMLのコード進行を読み取り、ChordPro形式の下書きを作り、コピーまたは保存できるようにします。MusicXMLファイルは、<a href="https://musescore.org/" target="_blank" rel="noopener noreferrer">MuseScore</a>や<a href="https://piano-sheet-converter.beta.yamaha.com/" target="_blank" rel="noopener noreferrer">Piano Sheet Converter</a>から出力できます。</p>
+        <p class="section-kicker">MusicXML変換</p>
+        <h2>楽譜ファイルを選択</h2>
+        <p class="converter-lead">MusicXMLのコード進行を読み取り、ChordPro形式の下書きを作成します。変換結果はコピーできます。MusicXMLファイルは、<a href="https://musescore.org/" target="_blank" rel="noopener noreferrer">MuseScore</a>や<a href="https://piano-sheet-converter.beta.yamaha.com/" target="_blank" rel="noopener noreferrer">Piano Sheet Converter</a>から出力できます。</p>
       </div>
-      <button id="clear-button" class="help-open-button" type="button">リセット</button>
+      <button id="clear-button" class="help-open-button ui-button ui-button--default" type="button">リセット</button>
     </section>
 <section class="converter-grid" aria-label="MusicXML変換">
-      <article class="converter-card converter-input-card">
-        <header class="editor-heading">
-          <h2 class="compact-editor-title"><button id="source-toggle" class="card-toggle" type="button" aria-expanded="true" aria-controls="source-details"><span>01. MusicXMLファイル <span>/ SOURCE</span></span><span class="card-toggle-mark" aria-hidden="true">▲</span></button></h2>
+      <article class="converter-card converter-input-card" data-ui-card>
+        <header class="editor-heading ui-card__header">
+          <h2 class="compact-editor-title ui-card__section-title"><button id="source-toggle" class="card-toggle" type="button" aria-expanded="true" aria-controls="source-details"><span>01. MusicXMLファイル <span>/ SOURCE</span></span><span class="card-toggle-mark" aria-hidden="true">▲</span></button></h2>
           <span class="counter">.musicxml / .xml</span>
         </header>
-        <div id="source-details" class="card-details">
+        <div id="source-details" class="card-details ui-card__body">
           <label id="drop-zone" class="drop-zone" for="file-input">
             <input id="file-input" type="file" accept=".musicxml,.xml,application/xml,text/xml">
             <span class="upload-icon" aria-hidden="true">＋</span>
@@ -45,12 +53,27 @@
         </div>
       </article>
 
-      <article class="converter-card report-card">
-        <header class="editor-heading">
-          <h2 class="compact-editor-title"><button id="report-toggle" class="card-toggle" type="button" aria-expanded="true" aria-controls="report-details-panel"><span>02. 読み取り結果 <span>/ REPORT</span></span><span class="card-toggle-mark" aria-hidden="true">▲</span></button></h2>
-          <span id="result-status" class="status neutral">待機中</span>
+      <article class="converter-card report-card" data-ui-card>
+        <header class="editor-heading ui-card__header">
+          <h2 class="compact-editor-title ui-card__section-title"><button id="report-toggle" class="card-toggle" type="button" aria-expanded="true" aria-controls="report-details-panel"><span>読み取り結果</span><span class="card-toggle-mark" aria-hidden="true">▲</span></button></h2>
+          <div class="report-heading-actions">
+            <div class="report-tools report-tools--header">
+              <button id="report-tools-toggle" class="report-tools-toggle" type="button" aria-label="BPM設定を開く" title="BPMを設定" aria-expanded="false" aria-controls="report-tools-panel">▶BPM設定</button>
+              <div id="report-tools-panel" class="report-tools-panel" hidden>
+                <div class="report-tool-group">
+                  <div class="report-tool-heading"><strong>BPM</strong></div>
+                  <div class="report-tool-actions" role="group" aria-label="テンポ倍率">
+                    <button type="button" data-tempo-factor="2" aria-label="テンポを2倍" disabled>×2</button>
+                    <button type="button" data-tempo-factor="1" aria-label="テンポをそのまま" aria-pressed="true" disabled>×1</button>
+                    <button type="button" data-tempo-factor="0.5" aria-label="テンポを半分" disabled>×0.5</button>
+                  </div>
+                </div>
+              </div>
+            </div>
+            <span id="result-status" class="status neutral">待機中</span>
+          </div>
         </header>
-        <div id="report-details-panel" class="card-details">
+        <div id="report-details-panel" class="card-details ui-card__body">
           <dl class="metrics">
             <div><dt>拍子</dt><dd id="time-signature">—</dd></div>
             <div><dt>BPM</dt><dd id="bpm">—</dd></div>
@@ -62,13 +85,16 @@
         </div>
       </article>
 
-      <article class="converter-card output-card is-placeholder">
-        <header class="editor-heading">
+      <div class="comparison-controls" data-result-only hidden><label>表示 <select data-layout-select aria-label="MusicXMLの表示レイアウト"><option value="side">左右表示</option><option value="stack">上下表示</option><option value="output">変換後のみ表示</option></select></label><label><input type="checkbox" data-wrap> テキストを折り返す</label><details id="musicxml-settings"><summary>変換設定</summary><div class="settings-row"></div></details></div>
+      <div id="musicxml-comparison" class="comparison-grid" data-result-only hidden>
+      <article class="converter-card converter-source-card"><header class="comparison-heading"><h2>変換前のデータ</h2><span>MusicXML原文</span></header><div class="comparison-content"><pre id="musicxml-source" class="comparison-source-text"></pre></div></article>
+      <div class="comparison-divider" role="separator" tabindex="0" aria-label="MusicXMLの左右の表示幅" aria-orientation="vertical" aria-valuemin="20" aria-valuemax="80" aria-valuenow="50"></div>
+      <article class="converter-card output-card is-placeholder" data-ui-card>
+        <header class="editor-heading ui-card__header">
           <div class="output-heading-copy">
-            <h2 class="compact-editor-title"><span>03. ChordPro形式出力 <span>/ RESULT</span></span></h2>
+            <h2 id="output-title" class="compact-editor-title ui-card__section-title"><span>ChordWiki形式</span></h2>
             <span id="output-source-name" class="output-source-name" aria-live="polite">ファイル未選択</span>
           </div>
-          <div id="tempo-controls" class="tempo-controls" role="group" aria-label="テンポ切替"><span class="tempo-controls-label">テンポ</span><span class="tempo-controls-buttons"><button id="tempo-double" type="button" aria-pressed="false">倍</button><button id="tempo-normal" type="button" aria-pressed="false">通常</button><button id="tempo-half" type="button" aria-pressed="false">半分</button></span></div>
           <label class="musicxml-transpose-control"><span>移調</span><span class="musicxml-transpose-stepper"><select id="musicxml-transpose" aria-label="MusicXML出力の移調"></select><button id="musicxml-transpose-down" type="button" aria-label="出力を半音下げる">▼</button><button id="musicxml-transpose-up" type="button" aria-label="出力を半音上げる">▲</button></span></label>
           <div id="abbreviation-controls" class="abbreviation-controls" aria-label="コード略記の表記選択">
             <span class="abbreviation-label">略記切替</span>
@@ -77,17 +103,19 @@
             <button type="button" data-abbreviation="augmented" aria-label="オーギュメント表記: aug。クリックで切り替え">aug</button>
             <button type="button" data-abbreviation="halfDiminished" aria-label="ハーフ・ディミニッシュ表記: m7-5。クリックで切り替え">m7-5</button>
           </div>
-          <div class="editor-tools">
+          <div class="editor-tools result-utility-tools">
             <label class="output-color-setting"><span>文字色付け</span><input id="text-coloring" type="checkbox" checked></label>
-            <button id="copy-button" class="help-open-button" type="button" aria-label="ChordPro形式出力をコピー" aria-live="polite" disabled>コピー</button>
+            <button id="copy-button" class="help-open-button ui-button ui-button--secondary" type="button" aria-label="ChordPro形式出力をコピー" aria-live="polite" disabled>コピー</button>
           </div>
         </header>
-        <div class="output-text-layer">
+        <div id="output-empty-state" class="output-empty-state" role="status">MusicXMLファイルを選択すると、ここに変換結果が表示されます。</div>
+        <div class="output-text-layer ui-card__body">
           <pre id="output-highlight" class="output-highlight" aria-hidden="true"></pre>
-          <textarea id="output-preview" class="output-preview" readonly spellcheck="false">MusicXMLを選択すると、ここに変換結果が表示されます。</textarea>
+          <textarea id="output-preview" class="output-preview" spellcheck="false" aria-labelledby="output-title" readonly></textarea>
         </div>
       </article>
-      <div class="converter-output-followup">
+      </div>
+      <div class="converter-output-followup" data-result-only hidden>
         <p class="output-guidance">MusicXMLからの出力はリズム確認用の下書きです。ChordWikiへ投稿する場合、歌詞を含めて整形してからご利用ください。（インスト曲を除く）</p>
         <nav class="converter-related-links" aria-label="整形に使うツール">
           <div class="converter-related-link">
@@ -106,6 +134,26 @@
         </nav>
       </div>
 
+    </section>
+    </section>
+    <section id="panel-chordtube" class="conversion-panel" role="tabpanel" aria-labelledby="tab-chordtube" hidden>
+      <div id="tube-first-use" class="tube-first-use"><p>ChordTubeのコード進行をChordWiki形式に変換できます。</p><div id="tube-first-use-actions" class="tube-first-use-actions"></div></div>
+      <section class="tube-input converter-card">
+        <div class="tube-input-row"><label class="url-field" for="tube-url">ChordTubeの曲ページURL<input id="tube-url" type="url" placeholder="https://chordtube.net/videos/…" autocomplete="off" aria-describedby="tube-url-hint"></label><button id="tube-fetch" type="button" class="help-open-button">取得・変換</button></div>
+        <div class="tube-result-status"><p id="tube-status" role="status" aria-live="polite"></p><span id="tube-quota">残り回数を確認中…</span><button id="tube-reconnect" type="button" class="help-open-button" hidden>接続を確認</button></div>
+        <p id="tube-url-hint" class="converter-lead tube-first-use-only">ChordTubeで曲を探し、曲ページのURLをコピーして、上の入力欄に貼り付けてください。</p>
+        <div class="tube-secondary-actions"><details class="tube-other-input"><summary>その他の読み込み方法</summary><div class="tube-start-actions"><a id="tube-search" href="https://chordtube.net/search" target="_blank" rel="noopener noreferrer">ChordTubeで曲を探す ↗</a><button id="tube-sample" type="button" class="help-open-button">サンプルで試す</button><label class="help-open-button tube-file">HTMLファイルを読み込む<input id="tube-file" type="file" accept=".html,.htm,.txt"></label></div>
+        <details class="tube-manual-input"><summary>取得済みデータを貼り付ける</summary><p class="converter-lead">手動で保存した曲ページのHTML、または「元JSONを保存」で保存した変換用JSONを貼り付けます。JSONはブラウザ内、HTMLはこのPCのローカルサーバーで処理し、ChordTubeへの再取得は行いません。表示中のコードだけをコピーしたテキストには対応していません。</p><label for="tube-paste">取得済みHTML・変換用JSON</label><textarea id="tube-paste" class="comparison-output" rows="5" spellcheck="false" placeholder="HTMLまたは変換用JSONの全体を貼り付けてください"></textarea><button id="tube-paste-convert" class="help-open-button" type="button">貼り付けて変換</button></details>
+        </details><details class="tube-environment"><summary>検証版について・取得制限</summary><p class="converter-lead">URL取得はローカル検証用です。単一URLの取得・変換を公開サービスで提供できるかは確認中です。回数制限は許可を示すものではありません。</p><p id="tube-connection" class="connection-note">ローカルの取得・解析サーバーへの接続を確認しています…</p><p id="tube-quota-detail" class="converter-lead"></p></details></div>
+      </section>
+      <div id="tube-empty-output" class="tube-empty-output"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 18V5l12-3v13M9 18c0 1.5-1.5 2.5-3.5 2.5S2 19.5 2 18s1.5-2.5 3.5-2.5S9 16.5 9 18Zm12-3c0 1.5-1.5 2.5-3.5 2.5S14 16.5 14 15s1.5-2.5 3.5-2.5S21 13.5 21 15Z"/></svg><p>変換結果がここに表示されます</p></div>
+      <section id="tube-meta" class="tube-meta" data-result-only hidden aria-label="楽曲情報"><h2 id="tube-title"></h2><div id="tube-facts" class="tube-facts"></div><details id="tube-credits"><summary>クレジット・詳細情報</summary><div id="tube-credit-list"></div></details></section>
+      <nav class="conversion-followup tube-top-followup" aria-label="変換結果を編集する" data-result-only hidden><a id="tube-realtime-top" class="help-open-button" href="committed-preview.html?import=musicxml" target="_blank" rel="opener">リアルタイムエディターで開く ↗</a><a id="tube-formatter-top" class="help-open-button" href="index.html?import=musicxml">Formatterで整形</a></nav>
+      <div id="tube-important-warnings" class="tube-important-warnings" role="alert" hidden></div>
+      <details id="tube-warnings" class="tube-rounding-warnings" data-result-only hidden><summary id="tube-warning-summary">拍位置の丸め警告：0件</summary><p class="converter-lead">位置は小節の先頭から数えた16分音符単位です。</p><div class="tube-warning-table"><table><thead><tr><th>小節</th><th>コード</th><th>変換前 → 変換後</th></tr></thead><tbody id="tube-warning-rows"></tbody></table></div></details>
+      <div class="comparison-controls" data-result-only hidden><label>表示 <select data-layout-select aria-label="ChordTubeの表示レイアウト"><option value="side">左右表示</option><option value="stack">上下表示</option><option value="output">変換後のみ表示</option></select></label><label><input type="checkbox" data-wrap> テキストを折り返す</label><details><summary>変換設定</summary><div class="settings-row"><label>リズム精度 <select id="tube-precision"><option value="16">16分音符</option><option value="8">8分音符</option></select></label><label>1行の小節数 <select id="tube-per"><option>4</option><option>2</option><option>8</option></select></label><label><input id="tube-omit" type="checkbox" checked> 継続コードを省略</label><label><input id="tube-sections" type="checkbox" checked> 曲構成を表示</label><label><input id="tube-keys" type="checkbox" checked> 転調を表示</label></div></details></div>
+      <div id="chordtube-comparison" class="comparison-grid" data-result-only hidden><article class="converter-card converter-source-card"><header class="comparison-heading"><h2>変換前のデータ</h2><span id="tube-count">小節・拍位置</span></header><div id="tube-chord-detail" class="tube-chord-detail" role="status">コードを選ぶと全文と拍位置を確認できます。</div><div class="comparison-content"><div id="tube-bars" class="source-bars"></div></div></article><div class="comparison-divider" role="separator" tabindex="0" aria-label="ChordTubeの左右の表示幅" aria-orientation="vertical" aria-valuemin="20" aria-valuemax="80" aria-valuenow="50"></div><article class="converter-card"><header class="comparison-heading"><h2 id="tube-output-title">ChordWiki形式</h2><div class="settings-row"><button id="tube-copy" type="button" class="help-open-button">コピー</button><button id="tube-save" type="button" class="help-open-button">TXT保存</button></div></header><div id="tube-output-layer" class="output-text-layer colorized-output"><pre id="tube-highlight" class="output-highlight" aria-hidden="true"></pre><textarea id="tube-output" class="comparison-output output-preview" spellcheck="false" aria-labelledby="tube-output-title"></textarea></div></article></div>
+      <div data-result-only hidden><div class="conversion-followup"><a id="tube-realtime" class="help-open-button" href="committed-preview.html?import=musicxml" target="_blank" rel="opener">リアルタイムエディターで開く ↗</a><a id="tube-formatter" class="help-open-button" href="index.html?import=musicxml">Formatterで整形する</a><details><summary>詳細メニュー</summary><button id="tube-json" class="help-open-button" type="button">元JSONを保存</button></details></div><p class="converter-lead">コードと拍は自動推定を含みます。警告と原曲を確認してください。<a href="https://chordtube.net/terms" target="_blank" rel="noopener noreferrer">ChordTubeの利用規約</a></p></div>
     </section>
   </main>
 
@@ -134,6 +182,6 @@
     </div>
   </footer>
 
-  <script type="module" src="js/musicxml-converter-page.js"></script>
+  <script type="module" src="js/conversion-tools-page.js"></script>
 </body>
 </html>

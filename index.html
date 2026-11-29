@@ -15,8 +15,9 @@
   <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-4561699699325989" crossorigin="anonymous"></script>
   <title>ChordWiki Bar Formatter (コバッター) ～演奏しやすいリズム付きコード譜へ～</title>
   <link rel="icon" type="image/png" href="logo/260810_favicon_touka.png">
-  <link rel="stylesheet" href="style.css?v=20261126-001">
+  <link rel="stylesheet" href="style.css?v=20261129-003">
   <link rel="stylesheet" href="style-row-edit-test.css?v=20260801-3">
+  <link rel="stylesheet" href="conversion-menu.css">
 </head>
 <body>
   <header class="app-header">
@@ -29,10 +30,16 @@
         <details class="header-notice">
           <summary class="header-notice-summary">
             <span class="header-notice-label">更新履歴</span>
-            <span class="header-notice-latest"><time datetime="2026-11-24">2026/11/24</time> <span class="header-notice-category">[Editor]</span> <span class="header-notice-content">新規譜面の貼り付け時に移調設定をリセットするように変更</span></span>
+            <span class="header-notice-latest"><time datetime="2026-11-29">2026/11/29</time> <span class="header-notice-category">[変換ツール]</span> <span class="header-notice-content">ChordTube変換ページを新設</span></span>
             <span class="header-notice-caret" aria-hidden="true">▼</span>
           </summary>
           <div class="header-notice-history" aria-label="更新履歴" role="region" tabindex="0">
+            <section class="header-notice-group" aria-labelledby="notice-date-2026-11-29">
+              <h3 class="header-notice-date" id="notice-date-2026-11-29"><time datetime="2026-11-29">2026/11/29</time></h3>
+              <ul class="header-notice-items">
+                <li class="header-notice-entry"><span class="header-notice-category">変換ツール</span><span class="header-notice-content">ChordTube変換ページを新設</span></li>
+              </ul>
+            </section>
             <section class="header-notice-group" aria-labelledby="notice-date-2026-11-24">
               <h3 class="header-notice-date" id="notice-date-2026-11-24"><time datetime="2026-11-24">2026/11/24</time></h3>
               <ul class="header-notice-items">
@@ -44,7 +51,7 @@
             <section class="header-notice-group" aria-labelledby="notice-date-2026-09-30">
               <h3 class="header-notice-date" id="notice-date-2026-09-30"><time datetime="2026-09-30">2026/09/30</time></h3>
               <ul class="header-notice-items">
-                <li class="header-notice-entry"><span class="header-notice-category">MusicXML</span><span class="header-notice-content">MusicXML変換ページを新設</span></li>
+                <li class="header-notice-entry"><span class="header-notice-category">変換ツール</span><span class="header-notice-content">MusicXML変換ページを新設</span></li>
               </ul>
             </section>
             <section class="header-notice-group" aria-labelledby="notice-date-2026-09-22">
@@ -113,7 +120,7 @@
             <div id="header-notice-status" class="header-notice-status" role="status"></div>
           </div>
         </details>
-        <a id="header-musicxml-converter" class="help-open-button" href="musicxml-converter.html">MusicXML変換</a>
+        <details id="conversion-menu" class="conversion-menu"><summary id="header-musicxml-converter" class="help-open-button">変換ツール <span aria-hidden="true">▼</span></summary><nav class="conversion-menu-items" aria-label="変換ツール"><a href="musicxml-converter.html?tab=chordtube"><strong>ChordTube変換</strong><small>解析済みのコード進行から変換</small></a><a href="musicxml-converter.html?tab=musicxml"><strong>MusicXML変換</strong><small>楽譜ファイルから変換</small></a></nav></details>
         <a id="header-realtime-editor" class="help-open-button" href="committed-preview.html" target="_blank" rel="opener">リアルタイムエディター</a>
       </div>
       <div class="header-secondary-actions">
@@ -515,7 +522,7 @@
     <dialog id="musicxml-handoff-dialog" class="committed-replace-dialog musicxml-handoff-dialog" aria-labelledby="musicxml-handoff-title">
       <form method="dialog" class="committed-replace-dialog-content">
         <h2 id="musicxml-handoff-title">変換結果を上書きしますか？</h2>
-        <p>MusicXMLの変換結果で、現在の内容を置き換えます。</p>
+        <p>変換ツールの出力で、現在の内容を置き換えます。</p>
         <div class="committed-replace-actions">
           <button value="yes" type="submit">はい</button>
           <button value="cancel" type="submit">キャンセル</button>
@@ -775,5 +782,6 @@
 
   <div id="toast" class="toast" role="status" aria-live="polite"></div>
   <script type="module" src="/js/entries/main.js"></script>
+  <script type="module" src="js/conversion-menu.js"></script>
 </body>
 </html>

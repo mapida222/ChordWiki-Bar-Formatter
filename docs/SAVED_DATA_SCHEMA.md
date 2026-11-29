@@ -59,3 +59,14 @@
 - 行ID・override・状態遷移：`tests/output-overrides.test.js`、`tests/output-state-transitions.test.js`、`tests/row-adoption-modes.test.js`
 - 確定プレビュー別窓：`tests/committed-preview-window.test.js`、`tests/committed-resize.test.js`
 - 全体契約：`npm run verify`
+
+## 統合変換ツール検証版（PROJECT-022）
+
+- MusicXMLの表示設定は既存 localStorage の chordWikiBarFormatter.conversionLayout.v1 が所有する。JSONは ratio（0.2〜0.8、既定0.5）、layout（side/stack/output、既定side）、wrap（boolean、既定false）。不正JSON・型・許可外値は既定値へ戻す。本文を含めない。
+- PROJECT-022のChordTube表示は chordWikiBarFormatter.chordtubeLayout.v1 が所有する。showSource（boolean、初回false）、orientation（side/stack、初回side）、wrap（boolean、初回true）、ratio（0.2〜0.8、初回0.5）。新しいキーがない場合は旧共通キーの有効な指定だけを移行し、旧キーは変更しない。表示設定だけであり、本文や原本を保存しない。既存バックアップ・履歴の形式とversionは変更しない。音価倍率は実行時だけの状態で、新しい取得データを読むと等倍へ戻る。
+- ChordTubeの設定は chordWikiBarFormatter.chordtubeSettings.v1、入力URLは chordWikiBarFormatter.chordtubeUrl.v1。precision/per は許可された数値・文字列のみ、チェックはbooleanのみを復元する。サンプルデータ・出力・手動編集はタブ切替の間、DOMと実行時状態が保持する。再読込で本文を復元する仕様は追加していない。
+- MusicXMLの既存 musicxmlConverter.lastResult.v1 に原文 sourceText を任意フィールドとして追加する。既存resultの構造とversionは維持する。原文なし・不正型の旧データは空文字に正規化し、左欄に原文がないことを明示する。容量超過時は原文を除いた従来形式で保存を再試行する。
+- 共通テーマは既存 chordWikiBarFormatter.theme.v1 を使用。エディター/Formatterへの引き継ぎは既存 musicxmlHandoff.v1 契約（target/text/transpose/resetTranspose/createdAt）を継続使用する。
+- 関連検証: tests/conversion-tools.test.mjs、tests/chordtube-api.test.mjs、tests/musicxml-handoff.test.js。
+
+- ローカルURL取得の回数は .chordtube-quota.json の {date,used,lastFetchAt} が所有する。dateは日本時間の日付。複数サーバー間は .lock と毎回の再読み込みで予約を直列化する。記録に失敗・破損がある場合はURL取得を停止する。HTML解析は台帳を使わない。

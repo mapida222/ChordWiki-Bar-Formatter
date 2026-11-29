@@ -33,8 +33,8 @@ const buttonMatches = [...html.matchAll(/class="realtime-editor-open"[^>]*>([^<]
 
 assert.deepStrictEqual(roleMatches, roles, "three tool role descriptions must be ordered above the buttons");
 assert.deepStrictEqual(buttonMatches, buttons, "three tool buttons must use the requested labels");
-assert.match(html, /03\. ChordPro形式出力 <span>\/ RESULT<\/span>/, "the output heading must identify the ChordPro format");
-assert.match(html, /<h2>MusicXMLをChordPro形式へ変換<\/h2>/, "the page heading must identify the ChordPro format");
+assert.match(html, /id="output-title"[^>]*>[\s\S]*?ChordWiki形式/, "output heading must identify ChordWiki");
+assert.match(html, /<h2>楽譜ファイルを選択<\/h2>/, "MusicXML tab must explain its input action");
 assert.match(html, /aria-label="ChordPro形式出力をコピー"/, "the copy control must identify the ChordPro output");
 assert.match(html, /class="converter-related-link"[\s\S]*?class="converter-related-role"/, "each tool must be wrapped as a role card");
 assert.match(html, /<small class="converter-related-note">変換結果をコピー → りりかの上枠に貼り付け<\/small>/, "Ririka must explain the copy-and-paste step");
@@ -49,6 +49,6 @@ const outputStart = html.indexOf('class="converter-card output-card');
 const outputEnd = html.indexOf('</article>', outputStart);
 const guidanceIndex = html.indexOf('class="output-guidance"');
 assert.ok(outputEnd >= 0 && guidanceIndex > outputEnd, "the MusicXML guidance must sit immediately below the output card");
-assert.match(html, /<div class="converter-output-followup">[\s\S]*class="output-guidance"[\s\S]*class="converter-related-links"/, "the guidance and related tools must follow the output card");
+assert.match(html, /class="converter-output-followup"[^>]*>[\s\S]*?class="output-guidance"[\s\S]*?class="converter-related-links"/, "guidance and related tools follow the output");
 
 console.log("PASS: MusicXML related tools show role descriptions above labeled buttons");

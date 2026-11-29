@@ -287,6 +287,8 @@
     normalizeSourceLineIds();
     syncManualOutputLinesFromOverrides();
     resetCorrectionHistory();
+    updateCount(elements.input, elements.inputCount);
+    updateLineNumbers(elements.input, elements.inputLines);
     convert({ refreshCorrections: true });
   }
   const CUSTOM_PROFILE_NAME_STORAGE_KEY = "chordWikiBarFormatter.customProfileName.v1";
