@@ -106,8 +106,10 @@
     function list() {
       const entries = prune();
       for (const key of editorKeys()) {
-        const entry = JSON.parse(storage.getItem(key));
-        if (entry) entries.push(entry);
+        // A damaged version is skipped so it cannot hide every other saved version or block deletion.
+        let entry = null;
+        try { entry = JSON.parse(storage.getItem(key)); } catch (_error) { entry = null; }
+        if (entry && typeof entry === "object" && !Array.isArray(entry)) entries.push(entry);
       }
       return entries.sort((a, b) => b.savedAt - a.savedAt);
     }
