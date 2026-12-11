@@ -315,6 +315,8 @@
       option.textContent = amount === 0 ? "移調なし" : amount > 0 ? `+${amount}` : String(amount);
       select.append(option);
     }
+    // Without saved state the browser would select the first option (-5), not "移調なし".
+    select.value = "0";
   }
 
   return { transposeText, transposeChordToken, transposeNote, transposeKeyToken, analyzeKeySections, estimateKeys, fillTransposeSelect, applyKeyTransition, transposeMin: -5, transposeMax: 6 };
