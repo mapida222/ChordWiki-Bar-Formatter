@@ -11,6 +11,22 @@ class MemoryStorage {
 }
 
 let currentTime = Date.UTC(2026, 6, 14, 12, 0, 0);
+
+// HISTORY-001: one damaged editor version must not hide the others, block new versions or block delete-all.
+{
+  const assert = require("node:assert/strict");
+  const memory = new MemoryStorage();
+  const history = historyApi.createStore(memory, () => Date.UTC(2026, 6, 14, 12, 0, 0));
+  history.saveEditorHistory("intact", "song");
+  memory.setItem("chordWikiBarFormatter.editorHistory.v1.damaged", "{\"historyText\":");
+  memory.setItem("chordWikiBarFormatter.editorHistory.v1.not-object", "[1,2]");
+  assert.deepEqual(history.list().map((entry) => entry.historyText), ["intact"]);
+  history.saveEditorHistory("next", "song");
+  assert.equal(history.list().length, 2);
+  history.clearHistory();
+  assert.equal(memory.length, 0, "delete-all also removes damaged editor versions");
+}
+
 const storage = new MemoryStorage();
 const store = historyApi.createStore(storage, () => currentTime);
 const snapshot = {
