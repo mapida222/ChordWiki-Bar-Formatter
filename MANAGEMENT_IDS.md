@@ -131,6 +131,7 @@
 | `HISTORY-002` | 使用履歴のローカルテストデータ入出力 | 廃止 | `js/app.js`、`js/test-data.js`、`index.html`、`tests/test-data.test.js` |
 | `HISTORY-003` | 使用履歴から保存時の作業状態を一括復元し、リアルタイムエディターでは選んだ版の本文をその場で復元。履歴の曲・譜面プレビュー／編集テキスト切替時はプレビューの縦横スクロール位置を保持 | 有効 | `js/app.js`、`index.html`、`js/committed-preview-window.js`、`tests/history-restore.test.js`、`tests/committed-preview-window.test.js` |
 | `HISTORY-004` | 不具合報告用テキストのコピーとバックアップJSONのインポート・エクスポート | 有効 | `js/app.js`、`js/backup-data.js`、`js/issue-report.js`、`index.html`、`style.css`、`tests/history-files.test.js` |
+| `HISTORY-005` | 変換前・変換後・確定譜面の「元に戻す／やり直し」。日本語入力は確定1回を1操作とし、変換途中の文字を履歴へ残さない | 有効 | `js/app.js`、`tests/editor-undo-composition.test.js` |
 | `TEST-001` | プロジェクト全体の回帰テスト | 有効 | `tests/*.test.js` |
 | `PROJECT-001` | チャット間で共有する管理ID台帳 | 有効 | `AGENTS.md`、`MANAGEMENT_IDS.md` |
 | `PROJECT-002` | 大規模コード整理と責務分離 | 有効 | `docs/REFACTORING.md`、`js/entries/`、`vite.config.js`、`package.json` |
