@@ -997,6 +997,9 @@
   }
 
   function renderWithBeatCode(body, code, settings, authoredBody = body, automaticCode = "") {
+    // CONVERT-016: preserveOuterWhitespace() re-adds the source line-end whitespace once; a trailing gap is not lyric text.
+    body = String(body ?? "").replace(/[ \t　]+$/u, "");
+    authoredBody = String(authoredBody ?? "").replace(/[ \t　]+$/u, "");
     const multiAnchor = renderMultiAnchorCorrection(body, code, settings, authoredBody);
     if (multiAnchor) return multiAnchor;
     const anchor = correctionBarAnchor(code);
@@ -1692,7 +1695,8 @@
   }
 
   function formatLine(line, settings) {
-    const tokens = parseTokens(line);
+    // CONVERT-016: line-end whitespace is re-added once below; do not also keep it inside the last lyric token.
+    const tokens = parseTokens(String(line).replace(/[ \t　]+$/u, ""));
     if (!hasChords(tokens)) return { body: line, beatCode: "", target: false };
     const annotation = splitTrailingCodeAnnotation(tokens);
     const musicTokens = annotation?.musicTokens || tokens;

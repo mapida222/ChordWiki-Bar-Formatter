@@ -15,7 +15,11 @@
   const LETTERS = ["C", "D", "E", "F", "G", "A", "B"];
   const ACCIDENTAL_PATTERN = "(?:#{1,2}|b{1,2}|♯{1,2}|♭{1,2}|x|𝄪|𝄫)?";
   const CHORD_PATTERN = new RegExp(`^(\\(?)([A-G])(${ACCIDENTAL_PATTERN})(.*?)(?:\\/([A-G])(${ACCIDENTAL_PATTERN}))?(\\)?)$`);
-  const SUFFIX_PATTERN = /^(?:(?:m(?:aj)?|maj|min|dim|aug|sus|add|omit|no|M)?[0-9#b+\-()°ø]*)$/i;
+  // Quality words may follow numbers or parentheses (7sus4(9), m(maj7), (omit3)) and tensions may be comma-separated
+  // (E7(9,11), CONVERT-010). Other letters are rejected so that words such as "All" are never transposed.
+  const SUFFIX_PATTERN = /^(?:maj|min|dim|aug|sus|add|omit|no|m|M|[0-9#b+\-()°ø,♭♯Δ])*$/i;
+  // Japanese on-bass notation C(onE) names the bass inside the parentheses.
+  const ON_BASS_PATTERN = new RegExp(`^(.*?)\\((on\\s*)([A-G])(${ACCIDENTAL_PATTERN})\\)$`, "i");
 
   function normalizeSemitones(value) {
     const number = Number.parseInt(value, 10);
@@ -102,9 +106,11 @@
     const trailing = spacing ? spacing[3] : "";
     if (!chord || /^(?:N\.?C\.?|NC)$/i.test(chord)) return text;
 
-    const match = chord.match(CHORD_PATTERN);
+    const onBass = chord.match(ON_BASS_PATTERN);
+    const match = (onBass ? onBass[1] : chord).match(CHORD_PATTERN);
     if (!match || !SUFFIX_PATTERN.test(match[4])) return text;
     const [, opening, root, rootAccidental, suffix, bass, bassAccidental, closing] = match;
+    if (onBass && (opening || closing || bass)) return text;
     const amount = normalizeSemitones(semitones);
     if (amount === 0 && preference === "preserve" && !scaleSpellings) return text;
 
@@ -117,7 +123,8 @@
     };
     const nextRoot = transposeOne(root, rootAccidental);
     const nextBass = bass ? `/${transposeOne(bass, bassAccidental)}` : "";
-    return `${leading}${opening}${nextRoot}${suffix}${nextBass}${closing}${trailing}`;
+    const nextOnBass = onBass ? `(${onBass[2]}${transposeOne(onBass[3], onBass[4])})` : "";
+    return `${leading}${opening}${nextRoot}${suffix}${nextBass}${closing}${nextOnBass}${trailing}`;
   }
 
   function keyLineParts(line) {
@@ -308,6 +315,8 @@
       option.textContent = amount === 0 ? "移調なし" : amount > 0 ? `+${amount}` : String(amount);
       select.append(option);
     }
+    // Without saved state the browser would select the first option (-5), not "移調なし".
+    select.value = "0";
   }
 
   return { transposeText, transposeChordToken, transposeNote, transposeKeyToken, analyzeKeySections, estimateKeys, fillTransposeSelect, applyKeyTransition, transposeMin: -5, transposeMax: 6 };

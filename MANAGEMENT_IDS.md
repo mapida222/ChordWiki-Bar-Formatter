@@ -84,7 +84,8 @@
 | `CONVERT-020` | 奇数の行修正値で、ハイフン間の半角空白を小節内の絶対位置（8/16と9/16の境界）へ配置 | 有効 | `js/converter.js`、`tests/converter.test.js` |
 | `CONVERT-021` | コード継続表示がアウフタクト内の次コードを、後続のコードなし小節へ引き継がない | 有効 | `js/converter.js`、`tests/continuation-priority.test.js` |
 | `CONVERT-022` | 6/8では1小節を6拍として扱い、追加小節線後のコードなし歌詞・空白小節へ前コードを継承する。`12`／`c`は12拍、行修正`66`は6拍＋6拍へ分割し、省略値`3,6,12`は小節構造とコード位置を変えず表示上のハイフンだけを省略する。歌詞を含まない末尾のコード専用小節では歌詞由来の末尾空白を直前の歌詞小節へ移動する。`[---]`／`---`、`[|]`／`|`等の表記正規化は対象外 | 有効 | `js/converter.js`、`tests/continuation-priority.test.js` |
-| `CONVERT-023` | `[---]`／`---`、`[|]`／`|`、コード専用小節の入力表記をどの文字列表現へ統一するかの出力正規化 | 未着手 | 別仕様として設計・回帰影響を確認してから着手 |
+| `CONVERT-023` | `[---]`／`---`、`[|]`／`|`、コード専用小節の入力表記をどの文字列表現へ統一するかの出力正規化。変換後の本文を再変換すると`[C][----]`が`[C]----`へ変わる行があることを確認済み（2026-12-12） | 未着手 | 別仕様として設計・回帰影響を確認してから着手 |
+| `CONVERT-024` | 句読点だけの歌詞の配置が経路で異なる。`[C]。`は自動変換で`[C][----]。[----]`、同じ値`8`の行修正で`[C][----][----]。`になる | 未着手 | `CONVERT-017`と`CONVERT-019`のどちらを優先するかを決めてから着手 |
 | `WARNING-001` | 歌詞が90%以上変わった時に限り、部分入力も含む変換前譜面の拍子・小節ハイフン数を初期設定と比較し、標準空白を案内 | 有効 | `js/app.js`、`js/converter.js`、`tests/measure-capacity-warning.test.js` |
 | `LAYOUT-001` | 行修正枠と変換後枠の入力欄上端を揃える | 有効 | `style.css`、`js/app.js` |
 | `LAYOUT-002` | 確定譜面テキスト枠の右下リサイズとサイズ保存 | 有効 | `index.html`、`style.css`、`js/app.js`、`tests/committed-resize.test.js` |
@@ -131,6 +132,7 @@
 | `HISTORY-002` | 使用履歴のローカルテストデータ入出力 | 廃止 | `js/app.js`、`js/test-data.js`、`index.html`、`tests/test-data.test.js` |
 | `HISTORY-003` | 使用履歴から保存時の作業状態を一括復元し、リアルタイムエディターでは選んだ版の本文をその場で復元。履歴の曲・譜面プレビュー／編集テキスト切替時はプレビューの縦横スクロール位置を保持 | 有効 | `js/app.js`、`index.html`、`js/committed-preview-window.js`、`tests/history-restore.test.js`、`tests/committed-preview-window.test.js` |
 | `HISTORY-004` | 不具合報告用テキストのコピーとバックアップJSONのインポート・エクスポート | 有効 | `js/app.js`、`js/backup-data.js`、`js/issue-report.js`、`index.html`、`style.css`、`tests/history-files.test.js` |
+| `HISTORY-005` | 変換前・変換後・確定譜面の「元に戻す／やり直し」。日本語入力は確定1回を1操作とし、変換途中の文字を履歴へ残さない | 有効 | `js/app.js`、`tests/editor-undo-composition.test.js` |
 | `TEST-001` | プロジェクト全体の回帰テスト | 有効 | `tests/*.test.js` |
 | `PROJECT-001` | チャット間で共有する管理ID台帳 | 有効 | `AGENTS.md`、`MANAGEMENT_IDS.md` |
 | `PROJECT-002` | 大規模コード整理と責務分離 | 有効 | `docs/REFACTORING.md`、`js/entries/`、`vite.config.js`、`package.json` |
@@ -165,12 +167,12 @@
 | `PUBLIC-006` | Google Analyticsによる利用状況計測とプライバシー告知 | 有効 | `index.html`、`privacy.html`、`tests/public-links.test.js` |
 | `PUBLIC-007` | 製品名・リポジトリ名・公開URLから「Web」を削除 | 有効 | `index.html`、`privacy.html`、`README.md`、`PUBLICATION_CHECKLIST.md`、`package.json` |
 | `PUBLIC-008` | 全HTMLエントリのfaviconを透過版`logo_touka_favicon.png`へ統一し、画面ロゴは透過版製品ロゴを使用 | 有効 | `index.html`、`privacy.html`、`chordwiki-preview.html`、`committed-preview.html`、`tests/public-links.test.js` |
-| `PUBLIC-009` | 再デザインした透過ロゴをヘッダー・フッター・リアルタイムエディターへ適用し、全HTMLエントリのfaviconも新デザインへ統一 | 有効 | `logo/260810_chordwiki_logo.png`、`logo/260810_favicon_touka.png`、`index.html`、`privacy.html`、`chordwiki-preview.html`、`committed-preview.html`、`tests/public-links.test.js` |
 | `PUBLIC-009` | Analytics・CSP・AdSense導入余地を監査し、導入条件と配置を記録 | 調査済み | `docs/ADSENSE_READINESS.md`、`index.html`、`privacy.html` |
 | `PUBLIC-011` | Secret Scanning警告に対応して旧CGI参考ファイルを公開対象から除外 | 実施中 | `cgi/wiki.cgi`、`.gitignore`、`docs/ADSENSE_READINESS.md` |
 | `PUBLIC-012` | サイトのヘルプ構成とキャプチャをGitHub READMEの冒頭へ反映し、初見向けの利用手順を整理 | 有効 | `README.md`、`docs/images/readme-help01.png`、`docs/images/readme-help02.png`、`docs/images/readme-help03.png`、`tests/github-publication.test.js` |
 | `PUBLIC-013` | 基本操作・変換例・詳しい修正方法のヘルプキャプチャをREADMEの各節へ配置し、リアルタイムエディターの要点を追加 | 有効 | `README.md`、`docs/images/readme-help-basic-flow.png`、`docs/images/readme-help-example.png`、`docs/images/readme-help-adjust.png`、`tests/github-publication.test.js` |
 | `PUBLIC-010` | 実publisher IDによるGoogle AdSense自動広告コード、CSP許可先、広告プライバシー告知 | 有効 | `index.html`、`privacy.html`、`docs/ADSENSE_READINESS.md`、`tests/public-links.test.js` |
+| `PUBLIC-014` | 再デザインした透過ロゴをヘッダー・フッター・リアルタイムエディターへ適用し、全HTMLエントリのfaviconも新デザインへ統一（2026-12-12に`PUBLIC-009`の重複を訂正。旧参照：コミット`fd1674b`の`[PUBLIC-009]`は本項目を指す） | 有効 | `logo/260810_chordwiki_logo.png`、`logo/260810_favicon_touka.png`、`index.html`、`privacy.html`、`chordwiki-preview.html`、`committed-preview.html`、`tests/public-links.test.js` |
 | `SAMPLE-001` | 入力サンプルの変換前・行修正・設定を固定 | 有効 | `js/app.js`、`docs/README_CAPTURE_SAMPLE.md`、`tests/readme-capture-sample.test.js` |
 | `HELP-001` | 丸い「？」による補足説明 | 有効 | `index.html`、`style.css`、`js/app.js`、`docs/TOOLTIP_HELP_DRAFT.md` |
 | `HELP-002` | ヘルプ画面の見出し、対象枠表記、確定までの基本フロー、行の採用状態、行修正の更新・復元案内 | 有効 | `index.html`、`style.css`、`tests/help-layout.test.js` |

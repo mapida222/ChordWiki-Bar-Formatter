@@ -1199,7 +1199,8 @@
       undo: [],
       redo: [],
       restoring: false,
-      beforeEdit: null
+      beforeEdit: null,
+      beforeComposition: null
     };
     const snapshot = () => ({
       value: state.value,
@@ -1233,11 +1234,9 @@
       syncExternalValue();
       state.beforeEdit = snapshot();
     });
-    textarea.addEventListener("input", () => {
-      if (state.restoring) return;
-      const previous = state.beforeEdit || snapshot();
+    const recordEdit = (previous) => {
       state.beforeEdit = null;
-      if (previous.value !== textarea.value) {
+      if (previous && previous.value !== textarea.value) {
         state.undo.push(previous);
         if (state.undo.length > 100) state.undo.shift();
         state.redo = [];
@@ -1245,6 +1244,20 @@
       state.value = textarea.value;
       state.selectionStart = textarea.selectionStart;
       state.selectionEnd = textarea.selectionEnd;
+    };
+    // One IME composition is one edit: unconfirmed readings must not become separate Undo steps.
+    textarea.addEventListener("compositionstart", () => {
+      syncExternalValue();
+      state.beforeComposition = snapshot();
+    });
+    textarea.addEventListener("compositionend", () => {
+      const previous = state.beforeComposition;
+      state.beforeComposition = null;
+      recordEdit(previous);
+    });
+    textarea.addEventListener("input", () => {
+      if (state.restoring) return;
+      recordEdit(state.beforeComposition ? null : state.beforeEdit || snapshot());
     });
     ["keyup", "mouseup", "select"].forEach((eventName) => textarea.addEventListener(eventName, () => {
       if (state.restoring || state.value !== textarea.value) return;
@@ -1252,7 +1265,7 @@
       state.selectionEnd = textarea.selectionEnd;
     }));
     textarea.addEventListener("keydown", (event) => {
-      if (!(event.ctrlKey || event.metaKey) || event.altKey) return;
+      if (event.isComposing || !(event.ctrlKey || event.metaKey) || event.altKey) return;
       const key = event.key.toLowerCase();
       const undo = key === "z" && !event.shiftKey;
       const redo = key === "y" || (key === "z" && event.shiftKey);
