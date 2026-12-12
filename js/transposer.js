@@ -17,7 +17,7 @@
   const CHORD_PATTERN = new RegExp(`^(\\(?)([A-G])(${ACCIDENTAL_PATTERN})(.*?)(?:\\/([A-G])(${ACCIDENTAL_PATTERN}))?(\\)?)$`);
   // Quality words may follow numbers or parentheses (7sus4(9), m(maj7), (omit3)) and tensions may be comma-separated
   // (E7(9,11), CONVERT-010). Other letters are rejected so that words such as "All" are never transposed.
-  const SUFFIX_PATTERN = /^(?:maj|min|dim|aug|sus|add|omit|no|m|M|[0-9#b+\-()°ø,♭♯Δ])*$/i;
+  const SUFFIX_PATTERN = /^(?:maj|min|dim|aug|sus|add|omit|no|m|[0-9#b+\-()°ø,♭♯Δ])*$/i;
   // Japanese on-bass notation C(onE) names the bass inside the parentheses.
   const ON_BASS_PATTERN = new RegExp(`^(.*?)\\((on\\s*)([A-G])(${ACCIDENTAL_PATTERN})\\)$`, "i");
 
