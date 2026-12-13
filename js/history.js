@@ -9,6 +9,51 @@
   const EDITOR_PREFIX = "chordWikiBarFormatter.editorHistory.v1.";
   const CRASH_KEY = "chordWikiBarFormatter.crashRecovery.v1";
   const RETENTION_MS = 7 * 24 * 60 * 60 * 1000;
+  // Damaged data is moved here before anything overwrites it (HISTORY-001).
+  const QUARANTINE_PREFIX = "chordWikiBarFormatter.quarantine.v1.";
+
+  const isRecord = (value) => Boolean(value) && typeof value === "object" && !Array.isArray(value);
+
+  // Returns the entry with a numeric savedAt, or null when it cannot be listed or dated.
+  function validEntry(value) {
+    if (!isRecord(value) || !["number", "string"].includes(typeof value.savedAt)) return null;
+    const savedAt = Number(value.savedAt);
+    // 8.64e15 is the largest time a Date can hold; formatting a larger one throws.
+    if (!(savedAt > 0 && savedAt <= 8.64e15)) return null;
+    return savedAt === value.savedAt ? value : { ...value, savedAt };
+  }
+
+  // Every format the app has written has a date, a non-blank body, the correction text, a signature and
+  // settings. Anything less is damaged and must not replace the current work.
+  function isRestorableCrash(value) {
+    const optional = (field, test) => value[field] === undefined || test(value[field]);
+    const isText = (item) => typeof item === "string";
+    return Boolean(validEntry(value))
+      && isText(value.inputText) && value.inputText.trim() !== ""
+      && isText(value.correctionText) && isText(value.signature) && isRecord(value.settings)
+      && optional("committedOutputText", isText)
+      && optional("rowAdoptionModes", Array.isArray)
+      && optional("sourceLineIds", Array.isArray)
+      && optional("outputOverrides", isRecord);
+  }
+
+  // Older formats lack some fields. Keep the current value rather than restoring "nothing" over it.
+  // Line-based data only applies when the body is the same text.
+  function fillFromCurrent(crash, current) {
+    const restored = { ...crash };
+    const keep = (field) => { if (restored[field] === undefined) restored[field] = current[field]; };
+    keep("committedOutputText");
+    if (crash.inputText === current.inputText) {
+      ["rowAdoptionModes", "sourceLineIds", "outputOverrides"].forEach(keep);
+    }
+    if (!Object.keys(restored.settings || {}).length) restored.settings = current.settings;
+    return restored;
+  }
+
+  function parseStored(raw) {
+    try { return { value: JSON.parse(raw) }; }
+    catch (_error) { return null; }
+  }
 
   function stableValue(value) {
     if (Array.isArray(value)) return value.map(stableValue);
@@ -64,16 +109,36 @@
   }
 
   function createStore(storage, now = () => Date.now()) {
+    function quarantineItems() {
+      return keysStartingWith(QUARANTINE_PREFIX).map((key) => ({ key, item: parseStored(storage.getItem(key))?.value }));
+    }
+
+    // Throws when the copy cannot be stored, so the caller leaves the original untouched.
+    function quarantine(source, raw) {
+      if (quarantineItems().some(({ item }) => item?.source === source && item.raw === raw)) return;
+      const id = `${now()}-${Math.random().toString(36).slice(2, 9)}`;
+      storage.setItem(QUARANTINE_PREFIX + id, JSON.stringify({ source, savedAt: now(), raw }));
+    }
+
     function readHistory() {
-      try {
-        const value = JSON.parse(storage.getItem(HISTORY_KEY) || "[]");
-        return Array.isArray(value) ? value : [];
-      } catch (_error) {
-        return [];
+      let raw = null;
+      try { raw = storage.getItem(HISTORY_KEY); } catch (_error) { raw = null; }
+      if (!raw) return { entries: [], damaged: null };
+      const parsed = parseStored(raw);
+      if (!parsed || !Array.isArray(parsed.value)) return { entries: [], damaged: raw };
+      const entries = [];
+      const invalid = [];
+      for (const value of parsed.value) {
+        const entry = validEntry(value);
+        if (entry) entries.push(entry);
+        else invalid.push(value);
       }
+      return { entries, damaged: invalid.length ? JSON.stringify(invalid) : null };
     }
 
     function writeHistory(entries) {
+      const { damaged } = readHistory();
+      if (damaged !== null) quarantine(HISTORY_KEY, damaged);
       let remaining = [...entries];
       while (true) {
         try {
@@ -88,28 +153,32 @@
 
     function prune() {
       const cutoff = now() - RETENTION_MS;
-      const current = readHistory();
-      const kept = current.filter((entry) => Number(entry.savedAt) >= cutoff).sort((a, b) => b.savedAt - a.savedAt);
-      if (kept.length !== current.length) writeHistory(kept);
+      const { entries: current, damaged } = readHistory();
+      const kept = current.filter((entry) => entry.savedAt >= cutoff).sort((a, b) => b.savedAt - a.savedAt);
+      if (kept.length !== current.length || damaged !== null) {
+        // Listing must keep working when storage is full; saving reports the failure.
+        try { writeHistory(kept); } catch (_error) { /* The stored data is left as it was. */ }
+      }
       return kept;
     }
 
-    function editorKeys() {
+    function keysStartingWith(prefix) {
       const keys = [];
       for (let i = 0; i < storage.length; i++) {
         const key = storage.key(i);
-        if (key?.startsWith(EDITOR_PREFIX)) keys.push(key);
+        if (key?.startsWith(prefix)) keys.push(key);
       }
       return keys;
     }
+
+    const editorKeys = () => keysStartingWith(EDITOR_PREFIX);
 
     function list() {
       const entries = prune();
       for (const key of editorKeys()) {
         // A damaged version is skipped so it cannot hide every other saved version or block deletion.
-        let entry = null;
-        try { entry = JSON.parse(storage.getItem(key)); } catch (_error) { entry = null; }
-        if (entry && typeof entry === "object" && !Array.isArray(entry)) entries.push(entry);
+        const entry = validEntry(parseStored(storage.getItem(key))?.value);
+        if (entry) entries.push(entry);
       }
       return entries.sort((a, b) => b.savedAt - a.savedAt);
     }
@@ -186,7 +255,28 @@
       return { saved: true, entry, entries: writeHistory([entry, ...entries]) };
     }
 
+    // Returns the stored recovery data, or null. Damaged data is moved aside, never restored:
+    // restoring it would replace the current work with empty fields.
+    function getCrash() {
+      let raw = null;
+      try { raw = storage.getItem(CRASH_KEY); } catch (_error) { return null; }
+      if (!raw) return null;
+      const parsed = parseStored(raw);
+      if (parsed && parsed.value === null) return null;
+      if (parsed && isRestorableCrash(parsed.value)) return parsed.value;
+      try {
+        quarantine(CRASH_KEY, raw);
+        storage.removeItem(CRASH_KEY);
+      } catch (_error) { /* Kept in place; saveCrash refuses to overwrite it. */ }
+      return null;
+    }
+
     function saveCrash(snapshot) {
+      // Moves damaged data aside first, and throws if it cannot, instead of overwriting it.
+      if (!getCrash()) {
+        const raw = storage.getItem(CRASH_KEY);
+        if (raw && raw !== "null") quarantine(CRASH_KEY, raw);
+      }
       const savedAt = now();
       const entry = {
         savedAt,
@@ -204,15 +294,6 @@
       return entry;
     }
 
-    function getCrash() {
-      try {
-        const value = JSON.parse(storage.getItem(CRASH_KEY) || "null");
-        return value && typeof value === "object" ? value : null;
-      } catch (_error) {
-        return null;
-      }
-    }
-
     function clearCrash() {
       storage.removeItem(CRASH_KEY);
     }
@@ -220,11 +301,14 @@
     function clearHistory() {
       for (const key of editorKeys()) storage.removeItem(key);
       storage.removeItem(HISTORY_KEY);
+      for (const { key, item } of quarantineItems()) {
+        if (item?.source === HISTORY_KEY) storage.removeItem(key);
+      }
       return [];
     }
 
     return { list, prune, saveHistory, saveEditorHistory, saveCrash, getCrash, clearCrash, clearHistory, signature };
   }
 
-  return { createStore, outputSignature, workStateSignature, signature, titleValueFromText, titleFromText, shouldRestoreCrash, HISTORY_KEY, CRASH_KEY, RETENTION_MS };
+  return { createStore, outputSignature, workStateSignature, signature, titleValueFromText, titleFromText, shouldRestoreCrash, fillFromCurrent, HISTORY_KEY, CRASH_KEY, QUARANTINE_PREFIX, RETENTION_MS };
 }));
