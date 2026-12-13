@@ -112,7 +112,7 @@
   const BODY_FIELDS = ["inputText", "historyText", "committedOutputText"];
   const nonBlank = (value) => typeof value === "string" && value.trim() !== "";
 
-  // Prototype for #118: what can still be offered from one quarantined record. Nothing is written here.
+  // #118: what can still be offered from one quarantined record. Nothing is written here.
   function recoverCandidates(source, raw) {
     const parsed = parseStored(raw);
     if (!parsed) return [];
@@ -143,7 +143,7 @@
       if (quarantineItems().some(({ item }) => item?.source === source && item.raw === raw)) return;
       const id = `${now()}-${Math.random().toString(36).slice(2, 9)}`;
       storage.setItem(QUARANTINE_PREFIX + id, JSON.stringify({ source, savedAt: now(), raw }));
-      // Prototype for #118: tell the page once, at the moment data is set aside. No extra storage key.
+      // #118: tell the page once, at the moment data is set aside. No extra storage key.
       try { options.onQuarantine?.({ key: QUARANTINE_PREFIX + id, source }); } catch (_error) { /* notice only */ }
     }
 
@@ -334,7 +334,10 @@
       return [];
     }
 
-    // Prototype for #118: read-only view of set-aside data, plus editor versions whose date is broken
+    // Characters the key and its stored value take up. localStorage keeps them as UTF-16 (2 bytes each).
+    const storedLength = (key) => key.length + String(storage.getItem(key) ?? "").length;
+
+    // #118: read-only view of set-aside data, plus editor versions whose date is broken
     // (those stay where they are; they are only listed).
     function listQuarantine() {
       const items = quarantineItems().map(({ key, item }) => {
@@ -342,7 +345,7 @@
         return {
           key, kind: "quarantine", source: record?.source ?? null,
           setAsideAt: Number(record?.savedAt) || null, raw: record ? record.raw : storage.getItem(key),
-          candidates: record ? recoverCandidates(record.source, record.raw) : []
+          candidates: record ? recoverCandidates(record.source, record.raw) : [], size: storedLength(key)
         };
       });
       for (const key of editorKeys()) {
@@ -351,12 +354,12 @@
         if (validEntry(value)) continue;
         const candidate = isRecord(value) && nonBlank(value.historyText)
           ? [{ historyText: value.historyText, editorSong: typeof value.editorSong === "string" ? value.editorSong : "" }] : [];
-        items.push({ key, kind: "editorUndated", source: key, setAsideAt: null, raw, candidates: candidate });
+        items.push({ key, kind: "editorUndated", source: key, setAsideAt: null, raw, candidates: candidate, size: storedLength(key) });
       }
       return items;
     }
 
-    // Prototype for #118: put a recovered body back as a NEW history item dated now. The current work,
+    // #118: put a recovered body back as a NEW history item dated now. The current work,
     // the recovery data and the set-aside copy are not touched, so nothing is lost if the choice is wrong.
     function restoreFromQuarantine(key, index = 0) {
       const item = listQuarantine().find((entry) => entry.key === key);
@@ -368,10 +371,13 @@
         return { saved: list().length > before };
       }
       const body = candidate.inputText ?? candidate.historyText ?? candidate.committedOutputText;
+      // Without the converted text, data holding only the committed score would show an empty preview and
+      // share one signature with every other such item, so the committed text stands in for it.
+      const historyText = candidate.historyText ?? (candidate.inputText == null ? candidate.committedOutputText : undefined);
       const snapshot = {
         title: `（復旧）${candidate.title || titleValueFromText(body) || "無題"}`,
         inputText: candidate.inputText ?? "",
-        historyText: candidate.historyText,
+        historyText,
         committedOutputText: candidate.committedOutputText,
         correctionText: candidate.correctionText,
         settings: candidate.settings
@@ -382,7 +388,7 @@
       return saveHistory(snapshot);
     }
 
-    // Prototype for #118: only on the person's explicit request, one key at a time.
+    // #118: only on the person's explicit request, one key at a time. Nothing is deleted automatically.
     function deleteQuarantine(key) {
       if (!key.startsWith(QUARANTINE_PREFIX) && !key.startsWith(EDITOR_PREFIX)) throw new Error("対象外のキーです。");
       if (key.startsWith(EDITOR_PREFIX) && validEntry(parseStored(storage.getItem(key))?.value)) {

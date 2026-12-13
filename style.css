@@ -1162,6 +1162,14 @@ textarea::placeholder { color: var(--muted); opacity: .7; }
 .history-date { color: var(--muted); font: .72rem/1.5 var(--mono); }
 .history-title { overflow: hidden; font-weight: 800; text-overflow: ellipsis; white-space: nowrap; }
 .history-excerpt { display: -webkit-box; overflow: hidden; margin-top: 2px; color: var(--muted); font-size: .78rem; line-height: 1.5; white-space: pre-wrap; -webkit-box-orient: vertical; -webkit-line-clamp: 2; }
+.history-damaged { padding: 8px 10px; border: 1px solid var(--danger); border-radius: 5px; background: var(--panel); }
+.history-damaged > summary { cursor: pointer; font-size: .78rem; font-weight: 800; }
+.history-damaged-note { margin: 6px 0; color: var(--muted); font-size: .72rem; line-height: 1.5; }
+.history-damaged-item { display: grid; gap: 4px; padding: 8px 0; border-top: 1px solid var(--line); }
+.history-damaged-meta { margin: 0; color: var(--muted); font-size: .72rem; }
+.history-damaged-candidate { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
+.history-damaged-candidate .history-excerpt { flex: 1 1 100%; margin: 0; }
+.history-damaged-delete { justify-self: start; }
 .history-preview-panel { display: grid; grid-template-rows: auto auto minmax(0, 1fr); min-width: 0; min-height: 0; overflow: hidden; border: 1px solid var(--line); border-radius: 6px; background: var(--panel); }
 .history-preview-heading { display: flex; align-items: center; justify-content: space-between; gap: 12px; min-height: 58px; padding: 9px 12px; border-bottom: 1px solid var(--line); }
 .history-preview-heading > div:first-child { min-width: 0; }

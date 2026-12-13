@@ -1,6 +1,6 @@
 "use strict";
 
-// #118（HISTORY-001 残件）試作：退避データの閲覧・復元・通知の安全性（合成データ）。
+// #118（HISTORY-001 残件）：退避データの閲覧・復元・通知・削除の安全性（合成データ）。
 const assert = require("node:assert/strict");
 const historyApi = require("../js/history.js");
 
@@ -126,6 +126,24 @@ const crashBodyOnly = JSON.stringify({ inputText: "[G]本文だけ" });
   assert.throws(() => store.deleteQuarantine(HISTORY_KEY));
   store.deleteQuarantine(key);
   assert.equal(storage.getItem(key), null);
+}
+
+// 確定譜面だけが残る退避データ：一覧の本文として見え、別々の履歴として戻せる（同じsignatureにまとめない）。
+{
+  const committedA = { savedAt: now - DAY, committedOutputText: "{title:A}\n[C]確定A" };
+  const committedB = { savedAt: now - DAY, committedOutputText: "{title:B}\n[G]確定B" };
+  const { store } = setup([
+    [QUARANTINE_PREFIX + "a", JSON.stringify({ source: HISTORY_KEY, savedAt: now, raw: JSON.stringify([committedA]) })],
+    [QUARANTINE_PREFIX + "b", JSON.stringify({ source: HISTORY_KEY, savedAt: now, raw: JSON.stringify([committedB]) })]
+  ]);
+  const items = store.listQuarantine();
+  assert.ok(items.every((item) => item.size > 0), "each item reports how much it stores");
+  assert.equal(store.restoreFromQuarantine(QUARANTINE_PREFIX + "a").saved, true);
+  assert.equal(store.restoreFromQuarantine(QUARANTINE_PREFIX + "b").saved, true);
+  const restored = store.list();
+  assert.equal(restored.length, 2);
+  assert.deepEqual(restored.map((entry) => entry.historyText).sort(), [committedA.committedOutputText, committedB.committedOutputText].sort());
+  assert.ok(restored.every((entry) => entry.title.startsWith("（復旧）")));
 }
 
 console.log("PASS: set-aside data can be viewed and returned as a new history item without touching current work");

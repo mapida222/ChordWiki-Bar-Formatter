@@ -217,7 +217,11 @@
   const CURRENT_STATE_UPDATED_AT_KEY = "chordWikiBarFormatter.currentStateUpdatedAt.v1";
   const HISTORY_DELAY_MS = 1 * 60 * 1000;
   const CRASH_DELAY_MS = 5 * 60 * 1000;
-  const historyStore = CBFHistoryStore.createStore(localStorage);
+  // HISTORY-001 (#118): damaged data is moved aside, never lost. Say so once, at that moment; the count
+  // stays visible in the history dialog.
+  const historyStore = CBFHistoryStore.createStore(localStorage, undefined, {
+    onQuarantine: () => notify("読めない保存データを見つけたため、消さずに別に残しました。使用履歴の「読めなかった保存データ」で確認できます。", false, 6000)
+  });
   const highlightByEditor = new Map([
     [elements.correction, elements.correctionHighlight],
     [elements.input, elements.inputHighlight],
@@ -1583,11 +1587,11 @@
       ? "すべて表示"
       : `削除 ${result.removedHyphens}個 / ${result.changedMeasures}小節`;
   }
-  function notify(message, isError = false) {
+  function notify(message, isError = false, duration = 1800) {
     clearTimeout(toastTimer);
     elements.toast.textContent = message;
     elements.toast.className = `toast visible${isError ? " error" : ""}`;
-    toastTimer = setTimeout(() => { elements.toast.className = "toast"; }, 1800);
+    toastTimer = setTimeout(() => { elements.toast.className = "toast"; }, duration);
   }
   function collectSnapshot() {
     return {
@@ -1952,6 +1956,7 @@
     elements.historyPreviewTitle.textContent = "履歴を選択してください";
     elements.historyPreviewDate.textContent = "一覧をクリックすると、ここに全体プレビューを表示します。";
     elements.historyRestore.disabled = true;
+    elements.historyPreviewTabs.hidden = false;
     elements.historyTextPreview.textContent = "";
     elements.historyTextPreview.hidden = true;
     elements.historyPreview.hidden = false;
@@ -1986,14 +1991,139 @@
     elements.historyPreviewTitle.textContent = entry.title;
     elements.historyPreviewDate.textContent = formatSavedAt(entry.savedAt);
     elements.historyRestore.disabled = false;
+    elements.historyPreviewTabs.hidden = false;
     elements.historyPreview.classList.toggle("bars-through", Boolean(entry.settings?.finalBarsThrough));
     setHistoryPreviewMode(historyPreviewMode);
+  }
+  const DAMAGED_SOURCE_LABELS = {
+    [CBFHistoryStore.HISTORY_KEY]: "使用履歴",
+    [CBFHistoryStore.CRASH_KEY]: "自動復元データ"
+  };
+  function damagedSourceLabel(item) {
+    if (item.kind === "editorUndated") return "リアルタイム編集の版（日時不明）";
+    return DAMAGED_SOURCE_LABELS[item.source] || "不明な保存データ";
+  }
+  function damagedCandidateText(candidate) {
+    return candidate.inputText ?? candidate.historyText ?? candidate.committedOutputText ?? "";
+  }
+  // localStorage keeps text as UTF-16, two bytes per character.
+  const storedKilobytes = (characters) => Math.max(1, Math.ceil(characters * 2 / 1024));
+  function showDamagedPreview(item, candidate) {
+    selectedHistoryEntry = null;
+    elements.historyList.querySelectorAll(".history-item").forEach((button) => {
+      button.classList.remove("selected");
+      button.setAttribute("aria-pressed", "false");
+    });
+    elements.historyPreviewTitle.textContent = `読めなかった保存データ（${damagedSourceLabel(item)}）`;
+    elements.historyPreviewDate.textContent = [
+      item.setAsideAt ? `別に残した日時：${formatSavedAt(item.setAsideAt)}` : "",
+      candidate?.originalSavedAt ? `元の保存日時：${formatSavedAt(candidate.originalSavedAt)}` : "",
+      candidate ? "使用履歴へ追加すると、内容を確認してから「保存時の状態を復元」で戻せます。" : "本文を取り出せないため、残っている原文だけを表示しています。"
+    ].filter(Boolean).join("　");
+    elements.historyRestore.disabled = true;
+    elements.historyPreviewTabs.hidden = true;
+    elements.historyPreview.hidden = true;
+    elements.historyTextPreview.hidden = false;
+    elements.historyTextPreview.textContent = candidate ? damagedCandidateText(candidate) : String(item.raw ?? "");
+  }
+  function restoreDamagedItem(item, index) {
+    let result;
+    try {
+      result = historyStore.restoreFromQuarantine(item.key, index);
+    } catch (_error) {
+      notify("使用履歴へ追加できませんでした。ブラウザの保存容量を確認してください。", true);
+      return;
+    }
+    if (!result.saved) {
+      notify("同じ内容の使用履歴がすでにあります。");
+      return;
+    }
+    renderHistoryList();
+    const id = result.entry?.id;
+    const added = [...elements.historyList.querySelectorAll(".history-item")]
+      .find((button) => id ? button.dataset.historyId === id : true);
+    if (added) added.click();
+    notify("読めなかった保存データの本文を、新しい使用履歴として追加しました。内容を確認してから復元できます。", false, 4000);
+  }
+  function deleteDamagedItem(item) {
+    if (!window.confirm("この読めなかった保存データを削除します。削除すると元に戻せません。よろしいですか？")) return;
+    try {
+      historyStore.deleteQuarantine(item.key);
+    } catch (error) {
+      notify(error?.message || "削除できませんでした。", true);
+      return;
+    }
+    renderHistoryList();
+    notify("読めなかった保存データを1件削除しました。");
+  }
+  function renderDamagedSection() {
+    const items = historyStore.listQuarantine();
+    if (!items.length) return;
+    const section = document.createElement("details");
+    section.className = "history-damaged";
+    section.id = "history-damaged";
+    const summary = document.createElement("summary");
+    const totalCharacters = items.reduce((sum, item) => sum + (item.size || 0), 0);
+    summary.textContent = `読めなかった保存データ（${items.length}件・約${storedKilobytes(totalCharacters)} KB）`;
+    const note = document.createElement("p");
+    note.className = "history-damaged-note";
+    note.textContent = "壊れていて読めなかった保存データです。自動では削除しません。本文が取り出せるものは、新しい使用履歴として追加できます。作業中の内容は変わりません。";
+    section.append(summary, note);
+    items.forEach((item) => {
+      const row = document.createElement("div");
+      row.className = "history-damaged-item";
+      row.dataset.quarantineKey = item.key;
+      const meta = document.createElement("p");
+      meta.className = "history-damaged-meta";
+      meta.textContent = [
+        damagedSourceLabel(item),
+        item.setAsideAt ? formatSavedAt(item.setAsideAt) : "",
+        `約${storedKilobytes(item.size || 0)} KB`
+      ].filter(Boolean).join("・");
+      row.append(meta);
+      const candidates = item.candidates.length ? item.candidates : [null];
+      candidates.forEach((candidate, index) => {
+        const line = document.createElement("div");
+        line.className = "history-damaged-candidate";
+        const excerpt = document.createElement("span");
+        excerpt.className = "history-excerpt";
+        excerpt.textContent = candidate ? historyExcerpt(damagedCandidateText(candidate)) : "本文を取り出せません（原文のみ）";
+        const view = document.createElement("button");
+        view.type = "button";
+        view.className = "history-secondary-button";
+        view.dataset.damagedAction = "view";
+        view.textContent = "内容を確認";
+        view.addEventListener("click", () => showDamagedPreview(item, candidate));
+        line.append(excerpt, view);
+        if (candidate) {
+          const add = document.createElement("button");
+          add.type = "button";
+          add.className = "history-secondary-button";
+          add.dataset.damagedAction = "restore";
+          add.textContent = "使用履歴へ追加";
+          add.addEventListener("click", () => restoreDamagedItem(item, index));
+          line.append(add);
+        }
+        row.append(line);
+      });
+      const remove = document.createElement("button");
+      remove.type = "button";
+      remove.className = "history-delete-button history-damaged-delete";
+      remove.dataset.damagedAction = "delete";
+      remove.textContent = "削除";
+      remove.addEventListener("click", () => deleteDamagedItem(item));
+      row.append(remove);
+      section.append(row);
+    });
+    elements.historyList.prepend(section);
   }
   function renderHistoryList() {
     elements.historyList.textContent = "";
     clearHistoryPreview();
     const entries = historyStore.list();
     elements.historyDeleteAll.disabled = entries.length === 0;
+    // After list(), which may have just moved damaged data aside.
+    renderDamagedSection();
     if (!entries.length) {
       const empty = document.createElement("p");
       empty.className = "history-empty";
@@ -2024,6 +2154,7 @@
       excerpt.className = "history-excerpt";
       excerpt.textContent = historyExcerpt(historyPreviewText(entry));
       button.setAttribute("aria-pressed", "false");
+      if (entry.id) button.dataset.historyId = entry.id;
       button.append(date, title, excerpt);
       button.addEventListener("click", () => showHistoryPreview(entry, button));
       if (count > 100) {
