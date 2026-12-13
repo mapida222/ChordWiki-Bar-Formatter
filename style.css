@@ -1182,6 +1182,7 @@ textarea::placeholder { color: var(--muted); opacity: .7; }
 .history-secondary-button:hover:not(:disabled) { border-color: var(--accent); background: var(--accent-soft); }
 .history-secondary-button:disabled { color: var(--muted); cursor: default; opacity: .55; }
 .history-preview-tabs { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); border-bottom: 1px solid var(--line); background: color-mix(in srgb, var(--panel) 92%, var(--line)); }
+.history-preview-tabs[hidden] { display: none; }
 .history-preview-tabs button { min-width: 0; padding: 7px 9px; border: 0; border-right: 1px solid var(--line); color: var(--muted); background: transparent; cursor: pointer; font-size: .72rem; font-weight: 800; }
 .history-preview-tabs button:last-child { border-right: 0; }
 .history-preview-tabs button:hover, .history-preview-tabs button[aria-selected="true"] { color: var(--text); background: var(--accent-soft); }
