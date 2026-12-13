@@ -4366,7 +4366,7 @@
   if (crashRecovery) {
     const currentUpdatedAt = Number(localStorage.getItem(CURRENT_STATE_UPDATED_AT_KEY) || 0);
     if (CBFHistoryStore.shouldRestoreCrash(crashRecovery, collectSnapshot(), currentUpdatedAt)) {
-      restoreSnapshot(crashRecovery);
+      restoreSnapshot(CBFHistoryStore.fillFromCurrent(crashRecovery, collectSnapshot()));
       notify("前回の作業を自動復元しました。");
     }
     historyStore.clearCrash();
