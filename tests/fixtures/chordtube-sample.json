@@ -1,0 +1,213 @@
+{
+  "title": "変換ツールのサンプル",
+  "artist": "操作確認用の自作データ",
+  "credits": {},
+  "meta": {
+    "テンポ": "120 BPM",
+    "拍子": "4/4"
+  },
+  "raw": {
+    "keys": [
+      [
+        0,
+        0,
+        "major"
+      ],
+      [
+        8,
+        9,
+        "minor"
+      ]
+    ]
+  },
+  "bars": [
+    {
+      "number": 1,
+      "beats": 4,
+      "den": 4,
+      "start": 0,
+      "section": "イントロ",
+      "events": [
+        {
+          "name": "C",
+          "left": 0,
+          "right": 50
+        },
+        {
+          "name": "G7",
+          "left": 50,
+          "right": 0
+        }
+      ]
+    },
+    {
+      "number": 2,
+      "beats": 4,
+      "den": 4,
+      "start": 1,
+      "section": "イントロ",
+      "events": [
+        {
+          "name": "F",
+          "left": 0,
+          "right": 0
+        }
+      ]
+    },
+    {
+      "number": 3,
+      "beats": 4,
+      "den": 4,
+      "start": 2,
+      "section": "イントロ",
+      "events": [
+        {
+          "name": "G",
+          "left": 0,
+          "right": 0
+        }
+      ]
+    },
+    {
+      "number": 4,
+      "beats": 4,
+      "den": 4,
+      "start": 3,
+      "section": "イントロ",
+      "events": [
+        {
+          "name": "Am",
+          "left": 0,
+          "right": 50
+        },
+        {
+          "name": "G7",
+          "left": 50,
+          "right": 0
+        }
+      ]
+    },
+    {
+      "number": 5,
+      "beats": 4,
+      "den": 4,
+      "start": 4,
+      "section": "Aメロ",
+      "events": [
+        {
+          "name": "C",
+          "left": 0,
+          "right": 0
+        }
+      ]
+    },
+    {
+      "number": 6,
+      "beats": 4,
+      "den": 4,
+      "start": 5,
+      "section": "Aメロ",
+      "events": [
+        {
+          "name": "F",
+          "left": 0,
+          "right": 0
+        }
+      ]
+    },
+    {
+      "number": 7,
+      "beats": 4,
+      "den": 4,
+      "start": 6,
+      "section": "Aメロ",
+      "events": [
+        {
+          "name": "G",
+          "left": 0,
+          "right": 50
+        },
+        {
+          "name": "G7",
+          "left": 50,
+          "right": 0
+        }
+      ]
+    },
+    {
+      "number": 8,
+      "beats": 4,
+      "den": 4,
+      "start": 7,
+      "section": "Aメロ",
+      "events": [
+        {
+          "name": "Am",
+          "left": 0,
+          "right": 0
+        }
+      ]
+    },
+    {
+      "number": 9,
+      "beats": 4,
+      "den": 4,
+      "start": 8,
+      "section": "サビ",
+      "events": [
+        {
+          "name": "C",
+          "left": 0,
+          "right": 0
+        }
+      ]
+    },
+    {
+      "number": 10,
+      "beats": 4,
+      "den": 4,
+      "start": 9,
+      "section": "サビ",
+      "events": [
+        {
+          "name": "F",
+          "left": 0,
+          "right": 50
+        },
+        {
+          "name": "G7",
+          "left": 33.333,
+          "right": 0
+        }
+      ]
+    },
+    {
+      "number": 11,
+      "beats": 4,
+      "den": 4,
+      "start": 10,
+      "section": "サビ",
+      "events": [
+        {
+          "name": "G",
+          "left": 0,
+          "right": 0
+        }
+      ]
+    },
+    {
+      "number": 12,
+      "beats": 4,
+      "den": 4,
+      "start": 11,
+      "section": "サビ",
+      "events": [
+        {
+          "name": "Am",
+          "left": 0,
+          "right": 0
+        }
+      ]
+    }
+  ]
+}

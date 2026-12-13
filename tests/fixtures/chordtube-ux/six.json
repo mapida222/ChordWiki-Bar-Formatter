@@ -1,0 +1,162 @@
+{
+  "title": "6/8バラードの構成例",
+  "artist": "UI比較用の自作データ（実曲ではありません）",
+  "credits": {},
+  "meta": {
+    "テンポ": "120 BPM",
+    "拍子": "6/8"
+  },
+  "raw": {
+    "keys": [
+      [
+        0,
+        0,
+        "major"
+      ]
+    ]
+  },
+  "bars": [
+    {
+      "number": 1,
+      "start": 0,
+      "beats": 6,
+      "den": 8,
+      "section": "イントロ",
+      "events": [
+        {
+          "name": "C",
+          "left": 0,
+          "right": 0
+        }
+      ]
+    },
+    {
+      "number": 2,
+      "start": 6,
+      "beats": 6,
+      "den": 8,
+      "section": "イントロ",
+      "events": [
+        {
+          "name": "G/B",
+          "left": 0,
+          "right": 50
+        },
+        {
+          "name": "Am7",
+          "left": 50,
+          "right": 0
+        }
+      ]
+    },
+    {
+      "number": 3,
+      "start": 12,
+      "beats": 6,
+      "den": 8,
+      "section": "イントロ",
+      "events": [
+        {
+          "name": "F",
+          "left": 0,
+          "right": 50
+        },
+        {
+          "name": "G",
+          "left": 50,
+          "right": 0
+        }
+      ]
+    },
+    {
+      "number": 4,
+      "start": 18,
+      "beats": 6,
+      "den": 8,
+      "section": "イントロ",
+      "events": [
+        {
+          "name": "C",
+          "left": 0,
+          "right": 0
+        }
+      ]
+    },
+    {
+      "number": 5,
+      "start": 24,
+      "beats": 6,
+      "den": 8,
+      "section": "Aメロ",
+      "events": [
+        {
+          "name": "Am7",
+          "left": 0,
+          "right": 50
+        },
+        {
+          "name": "Em7",
+          "left": 50,
+          "right": 0
+        }
+      ]
+    },
+    {
+      "number": 6,
+      "start": 30,
+      "beats": 6,
+      "den": 8,
+      "section": "Aメロ",
+      "events": [
+        {
+          "name": "FM7",
+          "left": 0,
+          "right": 50
+        },
+        {
+          "name": "G7",
+          "left": 50,
+          "right": 0
+        }
+      ]
+    },
+    {
+      "number": 7,
+      "start": 36,
+      "beats": 6,
+      "den": 8,
+      "section": "Aメロ",
+      "events": [
+        {
+          "name": "C/E",
+          "left": 0,
+          "right": 50
+        },
+        {
+          "name": "F",
+          "left": 50,
+          "right": 0
+        }
+      ]
+    },
+    {
+      "number": 8,
+      "start": 42,
+      "beats": 6,
+      "den": 8,
+      "section": "Aメロ",
+      "events": [
+        {
+          "name": "G7",
+          "left": 0,
+          "right": 50
+        },
+        {
+          "name": "C",
+          "left": 50,
+          "right": 0
+        }
+      ]
+    }
+  ]
+}

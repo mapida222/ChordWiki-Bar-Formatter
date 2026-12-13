@@ -15,8 +15,9 @@
   <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-4561699699325989" crossorigin="anonymous"></script>
   <title>ChordWiki Bar Formatter (コバッター) ～演奏しやすいリズム付きコード譜へ～</title>
   <link rel="icon" type="image/png" href="logo/260810_favicon_touka.png">
-  <link rel="stylesheet" href="style.css?v=20261008-001">
+  <link rel="stylesheet" href="style.css?v=20261129-003">
   <link rel="stylesheet" href="style-row-edit-test.css?v=20260801-3">
+  <link rel="stylesheet" href="conversion-menu.css">
 </head>
 <body>
   <header class="app-header">
@@ -29,34 +30,91 @@
         <details class="header-notice">
           <summary class="header-notice-summary">
             <span class="header-notice-label">更新履歴</span>
-            <span class="header-notice-latest"><time datetime="2026-09-30">2026/09/30</time> <span class="header-notice-category">[MusicXML]</span> <span class="header-notice-content">MusicXML変換ページを新設</span></span>
+            <span class="header-notice-latest"><time datetime="2026-11-24">2026/11/24</time> <span class="header-notice-category">[Editor]</span> <span class="header-notice-content">新規譜面の貼り付け時に移調設定をリセットするように変更</span></span>
             <span class="header-notice-caret" aria-hidden="true">▼</span>
           </summary>
-          <div class="header-notice-history" aria-label="更新履歴">
-            <p><time datetime="2026-09-30">2026/09/30</time><span class="header-notice-category">[MusicXML]</span><span class="header-notice-content">MusicXML変換ページを新設</span></p>
-
-            <p><time datetime="2026-09-22">2026/09/22</time><span class="header-notice-category">[Formatter]</span><span class="header-notice-content">行修正時に歌詞の空白と位置が崩れる問題を修正</span></p>
-            <p><time datetime="2026-09-20">2026/09/20</time><span class="header-notice-category">[Editor]</span><span class="header-notice-content">左右の矢印キー移動時に横スクロールを滑らかに追従</span></p>
-            <p><time datetime="2026-09-20">2026/09/20</time><span class="header-notice-category">[Formatter]</span><span class="header-notice-content">譜面貼り替え後に前譜面の手修正が残る問題と空白行を修正</span></p>
-            <p><time datetime="2026-09-19">2026/09/19</time><span class="header-notice-category">[Editor]</span><span class="header-notice-content">枠の下端クリックで選択行が中央へ戻る動きを修正</span></p>
-            <p><time datetime="2026-09-19">2026/09/19</time><span class="header-notice-category">[Formatter]</span><span class="header-notice-content">歌詞の認識文字列が90%以上変わったときだけ、設定変更を案内</span></p>
-            <p><time datetime="2026-09-19">2026/09/19</time><span class="header-notice-category">[Formatter]</span><span class="header-notice-content">6/8拍子の省略数を3・6、空白区切りを拍子標準に</span></p>
-            <p><time datetime="2026-09-19">2026/09/19</time><span class="header-notice-category">[Editor]</span><span class="header-notice-content">拍子注記が小節線の前や角括弧内にある譜面もチェック</span></p>
-            <p><time datetime="2026-09-07">2026/09/07</time><span class="header-notice-category">[Editor]</span><span class="header-notice-content">コード位置調整モードにショートカットを追加</span></p>
-            <p><time datetime="2026-09-07">2026/09/07</time><span class="header-notice-category">[Editor]</span><span class="header-notice-content">編集・プレビューの表示入替に対応</span></p>
-            <p><time datetime="2026-09-05">2026/09/05</time><span class="header-notice-category">[Formatter]</span><span class="header-notice-content">更新履歴を設置</span></p>
-            <p><time datetime="2026-09-05">2026/09/05</time><span class="header-notice-category">[Formatter・Editor]</span><span class="header-notice-content">太字表示の不具合・カーソル位置ずれを修正</span></p>
-            <p><time datetime="2026-09-05">2026/09/05</time><span class="header-notice-category">[Editor]</span><span class="header-notice-content">小節チェック機能を追加</span></p>
-            <p><time datetime="2026-09-05">2026/09/05</time><span class="header-notice-category">[Editor]</span><span class="header-notice-content">コード位置調整モードを追加</span></p>
-            <p><time datetime="2026-09-02">2026/09/02</time><span class="header-notice-category">[公開]</span><span class="header-notice-content">v1.4.0を公開</span></p>
-            <p><time datetime="2026-08-17">2026/08/17</time><span class="header-notice-category">[公開]</span><span class="header-notice-content">v1.3.0を公開</span></p>
-            <p><time datetime="2026-08-03">2026/08/03</time><span class="header-notice-category">[公開]</span><span class="header-notice-content">v1.2.0を公開</span></p>
-            <p><time datetime="2026-08-02">2026/08/02</time><span class="header-notice-category">[公開]</span><span class="header-notice-content">v1.1.0を公開</span></p>
-            <p><time datetime="2026-08-02">2026/08/02</time><span class="header-notice-category">[初回公開]</span><span class="header-notice-content">v1.0.0を公開</span></p>
-            <button id="header-notice-more" class="header-notice-more" type="button" hidden>過去の更新履歴をさらに表示</button>
+          <div class="header-notice-history" aria-label="更新履歴" role="region" tabindex="0">
+            <section class="header-notice-group" aria-labelledby="notice-date-2026-11-24">
+              <h3 class="header-notice-date" id="notice-date-2026-11-24"><time datetime="2026-11-24">2026/11/24</time></h3>
+              <ul class="header-notice-items">
+                <li class="header-notice-entry"><span class="header-notice-category">Editor</span><span class="header-notice-content">新規譜面の貼り付け時に移調設定をリセットするように変更</span></li>
+                <li class="header-notice-entry"><span class="header-notice-category">Editor</span><span class="header-notice-content">コード位置の調整時に意図せずスクロールする問題を修正</span></li>
+                <li class="header-notice-entry"><span class="header-notice-category">Formatter</span><span class="header-notice-content">英単語の途中にハイフンや小節線が挿入される問題を修正</span></li>
+              </ul>
+            </section>
+            <section class="header-notice-group" aria-labelledby="notice-date-2026-09-30">
+              <h3 class="header-notice-date" id="notice-date-2026-09-30"><time datetime="2026-09-30">2026/09/30</time></h3>
+              <ul class="header-notice-items">
+                <li class="header-notice-entry"><span class="header-notice-category">変換ツール</span><span class="header-notice-content">MusicXML変換ページを新設</span></li>
+              </ul>
+            </section>
+            <section class="header-notice-group" aria-labelledby="notice-date-2026-09-22">
+              <h3 class="header-notice-date" id="notice-date-2026-09-22"><time datetime="2026-09-22">2026/09/22</time></h3>
+              <ul class="header-notice-items">
+                <li class="header-notice-entry"><span class="header-notice-category">Formatter</span><span class="header-notice-content">行修正時に歌詞の空白と位置が崩れる問題を修正</span></li>
+              </ul>
+            </section>
+            <section class="header-notice-group" aria-labelledby="notice-date-2026-09-20">
+              <h3 class="header-notice-date" id="notice-date-2026-09-20"><time datetime="2026-09-20">2026/09/20</time></h3>
+              <ul class="header-notice-items">
+                <li class="header-notice-entry"><span class="header-notice-category">Editor</span><span class="header-notice-content">左右の矢印キー移動時に横スクロールを滑らかに追従</span></li>
+                <li class="header-notice-entry"><span class="header-notice-category">Formatter</span><span class="header-notice-content">譜面貼り替え後に前譜面の手修正が残る問題と空白行を修正</span></li>
+              </ul>
+            </section>
+            <section class="header-notice-group" aria-labelledby="notice-date-2026-09-19">
+              <h3 class="header-notice-date" id="notice-date-2026-09-19"><time datetime="2026-09-19">2026/09/19</time></h3>
+              <ul class="header-notice-items">
+                <li class="header-notice-entry"><span class="header-notice-category">Editor</span><span class="header-notice-content">枠の下端クリックで選択行が中央へ戻る動きを修正</span></li>
+                <li class="header-notice-entry"><span class="header-notice-category">Formatter</span><span class="header-notice-content">歌詞の認識文字列が90%以上変わったときだけ、設定変更を案内</span></li>
+                <li class="header-notice-entry"><span class="header-notice-category">Formatter</span><span class="header-notice-content">6/8拍子の省略数を3・6、空白区切りを拍子標準に</span></li>
+                <li class="header-notice-entry"><span class="header-notice-category">Editor</span><span class="header-notice-content">拍子注記が小節線の前や角括弧内にある譜面もチェック</span></li>
+              </ul>
+            </section>
+            <section class="header-notice-group" aria-labelledby="notice-date-2026-09-07">
+              <h3 class="header-notice-date" id="notice-date-2026-09-07"><time datetime="2026-09-07">2026/09/07</time></h3>
+              <ul class="header-notice-items">
+                <li class="header-notice-entry"><span class="header-notice-category">Editor</span><span class="header-notice-content">コード位置調整モードにショートカットを追加</span></li>
+                <li class="header-notice-entry"><span class="header-notice-category">Editor</span><span class="header-notice-content">編集・プレビューの表示入替に対応</span></li>
+              </ul>
+            </section>
+            <section class="header-notice-group" aria-labelledby="notice-date-2026-09-05">
+              <h3 class="header-notice-date" id="notice-date-2026-09-05"><time datetime="2026-09-05">2026/09/05</time></h3>
+              <ul class="header-notice-items">
+                <li class="header-notice-entry"><span class="header-notice-category">Formatter</span><span class="header-notice-content">更新履歴を設置</span></li>
+                <li class="header-notice-entry"><span class="header-notice-category">Formatter・Editor</span><span class="header-notice-content">太字表示の不具合・カーソル位置ずれを修正</span></li>
+                <li class="header-notice-entry"><span class="header-notice-category">Editor</span><span class="header-notice-content">小節チェック機能を追加</span></li>
+                <li class="header-notice-entry"><span class="header-notice-category">Editor</span><span class="header-notice-content">コード位置調整モードを追加</span></li>
+              </ul>
+            </section>
+            <section class="header-notice-group" aria-labelledby="notice-date-2026-09-02">
+              <h3 class="header-notice-date" id="notice-date-2026-09-02"><time datetime="2026-09-02">2026/09/02</time></h3>
+              <ul class="header-notice-items">
+                <li class="header-notice-entry"><span class="header-notice-category">公開</span><span class="header-notice-content">v1.4.0を公開</span></li>
+              </ul>
+            </section>
+            <section class="header-notice-group" aria-labelledby="notice-date-2026-08-17">
+              <h3 class="header-notice-date" id="notice-date-2026-08-17"><time datetime="2026-08-17">2026/08/17</time></h3>
+              <ul class="header-notice-items">
+                <li class="header-notice-entry"><span class="header-notice-category">公開</span><span class="header-notice-content">v1.3.0を公開</span></li>
+              </ul>
+            </section>
+            <section class="header-notice-group" aria-labelledby="notice-date-2026-08-03">
+              <h3 class="header-notice-date" id="notice-date-2026-08-03"><time datetime="2026-08-03">2026/08/03</time></h3>
+              <ul class="header-notice-items">
+                <li class="header-notice-entry"><span class="header-notice-category">公開</span><span class="header-notice-content">v1.2.0を公開</span></li>
+              </ul>
+            </section>
+            <section class="header-notice-group" aria-labelledby="notice-date-2026-08-02">
+              <h3 class="header-notice-date" id="notice-date-2026-08-02"><time datetime="2026-08-02">2026/08/02</time></h3>
+              <ul class="header-notice-items">
+                <li class="header-notice-entry"><span class="header-notice-category">公開</span><span class="header-notice-content">v1.1.0を公開</span></li>
+                <li class="header-notice-entry"><span class="header-notice-category">初回公開</span><span class="header-notice-content">v1.0.0を公開</span></li>
+              </ul>
+            </section>
+            <div id="header-notice-status" class="header-notice-status" role="status"></div>
           </div>
         </details>
-        <a id="header-musicxml-converter" class="help-open-button" href="musicxml-converter.html">MusicXML変換</a>
+        <details id="conversion-menu" class="conversion-menu"><summary id="header-musicxml-converter" class="help-open-button">変換ツール <span aria-hidden="true">▼</span></summary><nav class="conversion-menu-items" aria-label="変換ツール"><a href="musicxml-converter.html?tab=chordtube"><strong>ChordTube変換</strong><small>解析済みのコード進行から変換</small></a><a href="musicxml-converter.html?tab=musicxml"><strong>MusicXML変換</strong><small>楽譜ファイルから変換</small></a></nav></details>
         <a id="header-realtime-editor" class="help-open-button" href="committed-preview.html" target="_blank" rel="opener">リアルタイムエディター</a>
       </div>
       <div class="header-secondary-actions">
@@ -70,7 +128,7 @@
 
   <main>
     <section class="workspace" aria-label="コード譜変換エリア">
-      <section id="settings-panel" class="settings-panel settings-compact" aria-labelledby="settings-title">
+      <section id="settings-panel" class="settings-panel settings-compact settings-examples-closed" aria-labelledby="settings-title">
         <div class="editor-heading settings-panel-heading">
           <div class="settings-heading-copy">
             <h2 id="settings-title" class="compact-editor-title">02. 初期設定 <span>/ SETTINGS</span></h2>
@@ -140,11 +198,12 @@
         </div>
         </aside>
         <div id="settings-shell" class="settings-shell">
+        <p id="settings-current-summary" class="settings-current-summary" aria-live="polite"></p>
         <div class="settings-primary-actions">
           <button id="settings-toggle" class="text-button" type="button" aria-expanded="true" aria-controls="settings-body">設定を閉じる▼</button>
           <button id="settings-example-toggle" class="text-button settings-example-toggle" type="button" aria-expanded="false">説明・使用例▼</button>
         </div>
-        <div id="settings-body">
+        <div id="settings-body" tabindex="0" role="region" aria-label="初期設定の項目">
           <div id="settings-grid" class="settings-grid"></div>
           <details id="settings-advanced" class="settings-advanced">
             <summary>詳細設定▼</summary>
@@ -166,7 +225,13 @@
         <div class="frame-resize-edge" data-panel="settings" data-edge="bottom" role="separator" aria-label="初期設定枠の下端を上下に調整" aria-orientation="horizontal" tabindex="0"></div>
       </section>
 
+      <div id="mobile-correction-placeholder" hidden></div>
       <article class="editor-card correction-card">
+        <div id="mobile-correction-focus" hidden>
+          <div class="mobile-correction-heading"><strong id="mobile-correction-row" role="status"></strong><button id="mobile-correction-done" type="button">完了</button></div>
+          <section class="mobile-correction-result-wrap" aria-label="編集中の行の変換結果"><span class="mobile-correction-label">変換後</span><div id="mobile-correction-preview" class="score-preview"></div><pre id="mobile-correction-result"></pre></section>
+          <label class="mobile-correction-label" for="correction-text">修正値</label>
+        </div>
         <div class="editor-heading">
           <div class="heading-with-help"><h2 class="compact-editor-title"><label for="correction-text">03. 行修正 <span>/ ROW EDIT</span></label></h2><span class="context-help"><button class="context-help-button" type="button" aria-label="行修正の説明" aria-expanded="false" aria-controls="help-tip-correction">?</button><span id="help-tip-correction" class="context-help-popover" role="tooltip" hidden><strong class="context-help-title">03. 行修正</strong>1行のコード順に対応する数字や記号を上書きして、音の長さや小節位置を調整します。<br>入力例と記号の意味は、下の「行修正で使える記号」で確認できます。<br>「?」は自動変換できなかった位置です。手動で変換・調整をしてください。</span></span></div>
           <div class="editor-tools">
@@ -299,6 +364,8 @@
         <button type="button" data-correction-symbol="^" title="アクセント">^</button>
         <button type="button" data-correction-symbol="@" title="白玉">@</button>
         <button type="button" data-correction-symbol="s" title="シンコペーション">s</button>
+        <button id="mobile-correction-more" type="button" aria-expanded="false" aria-controls="mobile-correction-symbols">その他</button>
+        <div id="mobile-correction-symbols">
         <button type="button" data-correction-symbol="|" title="小節頭">|</button>
         <button type="button" data-correction-symbol="x" title="小節線を消去">x</button>
         <button type="button" data-correction-backspace title="1文字削除">BS</button>
@@ -306,6 +373,17 @@
         <button type="button" data-correction-move="ArrowRight" title="カーソルを右へ">→</button>
         <button type="button" data-correction-move="ArrowDown" title="カーソルを下へ">↓</button>
         <button type="button" data-correction-move="ArrowUp" title="カーソルを上へ">↑</button>
+        <button class="mobile-only-symbol" type="button" data-correction-symbol="/" title="小節またぎ">/</button>
+        <button class="mobile-only-symbol" type="button" data-correction-symbol="a" title="ハイフン10個">a</button>
+        <button class="mobile-only-symbol" type="button" data-correction-symbol="b" title="ハイフン11個">b</button>
+        <button class="mobile-only-symbol" type="button" data-correction-symbol="c" title="ハイフン12個">c</button>
+        <button class="mobile-only-symbol" type="button" data-correction-symbol="d" title="ハイフン13個">d</button>
+        <button class="mobile-only-symbol" type="button" data-correction-symbol="e" title="ハイフン14個">e</button>
+        <button class="mobile-only-symbol" type="button" data-correction-symbol="f" title="ハイフン15個">f</button>
+        <button class="mobile-only-symbol" type="button" data-correction-symbol="g" title="ハイフン16個">g</button>
+        <button class="mobile-only-symbol" type="button" data-correction-symbol="h" title="ハイフン24個">h</button>
+        <button class="mobile-only-symbol" type="button" data-correction-symbol="i" title="ハイフン32個">i</button>
+        </div>
       </div>
 
       <article class="editor-card output-card">
@@ -438,7 +516,7 @@
     <dialog id="musicxml-handoff-dialog" class="committed-replace-dialog musicxml-handoff-dialog" aria-labelledby="musicxml-handoff-title">
       <form method="dialog" class="committed-replace-dialog-content">
         <h2 id="musicxml-handoff-title">変換結果を上書きしますか？</h2>
-        <p>MusicXMLの変換結果で、現在の内容を置き換えます。</p>
+        <p>変換ツールの出力で、現在の内容を置き換えます。</p>
         <div class="committed-replace-actions">
           <button value="yes" type="submit">はい</button>
           <button value="cancel" type="submit">キャンセル</button>
@@ -484,7 +562,7 @@
         <header class="help-dialog-header">
           <div>
             <p class="eyebrow">LOCAL HISTORY / 7 DAYS</p>
-            <h2 id="history-title">使用履歴 <span class="context-help history-title-help"><button class="context-help-button" type="button" aria-label="使用履歴の使い方" aria-expanded="false" aria-controls="help-tip-history-usage">?</button><span id="help-tip-history-usage" class="context-help-popover history-help-popover" role="tooltip" hidden><strong class="context-help-title">使用履歴の使い方</strong><p class="history-help-lead">保存した譜面を確認したり、前回の作業状態へ戻したりできます。</p><ol class="history-help-steps"><li><strong>履歴を選ぶ</strong><span>変換前・変換後・譜面プレビューを確認します。</span></li><li><strong>作業を戻す</strong><span>「保存時の状態を復元」で、変換前・行修正・設定・変換後・確定譜面を戻します。</span></li></ol><p class="history-help-note">履歴は7日間保存されます。入力停止から1分後またはコピー成功時にも自動保存します。報告用テキストは不具合報告用、JSONは作業状態の保存・復元用です。</p></span></span></h2>
+            <h2 id="history-title">使用履歴 <span class="context-help history-title-help"><button class="context-help-button" type="button" aria-label="使用履歴の使い方" aria-expanded="false" aria-controls="help-tip-history-usage">?</button><span id="help-tip-history-usage" class="context-help-popover history-help-popover" role="tooltip" hidden><strong class="context-help-title">使用履歴の使い方</strong><p class="history-help-lead">保存した譜面を確認したり、前回の作業状態へ戻したりできます。</p><ol class="history-help-steps"><li><strong>履歴を選ぶ</strong><span>変換前・変換後・譜面プレビューを確認します。</span></li><li><strong>作業を戻す</strong><span>「保存時の状態を復元」で、変換前・行修正・設定・変換後・確定譜面を戻します。</span></li></ol><p class="history-help-note">メイン画面の履歴は7日間保存されます。リアルタイム編集の履歴は曲ごとに最新100件を表示し、以前の版は「退避した履歴」から開けます。入力停止から1分後またはコピー成功時にも自動保存します。報告用テキストは不具合報告用、JSONは作業状態の保存・復元用です。</p></span></span></h2>
           </div>
           <div class="history-header-actions">
             <button id="history-close" class="history-secondary-button" type="button">閉じる</button>
@@ -698,5 +776,6 @@
 
   <div id="toast" class="toast" role="status" aria-live="polite"></div>
   <script type="module" src="/js/entries/main.js"></script>
+  <script type="module" src="js/conversion-menu.js"></script>
 </body>
 </html>

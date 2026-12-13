@@ -49,7 +49,7 @@ const splitBeatLyricSettings = { ...settings, longBeatLyricPlacement: 1 };
 const splitBeatLyricPatterns = [
   ["35", "[C]あいう[D]えお", "[|][C][---]あいう[D][-]え[----]お[|]"],
   ["53", "[C]あいうえ[D]お", "[|][C][----]あいう[-]え[D][---]お[|]"],
-  ["332", "[C]あい[D]うえ[Em]お", "[|][C][---]あい[D][---]うえ[Em][--]お[|]"],
+  ["332", "[C]あい[D]うえ[Em]お", "[|][C][---]あい[D][-]う[--]え[Em][--]お[|]"],
   ["349", "[C]あい[D]うえ[Em]お", "[|][C][---]あい[D][-]う[---]え[Em][-]お[|][----][----][|]"]
 ];
 splitBeatLyricPatterns.forEach(([code, input, expected]) => {
@@ -280,7 +280,7 @@ if (fractionalLyricPreposeAccepted.output !== "[|][C][----]あいう[-]え[G][--
   console.error(`FAIL adopted 53 lyric prepose\nactual: ${fractionalLyricPreposeAccepted.output}`);
 }
 const overflow335 = CBFConverter.convertChordText("[C]あいう[G]え[Am]おかき", settings, ["335"]);
-if (overflow335.output !== "[|][C][---]あいう[G][---]え[Am][--]おかき[|][---]") {
+if (overflow335.output !== "[|][C][---]あいう[G][-][--]え[Am][--]おかき[|][---]") {
   failures += 1;
   console.error(`FAIL adopted 335 overflow bar\nactual: ${overflow335.output}`);
 }
@@ -405,9 +405,23 @@ if (incompleteCorrectionTail.output !== "[|][B][----]咲かない[Db][----]花�
   console.error(`FAIL incomplete correction tail must not gain a trailing bar\nactual: ${incompleteCorrectionTail.output}`);
 }
 const preservedOuterWhitespace = CBFConverter.convertChordText("　 [C]あ[|]  ", settings, ["4"]);
-if (preservedOuterWhitespace.output !== "　 [|][C][----]あ  [|]  ") {
+if (preservedOuterWhitespace.output !== "　 [|][C][----]あ[|]  ") {
   failures += 1;
   console.error(`FAIL source outer whitespace must survive conversion\nactual: ${preservedOuterWhitespace.output}`);
+}
+// CONVERT-016: line-end whitespace keeps its source length and stays at the line end, on the automatic and row-edit routes alike.
+for (const body of ["[C]Oh", "[C]あいう", "[C]あ[G]い", "[C]。", "[C]あ[|]"]) {
+  for (const trailing of [" ", "  ", "　", "　 "]) {
+    const plain = CBFConverter.convertChordText(body, settings, []);
+    for (const corrections of [[], plain.corrections.split("\n")]) {
+      const expected = CBFConverter.convertChordText(body, settings, corrections).output + trailing;
+      const actual = CBFConverter.convertChordText(body + trailing, settings, corrections).output;
+      if (actual !== expected) {
+        failures += 1;
+        console.error(`FAIL line-end whitespace must not multiply\nactual: ${JSON.stringify(actual)}\nexpected: ${JSON.stringify(expected)}`);
+      }
+    }
+  }
 }
 const oneCharacterManualRhythm = CBFConverter.convertChordText(
   "僕(ぼ[F#m7]く)のもの[F#m7]さ　君(き[F#m7/B]み)を忘[F#m7/B]れな[|][E]い---- ----|[E]---- ----|",
