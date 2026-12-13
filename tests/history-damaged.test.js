@@ -91,6 +91,50 @@ for (const raw of ["[]", "{}", '{"inputText":5}', "{", '"x"']) {
   assert.equal(storage.getItem(CRASH_KEY), "{}", "not moved, not overwritten");
 }
 
+// 本文はあっても、日時・signature・設定などが欠けた復旧データは復元に使わない。空の本文も同じ。
+const current = {
+  inputText: "[C]作業中の本文", correctionText: "4", rowAdoptionModes: ["source"], sourceLineIds: ["line-1"],
+  outputOverrides: { "line-1": { text: "手動", baseText: "[C]", suppressed: false } },
+  committedOutputText: "確定譜面", settings: { converter: { hyphenUnit: "4" } }
+};
+const complete = {
+  savedAt: now, inputText: "[G]復旧本文", correctionText: "", signature: "s", settings: current.settings
+};
+const without = (field) => { const copy = { ...complete }; delete copy[field]; return copy; };
+for (const damaged of [without("savedAt"), without("signature"), without("settings"), without("correctionText"),
+  { inputText: "[G]本文だけ" }, { inputText: "" }, { ...complete, inputText: "" }, { ...complete, inputText: " \n" },
+  { ...complete, savedAt: "昨日" }, { ...complete, settings: "x" }, { ...complete, outputOverrides: "x" },
+  { ...complete, sourceLineIds: {} }, { ...complete, committedOutputText: 5 }]) {
+  const raw = JSON.stringify(damaged);
+  const { storage, store } = setup(raw, CRASH_KEY);
+  assert.equal(store.getCrash(), null, raw);
+  assert.deepEqual(quarantined(storage).map((item) => item.raw), [raw]);
+}
+
+// 旧形式（行ID・手動修正・確定譜面がまだ無い形式）は復元でき、無い項目は今の内容を残す。
+{
+  const legacy = { ...complete, title: "旧形式" };
+  const { storage, store } = setup(JSON.stringify(legacy), CRASH_KEY);
+  assert.deepEqual(store.getCrash(), legacy);
+  assert.equal(quarantined(storage).length, 0);
+  assert.equal(historyApi.shouldRestoreCrash(store.getCrash(), current, now - 1), true);
+  const merged = historyApi.fillFromCurrent(legacy, current);
+  assert.equal(merged.inputText, "[G]復旧本文");
+  assert.equal(merged.correctionText, "");
+  assert.equal(merged.committedOutputText, "確定譜面", "an older format must not blank the committed score");
+  assert.equal(merged.outputOverrides, undefined, "line data of another text is not mixed in");
+  const sameText = historyApi.fillFromCurrent({ ...legacy, inputText: current.inputText }, current);
+  assert.deepEqual(sameText.outputOverrides, current.outputOverrides);
+  assert.deepEqual(sameText.sourceLineIds, current.sourceLineIds);
+  assert.deepEqual(sameText.rowAdoptionModes, current.rowAdoptionModes);
+  assert.deepEqual(historyApi.fillFromCurrent({ ...legacy, settings: {} }, current).settings, current.settings);
+  assert.equal(historyApi.fillFromCurrent({ ...legacy, committedOutputText: "" }, current).committedOutputText, "",
+    "a deliberately empty committed score stays empty");
+}
+
+// 意図的に本文を空にした後は、古い復旧データで戻さない（アプリは空の本文を復旧データに書かない）。
+assert.equal(historyApi.shouldRestoreCrash(complete, { ...current, inputText: "" }, now + 1), false);
+
 // 「使用履歴をすべて削除」は、退避した履歴も消す。
 {
   const { storage, store } = setup(JSON.stringify([null, good]));
