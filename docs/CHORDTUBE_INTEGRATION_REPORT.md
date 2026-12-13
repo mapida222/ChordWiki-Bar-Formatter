@@ -9,7 +9,7 @@
 
 ## 2. 現状と原因
 
-正式側は `C:/Users/mapida/ドキュメント/ChordWiki-Bar-Formatter`。開始時HEADは `41b3d79b42b114a3c9787c8321b93fde5a8dba76`、ブランチは `codex/web-reflect-20260911`。正式側の現在の作業ファイル337件をbaselineへ複製した。Gitのコミット内容だけに戻す方法では、未コミットの最新修正を失う恐れがあるため採用していない。
+正式側は `%USERPROFILE%/ドキュメント/ChordWiki-Bar-Formatter`。開始時HEADは `41b3d79b42b114a3c9787c8321b93fde5a8dba76`、ブランチは `codex/web-reflect-20260911`。正式側の現在の作業ファイル337件をbaselineへ複製した。Gitのコミット内容だけに戻す方法では、未コミットの最新修正を失う恐れがあるため採用していない。
 
 Git statusは実行環境で128（must be run in a work tree）となったため、正常取得したHEAD・ブランチ・index一覧に加え、実ファイルと `.git/HEAD`・`.git/index`・`.git/config` のSHA-256で保存を検証した。Git worktreeを作る代わりに、正式側のGitメタデータへ書き込まない通常コピーを採用した。
 

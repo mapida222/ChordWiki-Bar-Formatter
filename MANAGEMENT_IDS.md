@@ -142,9 +142,9 @@
 | `PROJECT-006` | 保存形式の所有範囲・互換性・状態追加時の確認箇所を文書化 | 有効 | `docs/SAVED_DATA_SCHEMA.md`、`README.md`、`AGENTS.md`、`js/history.js`、`js/backup-data.js` |
 | `PROJECT-007` | 確定プレビュー別窓への状態保存・BroadcastChannel通知を専用ブリッジへ分離 | 有効 | `js/score-window-state.js`、`js/app.js`、`tests/score-window-state.test.js` |
 | `PROJECT-008` | 変換回帰fixtureの共有範囲と追加先を整理 | 有効 | `tests/fixtures/converter-common.json`、`tests/fixtures/README.md`、`tests/converter.test.js`、`tests/white-note-regression-matrix.test.js` |
-| `PROJECT-009` | 開発改善の候補評価・実施・検証・停止判断を再利用Skillへ集約 | 有効 | `C:\Users\mapida\.codex\skills\chordwiki-development-orchestrator\SKILL.md`、`AGENTS.md` |
+| `PROJECT-009` | 開発改善の候補評価・実施・検証・停止判断を再利用Skillへ集約 | 有効 | `%USERPROFILE%\.codex\skills\chordwiki-development-orchestrator\SKILL.md`、`AGENTS.md` |
 | `PROJECT-010` | CIとPages公開前にPR／コミット差分のwhitespaceを検査 | 有効 | `.github/workflows/test.yml`、`.github/workflows/pages.yml`、`RELEASE_GATE.md` |
-| `PROJECT-011` | 変更対象から関連テストを先に選ぶ開発ルーティングを定型化 | 完了 | `C:\Users\mapida\.codex\skills\chordwiki-development-orchestrator\SKILL.md` |
+| `PROJECT-011` | 変更対象から関連テストを先に選ぶ開発ルーティングを定型化 | 完了 | `%USERPROFILE%\.codex\skills\chordwiki-development-orchestrator\SKILL.md` |
 | `PROJECT-012` | フォーマッターのChordWiki表示を別UIへ埋め込むためのPayload・DOM・postMessage API | 有効 | `js/chordwiki-embed.js`、`docs/EMBED_API.md`、`tests/embed-api.test.js` |
 | `PREVIEW-004` | 公式Parser Adapterと旧ChordWiki表示Rendererの再構築 | 有効 | `js/parser/`、`js/renderer/`、`js/chordwiki-preview.js`、`tests/official-parser-integration.test.mjs` |
 | `PREVIEW-005` | リアルタイム編集の保存済み下書きが異なる場合に、上書き・前回内容を保持・キャンセルを選択。各タブの本文・移調状態・選択位置・縦横スクロール位置はsessionStorageで個別復元し、復帰時に行番号・色付けを再描画して、別タブからの本文一斉同期と古い本文による親画面の上書きを防ぐ | 有効 | `js/app.js`、`js/committed-preview-window.js`、`tests/committed-preview-window.test.js` |
