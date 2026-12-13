@@ -108,7 +108,32 @@
     return !Number(currentUpdatedAt) || Number(crash.savedAt) >= Number(currentUpdatedAt);
   }
 
-  function createStore(storage, now = () => Date.now()) {
+  // Body fields a person can recognise and reuse. Anything else in damaged data is left in the raw copy.
+  const BODY_FIELDS = ["inputText", "historyText", "committedOutputText"];
+  const nonBlank = (value) => typeof value === "string" && value.trim() !== "";
+
+  // Prototype for #118: what can still be offered from one quarantined record. Nothing is written here.
+  function recoverCandidates(source, raw) {
+    const parsed = parseStored(raw);
+    if (!parsed) return [];
+    const values = Array.isArray(parsed.value) && source === HISTORY_KEY ? parsed.value : [parsed.value];
+    const candidates = [];
+    for (const value of values) {
+      if (nonBlank(value)) { candidates.push({ inputText: value }); continue; }
+      if (!isRecord(value) || !BODY_FIELDS.some((field) => nonBlank(value[field]))) continue;
+      const candidate = {};
+      for (const field of [...BODY_FIELDS, "correctionText", "title"]) {
+        if (typeof value[field] === "string") candidate[field] = value[field];
+      }
+      if (isRecord(value.settings)) candidate.settings = value.settings;
+      const dated = validEntry(value);
+      if (dated) candidate.originalSavedAt = dated.savedAt;
+      candidates.push(candidate);
+    }
+    return candidates;
+  }
+
+  function createStore(storage, now = () => Date.now(), options = {}) {
     function quarantineItems() {
       return keysStartingWith(QUARANTINE_PREFIX).map((key) => ({ key, item: parseStored(storage.getItem(key))?.value }));
     }
@@ -118,6 +143,8 @@
       if (quarantineItems().some(({ item }) => item?.source === source && item.raw === raw)) return;
       const id = `${now()}-${Math.random().toString(36).slice(2, 9)}`;
       storage.setItem(QUARANTINE_PREFIX + id, JSON.stringify({ source, savedAt: now(), raw }));
+      // Prototype for #118: tell the page once, at the moment data is set aside. No extra storage key.
+      try { options.onQuarantine?.({ key: QUARANTINE_PREFIX + id, source }); } catch (_error) { /* notice only */ }
     }
 
     function readHistory() {
@@ -307,8 +334,66 @@
       return [];
     }
 
-    return { list, prune, saveHistory, saveEditorHistory, saveCrash, getCrash, clearCrash, clearHistory, signature };
+    // Prototype for #118: read-only view of set-aside data, plus editor versions whose date is broken
+    // (those stay where they are; they are only listed).
+    function listQuarantine() {
+      const items = quarantineItems().map(({ key, item }) => {
+        const record = isRecord(item) && typeof item.raw === "string" ? item : null;
+        return {
+          key, kind: "quarantine", source: record?.source ?? null,
+          setAsideAt: Number(record?.savedAt) || null, raw: record ? record.raw : storage.getItem(key),
+          candidates: record ? recoverCandidates(record.source, record.raw) : []
+        };
+      });
+      for (const key of editorKeys()) {
+        const raw = storage.getItem(key);
+        const value = parseStored(raw)?.value;
+        if (validEntry(value)) continue;
+        const candidate = isRecord(value) && nonBlank(value.historyText)
+          ? [{ historyText: value.historyText, editorSong: typeof value.editorSong === "string" ? value.editorSong : "" }] : [];
+        items.push({ key, kind: "editorUndated", source: key, setAsideAt: null, raw, candidates: candidate });
+      }
+      return items;
+    }
+
+    // Prototype for #118: put a recovered body back as a NEW history item dated now. The current work,
+    // the recovery data and the set-aside copy are not touched, so nothing is lost if the choice is wrong.
+    function restoreFromQuarantine(key, index = 0) {
+      const item = listQuarantine().find((entry) => entry.key === key);
+      const candidate = item?.candidates[index];
+      if (!candidate) throw new Error("戻せる本文がありません。");
+      if (item.kind === "editorUndated") {
+        const before = list().length;
+        saveEditorHistory(candidate.historyText, candidate.editorSong);
+        return { saved: list().length > before };
+      }
+      const body = candidate.inputText ?? candidate.historyText ?? candidate.committedOutputText;
+      const snapshot = {
+        title: `（復旧）${candidate.title || titleValueFromText(body) || "無題"}`,
+        inputText: candidate.inputText ?? "",
+        historyText: candidate.historyText,
+        committedOutputText: candidate.committedOutputText,
+        correctionText: candidate.correctionText,
+        settings: candidate.settings
+      };
+      // saveHistory merges into an item with the same signature. Damaged data must never rewrite a
+      // healthy item, so an existing match is reported instead of updated.
+      if (prune().some((entry) => entry.signature === signature(snapshot))) return { saved: false, duplicate: true };
+      return saveHistory(snapshot);
+    }
+
+    // Prototype for #118: only on the person's explicit request, one key at a time.
+    function deleteQuarantine(key) {
+      if (!key.startsWith(QUARANTINE_PREFIX) && !key.startsWith(EDITOR_PREFIX)) throw new Error("対象外のキーです。");
+      if (key.startsWith(EDITOR_PREFIX) && validEntry(parseStored(storage.getItem(key))?.value)) {
+        throw new Error("正常な版は削除しません。");
+      }
+      storage.removeItem(key);
+    }
+
+    return { list, prune, saveHistory, saveEditorHistory, saveCrash, getCrash, clearCrash, clearHistory, signature,
+      listQuarantine, restoreFromQuarantine, deleteQuarantine };
   }
 
-  return { createStore, outputSignature, workStateSignature, signature, titleValueFromText, titleFromText, shouldRestoreCrash, fillFromCurrent, HISTORY_KEY, CRASH_KEY, QUARANTINE_PREFIX, RETENTION_MS };
+  return { createStore, recoverCandidates, outputSignature, workStateSignature, signature, titleValueFromText, titleFromText, shouldRestoreCrash, fillFromCurrent, HISTORY_KEY, CRASH_KEY, QUARANTINE_PREFIX, RETENTION_MS };
 }));
