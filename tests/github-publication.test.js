@@ -37,3 +37,12 @@ assert(!readme.includes("127.0.0.1:5173"));
 assert(!readme.includes("画面の番号に沿って、次の5段階で使います。"));
 
 console.log("PASS: GitHub CI, curated Pages deployment, README help image and Releases link");
+
+// 公開リポジトリへ、ショートカットやPC固有のユーザーフォルダのパスを登録しない。
+const { execFileSync } = require("node:child_process");
+const tracked = execFileSync("git", ["ls-files", "-z"], { cwd: root, encoding: "utf8" }).split("\0").filter(Boolean);
+assert.deepStrictEqual(tracked.filter((name) => /\.lnk$/i.test(name)), []);
+const withUserPath = tracked.filter((name) => /\.(md|js|mjs|json|html|css|bat|ps1)$/i.test(name))
+  .filter((name) => fs.existsSync(path.join(root, name)))
+  .filter((name) => /[A-Za-z]:[\\/]+Users[\\/]+(?!<|%)[^\\/\s"'`)]+[\\/]/.test(fs.readFileSync(path.join(root, name), "utf8")));
+assert.deepStrictEqual(withUserPath, []);
