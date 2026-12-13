@@ -23,6 +23,33 @@
     return savedAt === value.savedAt ? value : { ...value, savedAt };
   }
 
+  // Every format the app has written has a date, a non-blank body, the correction text, a signature and
+  // settings. Anything less is damaged and must not replace the current work.
+  function isRestorableCrash(value) {
+    const optional = (field, test) => value[field] === undefined || test(value[field]);
+    const isText = (item) => typeof item === "string";
+    return Boolean(validEntry(value))
+      && isText(value.inputText) && value.inputText.trim() !== ""
+      && isText(value.correctionText) && isText(value.signature) && isRecord(value.settings)
+      && optional("committedOutputText", isText)
+      && optional("rowAdoptionModes", Array.isArray)
+      && optional("sourceLineIds", Array.isArray)
+      && optional("outputOverrides", isRecord);
+  }
+
+  // Older formats lack some fields. Keep the current value rather than restoring "nothing" over it.
+  // Line-based data only applies when the body is the same text.
+  function fillFromCurrent(crash, current) {
+    const restored = { ...crash };
+    const keep = (field) => { if (restored[field] === undefined) restored[field] = current[field]; };
+    keep("committedOutputText");
+    if (crash.inputText === current.inputText) {
+      ["rowAdoptionModes", "sourceLineIds", "outputOverrides"].forEach(keep);
+    }
+    if (!Object.keys(restored.settings || {}).length) restored.settings = current.settings;
+    return restored;
+  }
+
   function parseStored(raw) {
     try { return { value: JSON.parse(raw) }; }
     catch (_error) { return null; }
@@ -236,7 +263,7 @@
       if (!raw) return null;
       const parsed = parseStored(raw);
       if (parsed && parsed.value === null) return null;
-      if (parsed && isRecord(parsed.value) && typeof parsed.value.inputText === "string") return parsed.value;
+      if (parsed && isRestorableCrash(parsed.value)) return parsed.value;
       try {
         quarantine(CRASH_KEY, raw);
         storage.removeItem(CRASH_KEY);
@@ -283,5 +310,5 @@
     return { list, prune, saveHistory, saveEditorHistory, saveCrash, getCrash, clearCrash, clearHistory, signature };
   }
 
-  return { createStore, outputSignature, workStateSignature, signature, titleValueFromText, titleFromText, shouldRestoreCrash, HISTORY_KEY, CRASH_KEY, QUARANTINE_PREFIX, RETENTION_MS };
+  return { createStore, outputSignature, workStateSignature, signature, titleValueFromText, titleFromText, shouldRestoreCrash, fillFromCurrent, HISTORY_KEY, CRASH_KEY, QUARANTINE_PREFIX, RETENTION_MS };
 }));
