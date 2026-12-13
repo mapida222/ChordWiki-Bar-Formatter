@@ -96,4 +96,56 @@ assert.strictEqual(
   "{KEY: Db }\n[A#]歌詞"
 );
 
+// Chords that the converter recognizes must not be left in the original key while the rest of the song moves.
+for (const [chord, expected] of [
+  ["E7(9,11)", "F#7(9,11)"],
+  ["C7(#9,b13)/E", "D7(#9,b13)/F#"],
+  ["C7sus4(9)", "D7sus4(9)"],
+  ["Cm(maj7)", "Dm(maj7)"],
+  ["C(omit3)", "D(omit3)"],
+  ["Cm7♭5", "Dm7♭5"],
+  ["Am(onC)", "Bm(onD)"],
+  ["E(onG#)", "F#(onA#)"],
+  ["Cadd9(onE)", "Dadd9(onF#)"]
+]) {
+  assert.strictEqual(transposer.transposeChordToken(chord, 2, "sharp"), expected, `${chord} must be transposed`);
+}
+assert.strictEqual(transposer.transposeChordToken("Am(onC)", -1, "flat"), "Abm(onB)", "on-bass notation transposes the bass inside the parentheses");
+for (const word of ["All", "Break", "Bridge", "Chorus", "Coda", "Fine", "Ending"]) {
+  assert.strictEqual(transposer.transposeChordToken(word, 2, "sharp"), word, `${word} is not a chord`);
+}
+assert.strictEqual(
+  transposer.transposeText("{key:C}\n[E7(9,11)]あ[Am(onC)]い[C7sus4(9)]う", 2, "sharp"),
+  "{key:D}\n[F#7(9,11)]あ[Bm(onD)]い[D7sus4(9)]う"
+);
+
+// PREVIEW-007: a long malformed chord must be rejected in linear time. Overlapping alternatives in the suffix pattern
+// doubled the work per repeated letter. The short input fails within seconds on such a pattern; only then try long ones.
+{
+  const assertRejectedQuickly = (token) => {
+    const startedAt = process.hrtime.bigint();
+    assert.strictEqual(transposer.transposeChordToken(token, 2, "sharp"), token);
+    assert.strictEqual(transposer.transposeText(`[${token}]あ`, 2, "sharp"), `[${token}]あ`);
+    const elapsed = Number(process.hrtime.bigint() - startedAt) / 1e6;
+    assert.ok(elapsed < 500, `${token.slice(0, 12)}… (${token.length} characters) took ${elapsed.toFixed(0)}ms`);
+  };
+  for (const part of ["m", "M", "mM"]) assertRejectedQuickly(`C${part.repeat(28 / part.length)}x`);
+  for (const part of ["m", "M", "mM", "maj", "min", "sus", "add9", "omit3", "no", "#5", "b9", "(9)", "9,", "-"]) {
+    assertRejectedQuickly(`C${part.repeat(2000)}x`);
+  }
+  assert.strictEqual(transposer.transposeChordToken("CM7", 2, "sharp"), "DM7");
+  assert.strictEqual(transposer.transposeChordToken("Cm7", 2, "sharp"), "Dm7");
+}
+
+// PREVIEW-012: without saved state a new transpose control starts at 移調なし, not at the first option (-5).
+{
+  const options = [];
+  const select = { options, value: "", append(option) { options.push(option); if (options.length === 1) this.value = option.value; } };
+  global.document = { createElement: () => ({}) };
+  transposer.fillTransposeSelect(select);
+  delete global.document;
+  assert.strictEqual(options.length, 12);
+  assert.strictEqual(select.value, "0");
+}
+
 console.log("PASS: preview transposition, key directives, slash chords and accidental spelling");

@@ -156,7 +156,7 @@
   let mobileLastLinkedLine = -1;
   let keyPreviewTargets = [];
   let settingsMode = "compact";
-  let settingsExamplesOpen = true;
+  let settingsExamplesOpen = false;
   let convertedOutput = "";
   let outputManuallyEdited = false;
   let outputHighlightValue = "";
@@ -287,6 +287,8 @@
     normalizeSourceLineIds();
     syncManualOutputLinesFromOverrides();
     resetCorrectionHistory();
+    updateCount(elements.input, elements.inputCount);
+    updateLineNumbers(elements.input, elements.inputLines);
     convert({ refreshCorrections: true });
   }
   const CUSTOM_PROFILE_NAME_STORAGE_KEY = "chordWikiBarFormatter.customProfileName.v1";
@@ -377,7 +379,11 @@
     focusButton.focus();
   }
 
+  function updateSettingsSummary(values) {
+    $("#settings-current-summary").textContent = `1小節：${values.measureCapacity} ／ コード直後：${values.hyphenUnit} ／ 区切り：${values.hyphenSpacing}`;
+  }
   function renderSettings(values) {
+    updateSettingsSummary(values);
     elements.settingsGrid.textContent = "";
     elements.settingsAdvancedGrid.textContent = "";
     const basicKeys = new Set(["measureCapacity", "hyphenUnit", "hyphenSpacing"]);
@@ -457,6 +463,7 @@
       input.setAttribute("aria-invalid", String(Boolean(result.errors[item.key])));
       $(`#error-${item.key}`).textContent = result.errors[item.key] || "";
     });
+    if (result.valid) updateSettingsSummary(result.values);
     if (result.valid && persist) CBFSettings.save(result.values);
     return result;
   }
@@ -544,7 +551,7 @@
         : "検出した書式を初期設定へ反映しますか？";
       elements.measureCapacityWarningText.textContent = `※変換前の譜面を解析した結果、現在の初期設定と異なる書式が検出されました。\n\n${formattingDetails.map((detail, index) => `${index + 1}: ${detail}`).join("\n")}\n\n${actionText}`;
     }
-    elements.measureCapacityWarningOpen.dataset.detected = measureMismatch || explicitSixEightSettingsMismatch ? String(suggestedCapacity) : "";
+    elements.measureCapacityWarningOpen.dataset.detected = measureMismatch || sixEightSettingsMismatch ? String(suggestedCapacity) : "";
     elements.measureCapacityWarningOpen.dataset.formatting = JSON.stringify({
       hyphenUnit: formatting.hyphenUnit?.detected || null,
       hyphenSpacing: standardHyphenSpacing
@@ -617,7 +624,15 @@
     }
     return html + colorizeChunk(text.slice(lastIndex), lastIndex, "", activeOffset, addedOffsets);
   }
+  function alignEditorRule(textarea, gutter) {
+    const layer = textarea.parentElement;
+    if (!layer.classList.contains("current-line-visible")) return;
+    const row = gutter.children[linkedLineIndex];
+    const y = row ? row.getBoundingClientRect().bottom - layer.getBoundingClientRect().top - 1 : -1;
+    layer.style.setProperty("--current-line-rule", `${y}px`);
+  }
   function syncHighlightScroll(textarea) {
+    alignEditorRule(textarea, gutterByEditor.get(textarea));
     const highlight = highlightByEditor.get(textarea);
     if (highlight) highlight.style.transform = `translate(${-textarea.scrollLeft}px, ${-textarea.scrollTop}px)`;
   }
@@ -905,20 +920,16 @@
       row.classList.toggle("active-row", index === linkedLineIndex);
       row.classList.toggle("before-active-row", index + 1 === linkedLineIndex);
     });
-    highlightByEditor.forEach((highlight, textarea) => {
+    gutterByEditor.forEach((gutter, textarea) => {
       const visible = linkedLineIndex >= 0 && linkedLineIndex < Math.max(1, lineCount(textarea.value));
-      highlight.classList.toggle("active-line-visible", visible);
-      if (!visible) return;
-      const computed = getComputedStyle(textarea);
-      const lineHeight = Number.parseFloat(computed.lineHeight) || (Number.parseFloat(computed.fontSize) || 16) * 1.65;
-      const paddingTop = Number.parseFloat(computed.paddingTop) || 0;
-      highlight.style.setProperty("--active-line-top", `${paddingTop + linkedLineIndex * lineHeight}px`);
-      highlight.style.setProperty("--active-line-height", `${lineHeight}px`);
+      textarea.parentElement.classList.toggle("current-line-visible", visible);
+      alignEditorRule(textarea, gutter);
     });
     updateEditorHighlight(elements.correction, correctionOffsetAt(linkedLineIndex, linkedSlotIndex));
     updateEditorHighlight(elements.output, -1, outputCodeOffsetAt(linkedLineIndex, linkedSlotIndex));
     applyPreviewActiveLine();
     updateCorrectionPosition();
+    document.dispatchEvent(new CustomEvent("cbf:linked-position", { detail: { lineIndex: linkedLineIndex, slotIndex: linkedSlotIndex } }));
   }
   function updateActivePosition(textarea, _gutter, activate = false, eventType = "") {
     const shouldAutoFollowActiveLine = eventType === "keyup" || eventType === "input";
@@ -1188,7 +1199,8 @@
       undo: [],
       redo: [],
       restoring: false,
-      beforeEdit: null
+      beforeEdit: null,
+      beforeComposition: null
     };
     const snapshot = () => ({
       value: state.value,
@@ -1222,11 +1234,9 @@
       syncExternalValue();
       state.beforeEdit = snapshot();
     });
-    textarea.addEventListener("input", () => {
-      if (state.restoring) return;
-      const previous = state.beforeEdit || snapshot();
+    const recordEdit = (previous) => {
       state.beforeEdit = null;
-      if (previous.value !== textarea.value) {
+      if (previous && previous.value !== textarea.value) {
         state.undo.push(previous);
         if (state.undo.length > 100) state.undo.shift();
         state.redo = [];
@@ -1234,6 +1244,20 @@
       state.value = textarea.value;
       state.selectionStart = textarea.selectionStart;
       state.selectionEnd = textarea.selectionEnd;
+    };
+    // One IME composition is one edit: unconfirmed readings must not become separate Undo steps.
+    textarea.addEventListener("compositionstart", () => {
+      syncExternalValue();
+      state.beforeComposition = snapshot();
+    });
+    textarea.addEventListener("compositionend", () => {
+      const previous = state.beforeComposition;
+      state.beforeComposition = null;
+      recordEdit(previous);
+    });
+    textarea.addEventListener("input", () => {
+      if (state.restoring) return;
+      recordEdit(state.beforeComposition ? null : state.beforeEdit || snapshot());
     });
     ["keyup", "mouseup", "select"].forEach((eventName) => textarea.addEventListener(eventName, () => {
       if (state.restoring || state.value !== textarea.value) return;
@@ -1241,7 +1265,7 @@
       state.selectionEnd = textarea.selectionEnd;
     }));
     textarea.addEventListener("keydown", (event) => {
-      if (!(event.ctrlKey || event.metaKey) || event.altKey) return;
+      if (event.isComposing || !(event.ctrlKey || event.metaKey) || event.altKey) return;
       const key = event.key.toLowerCase();
       const undo = key === "z" && !event.shiftKey;
       const redo = key === "y" || (key === "z" && event.shiftKey);
@@ -1393,12 +1417,15 @@
     resultAlignmentFrame = requestAnimationFrame(() => {
       elements.workspace.style.setProperty("--correction-controls-offset", "0px");
       if (window.matchMedia("(max-width: 699px)").matches) {
+        elements.settingsShell.style.removeProperty("--settings-available-height");
         positionFrameResizeEdges();
         return;
       }
       const correctionTop = elements.correctionShell.getBoundingClientRect().top;
       const outputTop = elements.outputShell.getBoundingClientRect().top;
       elements.workspace.style.setProperty("--correction-controls-offset", `${outputTop - correctionTop}px`);
+      const settingsAvailableHeight = elements.correctionCard.getBoundingClientRect().top - elements.settingsShell.getBoundingClientRect().top - 10;
+      elements.settingsShell.style.setProperty("--settings-available-height", `${Math.max(0, settingsAvailableHeight)}px`);
       positionFrameResizeEdges();
     });
   }
@@ -1882,6 +1909,7 @@
     return CBFOutputOverrides.apply(adopted, entry.sourceLineIds || [], entry.outputOverrides || {});
   }
   function restoreHistoryWorkState(entry) {
+    if (entry.editorOnly) entry = { ...entry, inputText: entry.historyText, committedOutputText: entry.historyText };
     restoreSnapshot(entry);
     const savedText = savedHistoryText(entry);
     if (savedText !== null) {
@@ -1973,7 +2001,16 @@
       elements.historyList.append(empty);
       return;
     }
+    const counts = new Map();
+    const archive = document.createElement("details");
+    const summary = document.createElement("summary");
+    archive.append(summary);
+    let archived = 0;
     entries.forEach((entry) => {
+      const song = entry.editorSong || (entry.editorOnly
+        ? "title:" + (CBFHistoryStore.titleValueFromText(entry.historyText) || "無題") : null);
+      const count = song ? (counts.get(song) || 0) + 1 : 0;
+      if (song) counts.set(song, count);
       const button = document.createElement("button");
       button.type = "button";
       button.className = "history-item";
@@ -1989,8 +2026,15 @@
       button.setAttribute("aria-pressed", "false");
       button.append(date, title, excerpt);
       button.addEventListener("click", () => showHistoryPreview(entry, button));
-      elements.historyList.append(button);
+      if (count > 100) {
+        archived++;
+        archive.append(button);
+      } else elements.historyList.append(button);
     });
+    if (archived) {
+      summary.textContent = `退避した履歴（${archived}件）`;
+      elements.historyList.append(archive);
+    }
   }
   async function writeClipboard(text) {
     if (navigator.clipboard && window.isSecureContext) return navigator.clipboard.writeText(text);
@@ -2303,6 +2347,7 @@
     scorePreviewChannel.addEventListener("message", (event) => {
       if (event.data?.type === "score-controls") applyScoreWindowControls(event.data.payload);
       if (event.data?.type === "committed-text") {
+        if (typeof event.data.baseText !== "string" || event.data.baseText !== elements.committedOutput.value) return;
         const text = String(event.data.text || "");
         if (text === elements.committedOutput.value) return;
         elements.committedOutput.value = text;
@@ -2326,6 +2371,7 @@
       return;
     }
     if (event.data.type === "committed-text") {
+      if (typeof event.data.baseText !== "string" || event.data.baseText !== elements.committedOutput.value) return;
       const text = String(event.data.text || "");
       if (text !== elements.committedOutput.value) {
         elements.committedOutput.value = text;
@@ -2730,7 +2776,7 @@
         notify("先に行修正の数字または数字の間を選んでください。", true);
         return;
       }
-      if (symbol === "@") {
+      if (symbol === "@" || /^[a-i]$/.test(symbol)) {
         replaceActiveCorrectionBeat(symbol);
         elements.correction.focus({ preventScroll: true });
         return;
@@ -3609,6 +3655,7 @@
     let savedDraft = null;
     try { savedDraft = JSON.parse(localStorage.getItem(COMMITTED_DRAFT_STORAGE_KEY) || "null"); } catch (_error) { savedDraft = null; }
     const hasDifferentDraft = Boolean(savedDraft?.text) && savedDraft.text !== currentText;
+    elements.committedOutput.value = currentText;
     if (hasDifferentDraft) {
       event.preventDefault();
       localStorage.setItem(COMMITTED_OUTPUT_STORAGE_KEY, currentText);
@@ -3730,6 +3777,7 @@
   function positionSettingsPanel() {
     Object.assign(elements.settingsPanel.style, { left: "", top: "", width: "", height: "" });
     positionFrameResizeEdges();
+    syncResultRowAlignment();
   }
   function positionFrameResizeEdges() {
     document.querySelectorAll(".frame-resize-edge").forEach((edge) => {
@@ -3793,7 +3841,7 @@
     localStorage.setItem(ADDED_BACKGROUND_STORAGE_KEY, "true");
     setDisplaySettingsOpen(false);
     setSettingsMode("compact");
-    setSettingsExamplesOpen(true);
+    setSettingsExamplesOpen(false);
     positionSettingsPanel();
     notify("レイアウトと表示設定を初期化しました。");
   }
@@ -4117,10 +4165,11 @@
   }
   {
     const savedSettingsExamples = localStorage.getItem(SETTINGS_EXAMPLES_OPEN_STORAGE_KEY);
-    setSettingsExamplesOpen(savedSettingsExamples === null ? true : savedSettingsExamples === "true", false);
+    setSettingsExamplesOpen(savedSettingsExamples === "true", false);
   }
   restoreLayout();
   renderSettings(loadedSettings);
+  setSettingsMode(window.matchMedia("(max-width: 699px)").matches ? "closed" : "compact");
   updateSettingsProfileUI();
   showScorePreview();
   updateCount(elements.input, elements.inputCount);

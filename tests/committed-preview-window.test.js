@@ -11,9 +11,11 @@ const css = fs.readFileSync(path.join(root, "style.css"), "utf8");
 const preview = require(path.join(root, "js", "chordwiki-preview.js"));
 const entry = fs.readFileSync(path.join(root, "js", "entries", "committed-preview.js"), "utf8");
 
-assert(windowScript.includes('if (!text.value) { try { text.value = localStorage.getItem(TEXT_KEY) || ""; } catch (_error) {} }\n  // A saved draft'));
+
+assert(windowScript.includes('if (!savedDraft && !text.value) { try { text.value = localStorage.getItem(TEXT_KEY) || ""; } catch (_error) {} }'), "a resumed tab must not fall back to another song even if its own draft is empty");
+
 assert(windowScript.includes('const keepExistingDraft = new URLSearchParams(window.location.search).get("draft") === "keep";'));
-assert(windowScript.includes('if (!keepExistingDraft && !pendingReplace) { try { applyState(JSON.parse(localStorage.getItem(STATE_KEY) || "null")); } catch (_error) {} }'));
+assert(windowScript.includes('if (!tabDraft && !keepExistingDraft && !pendingReplace) { try { applyState(JSON.parse(localStorage.getItem(STATE_KEY) || "null")); } catch (_error) {} }'), "tab drafts must win over newer shared score state");
 const app = fs.readFileSync(path.join(root, "js", "app.js"), "utf8");
 assert(app.includes('elements.openRealtimeEditor.href = "committed-preview.html?pending=replace";'));
 assert(app.includes("event.preventDefault();"), "cancel must prevent opening the realtime editor");
@@ -69,7 +71,7 @@ assert(windowScript.includes('if (settingsPanel?.open && !settingsPanel.contains
 assert(html.includes('<details class="score-window-help">'));
 assert(html.includes('<strong>リアルタイムエディターの使い方</strong>'));
 assert(html.includes('右の譜面をクリックすると、対応する左の行を確認できます。'));
-assert(html.includes('編集内容はこのブラウザの下書きとして保存されます。元の画面の変換前・変換後は自動更新されません。'));
+assert(html.includes('元の画面の変換前・変換後は自動更新されません。'));
 assert(css.includes('.score-window-help-panel { position: absolute;'));
 assert(css.includes(".score-window-settings-panel { position: absolute;"));
 assert(html.includes('id="committed-line-height"'));
@@ -93,7 +95,7 @@ assert(windowScript.includes("const previewTranspose = transposeCommitted ? 0 : 
 assert(windowScript.includes("const commitTransposeSelection = () => {") && windowScript.includes("const delta = transposeCommitted ? target - appliedTranspose : target;"), "realtime transpose changes must apply the selected delta to the editor text");
 assert(windowScript.includes("text.value = transposed;") && windowScript.includes("publishText();"), "realtime transpose must publish the transposed editor text");
 assert(windowScript.includes("transposeApplied: transposeCommitted") && windowScript.includes("appliedTranspose"), "realtime transpose state must persist without changing the existing draft schema");
-assert(windowScript.includes('text.value = event.newValue; appliedTranspose = 0; transposeCommitted = false;'), "external realtime text updates must reset the baked transpose tracking");
+assert(windowScript.includes('text.value = next;\n      appliedTranspose = 0;\n      transposeCommitted = false;'), "initial imported text must reset baked transpose tracking");
 assert(windowScript.includes('const startedOnBackground = event.target === preview || Boolean(sourceLine);'), "dragging any rendered score line must pan the preview");
 assert(windowScript.includes('if (!startedOnBackground || (event.pointerType === "mouse" && event.button !== 0)) return;'));
 assert(windowScript.includes('preview.setPointerCapture(event.pointerId);'));
@@ -105,8 +107,8 @@ assert(html.indexOf('id="committed-transpose-up"') < html.indexOf('id="committed
 assert(html.includes('<span>移調</span><span class="committed-transpose-stepper">') && html.includes('aria-label="プレビューを半音下げる">▼') && html.includes('aria-label="プレビューを半音上げる">▲'), "realtime transpose and note-name controls must stay inline without opening a side settings panel");
 assert(css.includes('.committed-transpose-control, .committed-spelling-control { display: flex;') && css.includes('.committed-transpose-stepper { display: grid;'), "realtime transpose and spelling controls must use the compact inline toolbar layout");
 assert(html.includes('id="committed-bold-code" type="checkbox" checked'));
-assert(windowScript.includes("const contentLineTop = paddingTop + activeLine * lineHeight;"));
-assert(windowScript.includes('text.style.setProperty("--active-line-top", `${contentLineTop - text.scrollTop}px`);'));
+assert(windowScript.includes("function alignCurrentLineRule() {"));
+assert(windowScript.includes('layer.style.setProperty("--current-line-rule", `${y}px`);'));
 assert(windowScript.includes("if (previewRow) previewRow.dataset.sourceLine = String(sourceLineIndex);"));
 assert(windowScript.includes('event.target.closest("[data-source-line]")'));
 assert(windowScript.includes("const LINE_NUMBER_TRAILING_ROWS = 2"), "realtime editor line numbers must reserve two visual trailing rows");
@@ -135,7 +137,7 @@ assert(windowScript.includes("checkboxDefaultsVersion: 1"));
 assert(windowScript.includes("stackedPaneSize, sidePaneSize"));
 assert(windowScript.includes("Math.max(6, Math.min(94"));
 assert(windowScript.includes("requestAnimationFrame(() => {"));
-assert(css.includes(".committed-window-editor.active-line-visible"));
+assert(css.includes(".committed-window-editor-wrap .editor-text-layer::after"));
 assert(css.includes('.committed-window-preview > [data-source-line].compare-active'));
 
 const rendered = preview.render("[|][C][----]テスト[|]");
@@ -148,6 +150,26 @@ console.log("PASS: saved realtime drafts always render line numbers, color text,
 
 // Exercise the real range/movement functions without booting the DOM page.
 const vm = require("vm");
+const historyPreviewStub = { scrollTop: 420, scrollLeft: 80, classList: { toggle() {} } };
+const historyContext = {
+  historyPreview: historyPreviewStub,
+  scoreView: { setAttribute() {} }, sourceView: { setAttribute() {} },
+  selectedEntry: { historyText: "曲B" }, showSource: false,
+  entryText: entry => entry.historyText,
+  window: { ChordWikiPreview: { renderInto(element) { element.scrollTop = element.scrollLeft = 0; } } }
+};
+vm.createContext(historyContext);
+vm.runInContext(windowScript.slice(windowScript.indexOf("  function drawHistoryPreview()"), windowScript.indexOf('  scoreView.addEventListener("click"')), historyContext);
+vm.runInContext("drawHistoryPreview();", historyContext);
+assert.strictEqual(historyPreviewStub.scrollTop, 420, "switching history songs must retain vertical preview position after rendering");
+assert.strictEqual(historyPreviewStub.scrollLeft, 80, "switching history songs must retain horizontal preview position");
+historyContext.showSource = true;
+vm.runInContext("drawHistoryPreview();", historyContext);
+assert.strictEqual(historyPreviewStub.scrollTop, 420, "switching to source must retain preview position");
+historyContext.selectedEntry = null;
+vm.runInContext("drawHistoryPreview();", historyContext);
+assert.strictEqual(historyPreviewStub.scrollTop, 0, "opening a new history browsing session starts at the top");
+assert.strictEqual(historyPreviewStub.scrollLeft, 0);
 const positionContext = {
   window: { ChordWikiPreview: { isRhythmToken: (token) => /^[\s\-=>≧○]+$/.test(token) } },
   text: {
@@ -214,3 +236,181 @@ positionTest.reset("[|][F]あ", 3, true);
 positionTest.move("right");
 assert.strictEqual(positionContext.text.value, "[|]あ[F]", "the existing structural-token mode keeps individual movement");
 console.log("PASS: PREVIEW-009 grouped bar/chord ranges, adjacent tokens, line moves and undo/redo");
+
+const scrollContext = { WeakMap };
+vm.createContext(scrollContext);
+const scrollHelpers = windowScript.slice(windowScript.indexOf("  const scrollProgress ="), windowScript.indexOf("  function render()"));
+vm.runInContext(`const suppressedScrollPositions = new WeakMap(); ${scrollHelpers}
+  globalThis.scrollTest = { setScrollProgress, scrollPositionWasSuppressed };`, scrollContext);
+let roundedTop = 0;
+let roundedLeft = 0;
+const roundedPane = {
+  scrollHeight: 2000, clientHeight: 300, scrollWidth: 1000, clientWidth: 400,
+  get scrollTop() { return roundedTop; },
+  set scrollTop(value) { roundedTop = Math.round(value * 64) / 64; },
+  get scrollLeft() { return roundedLeft; },
+  set scrollLeft(value) { roundedLeft = Math.round(value * 64) / 64; }
+};
+scrollContext.scrollTest.setScrollProgress(roundedPane, 1 / 3, 1 / 7);
+assert.strictEqual(scrollContext.scrollTest.scrollPositionWasSuppressed(roundedPane), true,
+  "browser-rounded programmatic preview scrolling must not feed back into the editor");
+assert.strictEqual(Boolean(scrollContext.scrollTest.scrollPositionWasSuppressed(roundedPane)), false,
+  "only the matching programmatic scroll event is suppressed");
+scrollContext.scrollTest.setScrollProgress(roundedPane, 0.5, 0.5);
+roundedPane.scrollTop += 10;
+assert.strictEqual(Boolean(scrollContext.scrollTest.scrollPositionWasSuppressed(roundedPane)), false,
+  "a real user scroll after synchronization must still propagate");
+
+const draftWrites = new Map();
+assert(windowScript.includes("function restoreEditorView("), "restored text must restore its selection and viewport before the next input");
+const viewContext = {
+  text: { value: "line1\nline2\nline3", selectionStart: 17, selectionEnd: 17, scrollTop: 0, scrollLeft: 0,
+    setSelectionRange(start, end) { this.selectionStart = start; this.selectionEnd = end; this.scrollTop = 999; } },
+  lines: { scrollTop: 0 }, highlight: { style: {} }, scrollSync: { checked: false }, setActiveLine() {}, Number, Math
+};
+vm.createContext(viewContext);
+const restoreViewSource = windowScript.slice(windowScript.indexOf("  function restoreEditorView("), windowScript.indexOf("  const saveWarning"));
+vm.runInContext(restoreViewSource, viewContext);
+vm.runInContext("restoreEditorView({selectionStart:6,selectionEnd:8,scrollTop:120,scrollLeft:40});", viewContext);
+assert.strictEqual(viewContext.text.selectionStart, 6, "resuming a tab must not leave the caret at the end of its restored text");
+assert.strictEqual(viewContext.text.selectionEnd, 8);
+assert.strictEqual(viewContext.text.scrollTop, 120, "restore viewport after setSelectionRange may scroll the native textarea");
+assert.strictEqual(viewContext.lines.scrollTop, 120, "line numbers must follow the restored text viewport");
+assert.strictEqual(viewContext.highlight.style.transform, "translate(-40px, -120px)", "syntax layer must follow the restored viewport");
+const lifecycleHandlers = {};
+const lifecycleCalls = [];
+const lifecycleContext = {
+  resumeEditorView: null, editorViewInteracted: true,
+  captureEditorView: () => ({ selectionStart: 453, selectionEnd: 453, scrollTop: 269.6, scrollLeft: 0 }),
+  render: () => lifecycleCalls.push("render"),
+  restoreEditorView: (view) => lifecycleCalls.push(view),
+  saveTabDraft: () => lifecycleCalls.push("save-tab"),
+  window: { addEventListener: (name, handler) => { lifecycleHandlers[name] = handler; } },
+  document: { hidden: false, addEventListener: (name, handler) => { lifecycleHandlers[name] = handler; } },
+  requestAnimationFrame() {}
+};
+vm.createContext(lifecycleContext);
+vm.runInContext(windowScript.slice(windowScript.indexOf("  const refreshEditorView ="), windowScript.lastIndexOf("}());")), lifecycleContext);
+lifecycleHandlers.pagehide();
+assert.strictEqual(lifecycleCalls[0], "save-tab", "leaving a tab must save its current cursor and viewport locally");
+lifecycleHandlers.pageshow();
+assert.strictEqual(lifecycleCalls[1], "render", "restore must rebuild missing line numbers and syntax layers before positioning them");
+assert.strictEqual(lifecycleCalls[2].selectionStart, 453);
+assert.strictEqual(lifecycleCalls[2].scrollTop, 269.6);
+assert.strictEqual(lifecycleCalls.filter((call) => call === "save-tab").length, 1, "showing a restored tab must not publish or resave an old song");
+const sharedDraftStorage = { getItem: (key) => draftWrites.get(key) ?? null, setItem: (key, value) => draftWrites.set(key, value) };
+const emittedDrafts = [];
+const draftContext = {
+  text: { value: "曲Aの編集" }, draftUpdatedAt: 0, lastPublishedText: "曲A",
+  transpose: { value: "0" }, transposeCommitted: false, appliedTranspose: 0,
+  TEXT_KEY: "text", DRAFT_KEY: "draft", localStorage: sharedDraftStorage,
+  sessionStorage: { setItem(key, value) { this[key] = value; } },
+  channel: { postMessage: (payload) => emittedDrafts.push(payload) },
+  window: { opener: { closed: false, postMessage: (payload) => emittedDrafts.push(payload) }, location: { origin: "http://localhost" }, addEventListener() {}, CBFHistoryStore: { titleValueFromText: () => "" } },
+  document: { querySelector: () => ({}), addEventListener() {} }, crypto: { randomUUID: () => "test-song" },
+  setTimeout: () => 1, clearTimeout() {},
+  render() {}, status: {}, Date
+};
+vm.createContext(draftContext);
+const publishSource = windowScript.slice(windowScript.indexOf("  function captureEditorView()"), windowScript.indexOf("  const positionStatus"));
+vm.runInContext(publishSource, draftContext);
+vm.runInContext("publishText();", draftContext);
+assert.strictEqual(JSON.parse(draftContext.sessionStorage.draft || "null")?.text, "曲Aの編集", "each tab must save its own draft before publishing");
+assert.strictEqual(emittedDrafts.length, 1, "edited text must go only to its opener, never all song tabs");
+assert.strictEqual(emittedDrafts[0].baseText, "曲A", "the opener must be able to reject a stale edit against another song");
+assert.strictEqual(draftContext.lastPublishedText, "曲Aの編集");
+assert.strictEqual(typeof JSON.parse(draftContext.sessionStorage.draft).historyDueAt, "number", "tab drafts must keep the scheduled song-history checkpoint");
+draftWrites.set("draft", JSON.stringify({ text: "新しい曲B", updatedAt: Date.now() + 60_000 }));
+vm.runInContext("flushDraft();", draftContext);
+assert.strictEqual(JSON.parse(draftWrites.get("draft")).text, "新しい曲B", "a delayed autosave from a resumed old tab must not overwrite a newer shared draft");
+assert.strictEqual(draftWrites.has("text"), false, "a rejected stale save must not update the shared committed text either");
+assert(!windowScript.includes('event.key === TEXT_KEY'), "storage events from another song must not overwrite a realtime tab");
+
+const restoreTabSource = windowScript.slice(windowScript.indexOf("  let tabDraft = null;"), windowScript.indexOf("  // A saved draft"));
+for (const savedText of ["曲A", ""]) {
+  const restoreTabContext = {
+    sessionStorage: { getItem: () => JSON.stringify({ text: savedText, updatedAt: 10, transpose: "2", transposeApplied: true, appliedTranspose: 2 }) },
+    localStorage: { getItem: () => JSON.stringify({ text: "曲B", committedText: "曲B", updatedAt: 20 }) },
+    DRAFT_KEY: "draft", TEXT_KEY: "text", STATE_KEY: "state", keepExistingDraft: false, pendingReplace: false,
+    loadedDraftText: "", draftUpdatedAt: 0, lastPublishedText: "", text: { value: "" },
+    transpose: { value: "-5" }, transposeCommitted: false, appliedTranspose: 0,
+    applyState() { throw new Error("shared state must never replace a resumed tab"); }
+  };
+  vm.createContext(restoreTabContext);
+  vm.runInContext(restoreTabSource, restoreTabContext);
+  assert.strictEqual(restoreTabContext.text.value, savedText, "a resumed tab must keep its own song, including an intentionally empty draft");
+  assert.strictEqual(restoreTabContext.transpose.value, "2", "another song's transpose must not replace the resumed tab's setting");
+  assert.strictEqual(restoreTabContext.appliedTranspose, 2);
+}
+const committedMessageSource = app.slice(app.indexOf('    if (event.data.type === "committed-text")'), app.indexOf('    if (event.data.type !== "score-request"'));
+const parentContext = {
+  elements: { committedOutput: { value: "曲B" } },
+  localStorage: { setItem() { throw new Error("a stale editor must not overwrite the parent song"); } }
+};
+vm.createContext(parentContext);
+vm.runInContext(`function receive(event) { ${committedMessageSource} } receive({data:{type:"committed-text",text:"古い曲A",baseText:"曲A"}});`, parentContext);
+assert.strictEqual(parentContext.elements.committedOutput.value, "曲B");
+vm.runInContext('receive({data:{type:"committed-text",text:"旧形式の曲A"}});', parentContext);
+assert.strictEqual(parentContext.elements.committedOutput.value, "曲B", "legacy messages without a baseline must be rejected");
+parentContext.localStorage.setItem = () => {};
+Object.assign(parentContext, { COMMITTED_OUTPUT_STORAGE_KEY: "committed", updateCount() {}, updateLineNumbers() {}, publishScoreWindow() {} });
+vm.runInContext('receive({data:{type:"committed-text",text:"曲Bの編集",baseText:"曲B"}});', parentContext);
+assert.strictEqual(parentContext.elements.committedOutput.value, "曲Bの編集", "edits based on the current parent song must still be accepted");
+
+// PREVIEW-012: replacement paste starts a new transpose baseline.
+{
+  const vm = require("node:vm");
+  const transposer = require(path.join(root, "js", "transposer.js"));
+  const start = windowScript.includes("  let pendingPasteResetTranspose")
+    ? windowScript.indexOf("  let pendingPasteResetTranspose")
+    : windowScript.indexOf('  text.addEventListener("beforeinput",');
+  const handlersSource = windowScript.slice(start, windowScript.indexOf('  ["click", "keyup", "select", "focus"]', start));
+  const commitSource = windowScript.slice(windowScript.indexOf("  const commitTransposeSelection ="), windowScript.indexOf('  transpose.addEventListener("change", commitTransposeSelection)'));
+  function scenario(initial, start, end, replacement, inputType = "insertFromPaste", paste = true, committed = true) {
+    const handlers = {};
+    const context = {
+      positionAdjustMode: false, activeChordStart: -1,
+      transposeCommitted: committed, appliedTranspose: committed ? 2 : 0,
+      transpose: { value: "2" }, spelling: { value: "preserve" }, status: {},
+      text: { value: initial, selectionStart: start, selectionEnd: end, addEventListener(type, fn) { handlers[type] = fn; } },
+      window: { ChordWikiTranspose: transposer }, document: { activeElement: null },
+      render() {}, publishText() { context.published = context.text.value; },
+      applyDisplaySettings() { context.saved = { transpose: context.transpose.value, applied: context.appliedTranspose, committed: context.transposeCommitted }; }
+    };
+    vm.createContext(context);
+    vm.runInContext(handlersSource + commitSource + "\n globalThis.commitSelection = commitTransposeSelection;", context);
+    if (paste) handlers.paste?.({});
+    if (replacement !== null) {
+      context.text.value = replacement;
+      handlers.input({ inputType });
+    }
+    return context;
+  }
+  for (const [initial, start, end] of [["", 0, 0], ["  \n", 1, 1], ["[D] old", 0, 7]]) {
+    for (const committed of [true, false]) for (const inputType of ["insertFromPaste", ""]) {
+      const c = scenario(initial, start, end, "[C] new", inputType, true, committed);
+      assert.equal(c.transpose.value, "0", "fresh/replacement paste must reset the selector");
+      assert.equal(c.appliedTranspose, 0);
+      assert.equal(c.transposeCommitted, false);
+      assert.equal(c.text.value, "[C] new", "reset must preserve pasted text");
+      assert.equal(c.published, "[C] new");
+      assert.deepEqual(c.saved, { transpose: "0", applied: 0, committed: false }, "reset must persist for reload");
+      c.transpose.value = "3";
+      c.commitSelection();
+      assert.equal(c.text.value, "[D#] new", "next transpose must use the new text as its baseline");
+    }
+  }
+  for (const c of [
+    scenario("[D] old", 4, 7, "[D] new"),
+    scenario("[D] old", 7, 7, "[D] old more"),
+    scenario("[D] old", 0, 7, "[D] typed", "insertText", false),
+    scenario("[D] old", 0, 7, "[C] undo", "historyUndo", false),
+    scenario("[D] old", 0, 7, null),
+    scenario("[D] old", 0, 7, "[D] typed", "insertText")
+  ]) {
+    assert.equal(c.transpose.value, "2", "partial paste, editing, undo and cancelled paste must retain transpose");
+    assert.equal(c.appliedTranspose, 2);
+    assert.equal(c.transposeCommitted, true);
+  }
+  console.log("PASS: replacement paste resets transpose, partial paste and ordinary editing retain it");
+}

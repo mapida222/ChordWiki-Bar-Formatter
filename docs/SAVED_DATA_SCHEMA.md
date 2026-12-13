@@ -1,5 +1,7 @@
 # 保存データschema契約
 
+リアルタイム編集の履歴は `chordWikiBarFormatter.editorHistory.v1.<id>` に1版ずつ保存する。曲ごとの最新100件を超えた版は退避欄から復元できる。下書きは既存の committedWindowDraft.v1 を使い、任意の unnamedSong（無題曲の識別子）と historyDueAt（履歴記録予定時刻）を保持する。
+
 この文書は、ChordWiki Bar Formatterの保存形式ごとの所有範囲と互換性を固定する。保存形式は用途別に分かれており、ひとつのschemaへ統合しない。
 
 ## 共通原則
@@ -23,6 +25,12 @@
 | 確定プレビュー別窓 | `scoreWindow.v1`、`committedWindowDraft.v1`、`committedOutput.v1`、`committedWindowDisplay.v1`、BroadcastChannel | 別窓へ渡す確定本文、別窓で直接編集したdraft、表示設定、移調、比較レイアウト | 入力・行修正・sourceLineIds・override・履歴 | キー名と表示payload内の`layoutPreferenceVersion`／`checkboxDefaultsVersion` | draftは本文と`updatedAt`。表示設定は欠落時に既定値、移調とサイズは範囲内へclamp。別窓本文は確定譜面としてのみ親画面へ同期 |
 
 ## 重要状態の所有関係
+
+`settingsExamplesOpen.v1` は未保存の場合に説明・使用例を閉じて開始する。保存済みの `true` / `false` はそのまま復元し、レイアウト初期化時は `false` に戻す。キーと保存形式は変更しない。
+
+リアルタイムエディターは `sessionStorage` の `committedWindowDraft.v1` にタブ個別の下書き（`text`、`updatedAt`、`transpose`、`transposeApplied`、`appliedTranspose`、`unnamedSong`、`historyDueAt`、任意の `view: {selectionStart, selectionEnd, scrollTop, scrollLeft}`）を保存し、再読み込み・休止からの復元では共有状態より優先する。空文字の下書きも有効。非表示・ページ離脱時はタブ個別の本文と表示位置を保存するとともに未保存の共有下書きを確定し、新しい共有下書きは古い予約保存で上書きせず、復帰時は行番号・色付けを再描画してから選択・表示位置を戻す。`view` のない旧タブ下書きは先頭位置を既定値にし、本文の末尾へカーソルを置いたままにしない。タブ個別の保存がない新規タブは、従来の `localStorage` 下書きと明示的な取り込みを使う。共有下書きは既存の `text`・`updatedAt`・`unnamedSong`・`historyDueAt` を保持し、曲別履歴の予約をタブ個別の下書きにも引き継ぐ。キーのversionは変更しない。保存・読み込みの失敗時も編集中の本文は保持する。
+
+開いているリアルタイムエディターは `storage` / BroadcastChannel の本文変更で置き換えない。本文の親画面への反映は opener へのメッセージで行い、`baseText` と親画面の現在の確定本文が一致する場合だけ採用する。古いタブや旧形式メッセージは親画面へ適用しない。タブを閉じた後の新規起動は共有の最終下書きを使い、曲別の永続アーカイブにはしない。
 
 | 状態 | 現在状態 | 履歴／クラッシュ | JSON | 確定プレビュー | 復元時の扱い |
 |---|---|---|---|---|---|
@@ -51,3 +59,14 @@
 - 行ID・override・状態遷移：`tests/output-overrides.test.js`、`tests/output-state-transitions.test.js`、`tests/row-adoption-modes.test.js`
 - 確定プレビュー別窓：`tests/committed-preview-window.test.js`、`tests/committed-resize.test.js`
 - 全体契約：`npm run verify`
+
+## 統合変換ツール検証版（PROJECT-022）
+
+- MusicXMLの表示設定は既存 localStorage の chordWikiBarFormatter.conversionLayout.v1 が所有する。JSONは ratio（0.2〜0.8、既定0.5）、layout（side/stack/output、既定side）、wrap（boolean、既定false）。不正JSON・型・許可外値は既定値へ戻す。本文を含めない。
+- PROJECT-022のChordTube表示は chordWikiBarFormatter.chordtubeLayout.v1 が所有する。showSource（boolean、初回false）、orientation（side/stack、初回side）、wrap（boolean、初回true）、ratio（0.2〜0.8、初回0.5）。新しいキーがない場合は旧共通キーの有効な指定だけを移行し、旧キーは変更しない。表示設定だけであり、本文や原本を保存しない。既存バックアップ・履歴の形式とversionは変更しない。音価倍率は実行時だけの状態で、新しい取得データを読むと等倍へ戻る。
+- ChordTubeの設定は chordWikiBarFormatter.chordtubeSettings.v1、入力URLは chordWikiBarFormatter.chordtubeUrl.v1。precision/per は許可された数値・文字列のみ、チェックはbooleanのみを復元する。サンプルデータ・出力・手動編集はタブ切替の間、DOMと実行時状態が保持する。再読込で本文を復元する仕様は追加していない。
+- MusicXMLの既存 musicxmlConverter.lastResult.v1 に原文 sourceText を任意フィールドとして追加する。既存resultの構造とversionは維持する。原文なし・不正型の旧データは空文字に正規化し、左欄に原文がないことを明示する。容量超過時は原文を除いた従来形式で保存を再試行する。
+- 共通テーマは既存 chordWikiBarFormatter.theme.v1 を使用。エディター/Formatterへの引き継ぎは既存 musicxmlHandoff.v1 契約（target/text/transpose/resetTranspose/createdAt）を継続使用する。
+- 関連検証: tests/conversion-tools.test.mjs、tests/chordtube-api.test.mjs、tests/musicxml-handoff.test.js。
+
+- ローカルURL取得の回数は .chordtube-quota.json の {date,used,lastFetchAt} が所有する。dateは日本時間の日付。複数サーバー間は .lock と毎回の再読み込みで予約を直列化する。記録に失敗・破損がある場合はURL取得を停止する。HTML解析は台帳を使わない。
