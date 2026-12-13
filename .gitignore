@@ -20,3 +20,6 @@ cgi/
 help-usage-screenshot.jpg
 
 .chordtube-quota.json
+
+# Windows shortcuts contain local paths and PC identifiers.
+*.lnk
