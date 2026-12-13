@@ -1254,10 +1254,11 @@ textarea::placeholder { color: var(--muted); opacity: .7; }
   .header-realtime-row #header-musicxml-converter { flex: 0 1 150px; }
   .header-realtime-row #header-realtime-editor { flex: 0 1 190px; }
   .app-header .header-secondary-actions { flex-wrap: wrap; justify-content: flex-start; }
-  .history-dialog .help-dialog-frame { overflow-y: auto; }
-  .history-content { display: flex; flex-direction: column; }
-  .history-layout { grid-template-columns: 1fr; }
-  .history-list-panel { max-height: 32vh; }
+  /* The whole dialog scrolls; the list keeps a usable height instead of shrinking to 0 under the preview. */
+  .history-dialog .help-dialog-frame { display: block; overflow-y: auto; }
+  .history-content { display: flex; flex-direction: column; min-height: auto; }
+  .history-layout { flex: none; grid-template-columns: 1fr; min-height: auto; }
+  .history-list-panel { min-height: min(200px, 40vh); max-height: 40vh; }
   .history-preview-panel { min-height: 430px; }
   .history-score-preview { min-height: 360px; }
   .history-preview-heading { align-items: flex-start; }

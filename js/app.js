@@ -1587,8 +1587,16 @@
       ? "すべて表示"
       : `削除 ${result.removedHyphens}個 / ${result.changedMeasures}小節`;
   }
+  // This page opens its dialogs with showModal(), which puts them in the top layer, above any z-index.
+  // Show the toast inside the open dialog so it is not hidden behind it; otherwise keep it in the page.
+  function toastHost() {
+    const open = document.querySelectorAll("dialog[open]");
+    return open[open.length - 1] || document.body;
+  }
   function notify(message, isError = false, duration = 1800) {
     clearTimeout(toastTimer);
+    const host = toastHost();
+    if (elements.toast.parentElement !== host) host.append(elements.toast);
     elements.toast.textContent = message;
     elements.toast.className = `toast visible${isError ? " error" : ""}`;
     toastTimer = setTimeout(() => { elements.toast.className = "toast"; }, duration);
@@ -2533,7 +2541,8 @@
     if (event.target === elements.helpDialog) elements.helpDialog.close();
   });
   $("#history-save").addEventListener("click", () => saveCurrentHistory(true));
-  $("#history-open").addEventListener("click", () => { renderHistoryList(); showDialog(elements.historyDialog); });
+  // Open first: listing may move damaged data aside, and its notice must appear above the dialog.
+  $("#history-open").addEventListener("click", () => { showDialog(elements.historyDialog); renderHistoryList(); });
   $("#preview-key-settings").addEventListener("click", () => { renderKeySectionSettings(); showDialog(elements.keySettingsDialog); });
   $("#key-settings-close").addEventListener("click", () => closeDialog(elements.keySettingsDialog));
   $("#key-settings-apply").addEventListener("click", applyKeySectionSettings);
