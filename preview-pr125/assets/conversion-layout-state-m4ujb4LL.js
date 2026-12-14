@@ -1,0 +1,1 @@
+const o="chordWikiBarFormatter.conversionLayout.v1";function r(t){return{ratio:typeof t?.ratio=="number"&&Number.isFinite(t.ratio)?Math.min(.8,Math.max(.2,t.ratio)):.5,layout:["side","stack","output"].includes(t?.layout)?t.layout:"side",wrap:t?.wrap===!0}}export{o as L,r as n};
