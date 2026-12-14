@@ -143,4 +143,94 @@ assert.equal(historyApi.shouldRestoreCrash(complete, { ...current, inputText: ""
   assert.equal(storage.length, 0);
 }
 
+// #120（HISTORY-001）：容量不足で古い使用履歴を削ったときは、削った件数を知らせる。削る動作は今のまま。
+// 上限10万文字の模擬ストレージ。退避データが増えるほど残る件数が減る（#118 コメント 7676695051 と同じ条件）。
+{
+  const LIMIT = 100000;
+  const WORK = [["chordWikiBarFormatter.inputText.v1", "作業中の本文"], ["chordWikiBarFormatter.committedOutput.v1", "確定譜面"]];
+  const body = "あ".repeat(10000); // 1件 約2万文字（本文＋同一判定用の署名）
+  const old = Array.from({ length: 5 }, (_, i) => ({ id: `h${i}`, savedAt: now - (i + 1) * 1000, title: `曲${i}`,
+    inputText: `[C]${i}`, historyText: body + i, signature: historyApi.outputSignature(body + i) }));
+  const run = (quarantineChars, onTrim) => {
+    const storage = new MemoryStorage();
+    WORK.forEach(([key, value]) => storage.setItem(key, value));
+    storage.setItem(HISTORY_KEY, JSON.stringify(old));
+    if (quarantineChars) storage.setItem(QUARANTINE_PREFIX + "q", "x".repeat(quarantineChars));
+    const setItem = storage.setItem.bind(storage);
+    storage.setItem = (key, value) => {
+      const used = [...storage.values].reduce((sum, [k, v]) => sum + (k === key ? 0 : k.length + v.length), 0);
+      if (used + key.length + String(value).length > LIMIT) throw new Error("QuotaExceededError");
+      setItem(key, value);
+    };
+    const store = historyApi.createStore(storage, () => now, onTrim ? { onTrim } : {});
+    return { storage, store };
+  };
+  for (const quarantineChars of [0, 30000, 60000]) {
+    const notices = [];
+    const { storage, store } = run(quarantineChars, (notice) => notices.push(notice));
+    const result = store.saveHistory({ inputText: "[C]新しい曲", historyText: "[C]新しい曲" });
+    const kept = store.list();
+    assert.equal(result.saved, true);
+    assert.equal(kept[0].inputText, "[C]新しい曲", "the newest item is always kept");
+    assert.equal(result.trimmed, 6 - kept.length, `${quarantineChars}: count of dropped items`);
+    assert.equal(result.trimmed, { 0: 1, 30000: 2, 60000: 4 }[quarantineChars], `${quarantineChars}: dropped items`);
+    assert.deepEqual(notices, [{ dropped: result.trimmed, kept: kept.length }], "told once, with the count");
+    assert.deepEqual(kept.slice(1).map((entry) => entry.id), old.slice(0, kept.length - 1).map((entry) => entry.id),
+      "the oldest items are the ones dropped");
+    WORK.forEach(([key, value]) => assert.equal(storage.getItem(key), value, "current work is not touched"));
+    assert.equal(storage.getItem(QUARANTINE_PREFIX + "q"), quarantineChars ? "x".repeat(quarantineChars) : null);
+  }
+  // 容量が足りるときは削らず、知らせない。
+  {
+    const notices = [];
+    const storage = new MemoryStorage();
+    storage.setItem(HISTORY_KEY, JSON.stringify(old.slice(0, 2)));
+    const store = historyApi.createStore(storage, () => now, { onTrim: (notice) => notices.push(notice) });
+    const result = store.saveHistory({ inputText: "[G]空きあり", historyText: "[G]空きあり" });
+    assert.equal(result.trimmed, 0);
+    assert.equal(store.list().length, 3);
+    assert.deepEqual(notices, []);
+  }
+  // 同じ内容の更新（日時の更新）で削ったときも知らせる。
+  {
+    const notices = [];
+    const { store } = run(60000, (notice) => notices.push(notice));
+    const result = store.saveHistory({ historyText: old[4].historyText, inputText: old[4].inputText });
+    assert.equal(store.list()[0].id, "h4", "the refreshed item moves to the top and stays");
+    assert.equal(result.refreshed, true);
+    assert.ok(result.trimmed > 0);
+    assert.equal(notices.length, 1);
+    assert.equal(notices[0].dropped, result.trimmed);
+  }
+  // 1件も保存できないときは、今までどおり失敗を返し、削った通知は出さない。保存済みの内容も変えない。
+  {
+    const notices = [];
+    const { storage, store } = run(0, (notice) => notices.push(notice));
+    const before = storage.getItem(HISTORY_KEY);
+    assert.throws(() => store.saveHistory({ inputText: "い".repeat(LIMIT), historyText: "い".repeat(LIMIT) }), /Quota/);
+    assert.deepEqual(notices, []);
+    assert.equal(storage.getItem(HISTORY_KEY), before);
+  }
+  // 期限切れ整理（一覧表示時）の書き直しで削ったときも知らせる。
+  {
+    const notices = [];
+    const storage = new MemoryStorage();
+    const expired = { id: "expired", savedAt: now - historyApi.RETENTION_MS - 1000, historyText: "古い" };
+    storage.setItem(HISTORY_KEY, JSON.stringify([...old.slice(0, 3), expired]));
+    const store = historyApi.createStore(storage, () => now, { onTrim: (notice) => notices.push(notice) });
+    const setItem = MemoryStorage.prototype.setItem;
+    storage.setItem = function (key, value) {
+      if (key === HISTORY_KEY && JSON.parse(value).length > 2) throw new Error("QuotaExceededError");
+      setItem.call(this, key, value);
+    };
+    assert.equal(store.list().length, 2);
+    assert.deepEqual(notices, [{ dropped: 1, kept: 2 }], "expired items are not counted; only dropped healthy ones");
+  }
+  // 通知側の失敗で保存を失敗扱いにしない。
+  {
+    const { store } = run(60000, () => { throw new Error("notice failed"); });
+    assert.equal(store.saveHistory({ inputText: "[Am]通知失敗", historyText: "[Am]通知失敗" }).saved, true);
+  }
+}
+
 console.log("PASS: damaged history is skipped, set aside and never silently lost");
