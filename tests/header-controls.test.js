@@ -61,7 +61,14 @@ assert(css.includes(".app-logo { width: min(420px, 48vw);"), "the logo must reta
 assert(css.includes(".app-header .eyebrow { font-size: .84rem; line-height: 1.35;"), "the narrowest header must keep its subtitle readable");
 assert(css.includes(".editor-heading { align-items: flex-start;"), "narrow editor headings must align wrapped controls from the top");
 assert(css.includes(".editor-tools { flex-wrap: wrap;"), "narrow editor actions must wrap instead of compressing their labels");
-assert(css.includes(".editor-shell textarea, .editor-shell .editor-highlight { font-size: 14px; line-height: 1.55;"), "phone editors must preserve a readable text size");
+// #122: phone editors follow the editor font size setting (no fixed 14px), and phones start smaller.
+assert(!css.includes(".editor-shell textarea, .editor-shell .editor-highlight { font-size: 14px;"), "phone editors must follow the editor font size setting");
+assert(css.includes("html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }"), "iOS must not inflate the text on its own");
+assert(app.includes('window.matchMedia("(max-width: 699px)").matches') && app.includes("const PHONE_DEFAULT_EDITOR_FONT_SIZE = 12;") && app.includes("const DEFAULT_EDITOR_FONT_SIZE = 14;"), "phones must start from a smaller editor font size");
+assert(app.includes('const FONT_SIZE_STORAGE_KEY = "chordWikiBarFormatter.editorFontSize.v2";'), "only a size the user chose is stored");
+assert(app.includes("return legacy !== null && Number(legacy) !== DEFAULT_EDITOR_FONT_SIZE ? legacy : null;"), "the auto-saved legacy 14 must not pin phones to the PC default");
+assert(app.includes("applyEditorFontSize(initialEditorFontSize ?? defaultEditorFontSize(), { persist: initialEditorFontSize !== null });"), "opening the page must not save the device default");
+assert(app.includes("applyEditorFontSize(defaultEditorFontSize(), { persist: false });"), "resetting the layout must return to the device default");
 assert(html.includes('class="column-resize-edge guide-column-resize-edge"'));
 assert(!html.includes('data-panel="guide"'));
 assert(css.includes(".correction-input-guide { position: relative; min-width: 0; min-height: 72px; height: auto;"));
@@ -75,7 +82,17 @@ assert(!html.includes("編集時の小節線[|]にカッコをつけない"));
 assert(html.includes('id="add-input-brackets" class="sample-header-button bracket-header-button"'));
 assert(html.includes('<span>コードに[]を追加</span></button>'));
 assert(css.includes(".bracket-header-button { justify-content: center; padding-inline: 7px; white-space: nowrap; }"));
-assert(css.includes(".sample-header-button:not(.bracket-header-button) > span:last-child"));
+// #122: the sample and paste buttons stay distinguishable on phones (different icons, short labels).
+assert(html.includes('id="insert-input-sample"') && html.includes('<span class="sample-icon" aria-hidden="true"></span>'));
+assert(html.includes('<span class="sample-label-prefix">入力</span>サンプル'));
+assert(html.includes('id="paste-input" class="icon-button paste-input-button"') && html.includes('<span class="paste-input-label" aria-hidden="true">貼り付け</span>'));
+assert(!css.includes(".sample-header-button:not(.bracket-header-button) > span:last-child { display: none; }"), "phones must keep the sample label");
+assert(css.includes("  .sample-label-prefix { display: none; }") && css.includes("  .paste-input-label { display: inline;"), "phones must show short labels for both buttons");
+assert(app.includes("初期設定も4/4の推奨値に戻ります"), "the sample confirmation must say that settings are reset");
+// #122: the history score preview keeps chords off the lyrics and avoids a nested vertical scroll on phones.
+assert(css.includes(".history-score-preview .cw-chord, .history-score-preview .cw-boundary-upper { top: -1.35em; }"));
+assert(css.includes(".history-score-preview.bars-through .cw-bar-token::after { bottom: -1.35em; }"));
+assert(css.includes(".history-score-preview, .history-text-preview { height: auto; min-height: 200px; overflow-x: auto; overflow-y: visible;"));
 assert(html.includes('id="hyphen-removal-linked" type="checkbox" checked'));
 assert(html.includes("初期設定値を使う"));
 assert(!html.includes("コード直後のハイフン数と連動"));
