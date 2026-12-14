@@ -40,3 +40,6 @@ jobs:
         with:
           name: paired-rows-check
           path: shots
+      - name: Print screenshots
+        if: always()
+        run: for f in shots/*.jpg; do echo "SHOT-BEGIN $f"; base64 -w 0 "$f"; echo; echo "SHOT-END $f"; done
