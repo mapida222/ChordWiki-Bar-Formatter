@@ -1502,7 +1502,8 @@ textarea::placeholder { color: var(--muted); opacity: .7; }
   .workspace.paired-rows > .output-symbol-toolbar { grid-row: 5; }
   .workspace.paired-rows > .right-lower-stack { grid-row: 6; }
   .workspace.paired-rows > .left-lower-stack { grid-row: 7; }
-  .paired-rows .correction-card, .paired-rows .output-card { min-width: 0; padding-inline: 4px; }
+  /* No stretching: a taller neighbour must not move the editor inside the other card. */
+  .paired-rows .correction-card, .paired-rows .output-card { align-self: start; min-width: 0; padding-inline: 4px; }
   .paired-rows .correction-card::after { display: none; }
   .paired-rows .correction-card .editor-heading, .paired-rows .output-card .editor-heading { flex-wrap: wrap; gap: 3px; }
   .paired-rows .compact-editor-title > label > span { display: none; }
