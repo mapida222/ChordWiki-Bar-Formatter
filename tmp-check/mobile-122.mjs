@@ -66,7 +66,7 @@ for (const [label, width, mobile, expected] of [["pc", 1280, false, 14], ["phone
   check(`${label}: paste label`, buttons.paste.text === (mobile ? "貼り付け" : ""), buttons.paste.text);
   check(`${label}: different icons`, buttons.sampleIconLines && buttons.sampleIconLines !== "none" && !buttons.pasteHasSampleIcon && !buttons.sampleHasPasteIcon, buttons.sampleIconLines);
   check(`${label}: both buttons inside the screen and not overlapping`, buttons.sample.visible && buttons.paste.visible && buttons.paste.right <= buttons.vw && buttons.sample.right <= buttons.paste.left + 0.5, buttons);
-  await s.page.locator(".input-card .editor-heading").screenshot({ path: `${OUT}/${label}-input-heading.png` });
+  await s.page.locator(".input-card .editor-heading").screenshot({ path: `${OUT}/${label}-input-heading.jpg`, type: "jpeg", quality: 60 });
   await s.page.screenshot({ path: `${OUT}/${label}-first-view.jpg`, type: "jpeg", quality: 55 });
 
   // 3. Sample button: confirmation names the settings reset; paste button behaviour unchanged.
@@ -129,13 +129,13 @@ for (const [label, width, mobile, expected] of [["pc", 1280, false, 14], ["phone
     };
   });
   check(`${label}: history chord offset is 1.35em`, Math.abs(Number.parseFloat(hist.chordTopStyle) + 1.35 * Number.parseFloat(hist.fontSize)) < 0.6, hist);
-  check(`${label}: chord and lyric do not touch`, hist.gap !== null && hist.gap > 0, hist.gap);
+  check(`${label}: chord row moved up by 0.25em vs before`, hist.gap !== null && Math.abs(hist.gap - hist.gapBefore - 0.25 * Number.parseFloat(hist.fontSize)) < 0.6, [hist.gapBefore, hist.gap]);
   if (mobile) {
     check(`${label}: history preview has no inner vertical scroll`, hist.scrollHeight <= hist.clientHeight + 1, [hist.scrollHeight, hist.clientHeight]);
     check(`${label}: long lines scroll sideways inside the preview`, hist.scrollWidth > hist.clientWidth, [hist.scrollWidth, hist.clientWidth]);
     check(`${label}: scroll hint shadows present`, hist.background.includes("gradient"), hist.background);
   }
-  await s.page.locator("#history-score-preview").screenshot({ path: `${OUT}/${label}-history-preview.png` });
+  await s.page.locator("#history-score-preview").screenshot({ path: `${OUT}/${label}-history-preview.jpg`, type: "jpeg", quality: 60 });
   await s.page.screenshot({ path: `${OUT}/${label}-history-dialog.jpg`, type: "jpeg", quality: 55 });
   // Text tab still works and has no inner vertical scroll on phones.
   const textTab = s.page.locator("#history-preview-tabs button").nth(1);
@@ -153,7 +153,7 @@ for (const [label, width, mobile, expected] of [["pc", 1280, false, 14], ["phone
   await s.context.close();
 }
 await browser.close();
-for (const name of fs.readdirSync(OUT).filter((n) => /(input-heading|history-preview|phone-history-dialog|phone-first-view)\.(png|jpg)$/.test(n))) console.log(`IMG ${name} ${fs.readFileSync(`${OUT}/${name}`).toString("base64")}`);
+for (const name of fs.readdirSync(OUT).filter((n) => /(input-heading|history-preview|phone-history-dialog|phone-first-view)\.jpg$/.test(n))) console.log(`IMG ${name} ${fs.readFileSync(`${OUT}/${name}`).toString("base64")}`);
 fs.writeFileSync(`${OUT}/results.json`, JSON.stringify(results, null, 2));
 console.log(`SUMMARY ${results.length - failures}/${results.length} passed`);
-process.exit(failures ? 1 : 0);
+process.exitCode = failures ? 1 : 0;
