@@ -108,7 +108,6 @@ for (const width of [390, 360]) {
   check(`${width} scrolling 04 moves 03 by the same rows`, near(sync.a.c, sync.a.o), sync.a);
   check(`${width} sideways scroll of 04 leaves 03 fixed`, sync.b.cl === 0 && sync.b.ol > 0 && near(sync.b.c, sync.b.o), sync.b);
   check(`${width} scrolling 03 moves 04 and keeps its sideways position`, near(sync.d.c, sync.d.o) && sync.d.ol > 0, sync.d);
-  if (width === 390) console.log("DEBUG scrollLeft log", JSON.stringify(sync.log, null, 1));
   const firstRows = await page.evaluate(() => [["#correction-text"], ["#output-text"]].map(([s]) => { const t = document.querySelector(s); const c = getComputedStyle(t); return t.getBoundingClientRect().top + parseFloat(c.paddingTop) - t.scrollTop; }));
   check(`${width} rows stay beside each other after scrolling`, near(firstRows[0], firstRows[1]), firstRows);
 
