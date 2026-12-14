@@ -1515,7 +1515,7 @@ textarea::placeholder { color: var(--muted); opacity: .7; }
   .paired-rows #correction-refresh-line { grid-column: 1 / -1; grid-row: 2; }
   .paired-rows .correction-history-actions .correction-rebuild-button { grid-column: 1 / -1; grid-row: 3; }
   .paired-rows .output-edit-guidance { display: none; }
-  .paired-rows .correction-card .editor-shell, .paired-rows .output-card .editor-shell { margin-top: var(--paired-shift, 0px); }
+  .paired-rows .correction-card:not(.mobile-correction-active) .editor-shell, .paired-rows .output-card .editor-shell { margin-top: var(--paired-shift, 0px); }
   /* 04 takes the row height of 03 (16px or larger for iOS), so row N of 03 sits beside row N of 04. */
   .paired-rows .output-card .editor-shell textarea, .paired-rows .output-card .editor-shell .editor-highlight { line-height: var(--paired-row-height); padding-left: 8px; }
   .paired-rows .correction-card .editor-shell textarea, .paired-rows .correction-card .editor-shell .editor-highlight { padding-left: 6px; }
