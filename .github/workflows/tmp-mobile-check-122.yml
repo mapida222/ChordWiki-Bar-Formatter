@@ -1,0 +1,36 @@
+# Temporary: real-browser check for #122 on this branch only. Removed before review.
+name: Temporary mobile check (#122)
+
+on:
+  push:
+    branches: [claude/project-thread-d10h3l]
+
+permissions:
+  contents: read
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci
+      - run: npm install --no-save playwright-core@1.57.0
+      - run: npm run build
+      - name: Serve build
+        run: |
+          npx vite preview --configLoader runner --port 4173 --strictPort --host 127.0.0.1 &
+          for i in $(seq 1 30); do curl -sf http://127.0.0.1:4173/ >/dev/null && break; sleep 1; done
+      - name: Run check
+        run: node tmp-check/mobile-122.mjs
+        env:
+          OUT_DIR: shots
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: mobile-check-122
+          path: shots
