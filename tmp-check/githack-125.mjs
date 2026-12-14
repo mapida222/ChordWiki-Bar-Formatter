@@ -16,7 +16,8 @@ for (const [name, opts] of [["phone", { ...devices["iPhone 13"], defaultBrowserT
     title: document.title,
     font: getComputedStyle(document.documentElement).getPropertyValue("--editor-font-size").trim(),
     sample: document.querySelector("#insert-input-sample")?.innerText.trim(),
-    pasteLabelVisible: getComputedStyle(document.querySelector(".paste-input-label")).display,
+    pasteLabel: document.querySelector(".paste-input-label") ? getComputedStyle(document.querySelector(".paste-input-label")).display : null,
+    head: document.documentElement.outerHTML.slice(0, 400),
     width: document.documentElement.scrollWidth,
     cssLoaded: [...document.styleSheets].length
   }));
