@@ -219,9 +219,22 @@
   const CRASH_DELAY_MS = 5 * 60 * 1000;
   // HISTORY-001 (#118): damaged data is moved aside, never lost. Say so once, at that moment; the count
   // stays visible in the history dialog.
+  // HISTORY-001 (#120): when storage is full, the oldest history items are still dropped so the newest can be
+  // saved, but never silently. The count is shown at that moment; a success message in the same step keeps it.
+  let trimNotice = "";
   const historyStore = CBFHistoryStore.createStore(localStorage, undefined, {
-    onQuarantine: () => notify("読めない保存データを見つけたため、消さずに別に残しました。使用履歴の「読めなかった保存データ」で確認できます。", false, 6000)
+    onQuarantine: () => notify("読めない保存データを見つけたため、消さずに別に残しました。使用履歴の「読めなかった保存データ」で確認できます。", false, 6000),
+    onTrim: ({ dropped, kept }) => {
+      trimNotice = `ブラウザの保存容量が足りないため、古い使用履歴を${dropped}件削除しました（残り${kept}件）。`;
+      notify(trimNotice, true, 8000);
+      queueMicrotask(() => { trimNotice = ""; });
+    }
   });
+  // Success messages after a history write. If that write dropped old items, the notice about it is kept.
+  function notifySaved(message, isError = false, duration = 1800) {
+    if (trimNotice) notify(`${message}ただし、${trimNotice}`, true, 8000);
+    else notify(message, isError, duration);
+  }
   const highlightByEditor = new Map([
     [elements.correction, elements.correctionHighlight],
     [elements.input, elements.inputHighlight],
@@ -1667,7 +1680,7 @@
             : manual
             ? "使用履歴へ追加しました。"
             : "使用履歴へ保存しました。";
-          notify(message);
+          notifySaved(message);
         }
         if (elements.historyDialog.open) renderHistoryList();
         return true;
@@ -2051,7 +2064,7 @@
     const added = [...elements.historyList.querySelectorAll(".history-item")]
       .find((button) => id ? button.dataset.historyId === id : true);
     if (added) added.click();
-    notify("読めなかった保存データの本文を、新しい使用履歴として追加しました。内容を確認してから復元できます。", false, 4000);
+    notifySaved("読めなかった保存データの本文を、新しい使用履歴として追加しました。内容を確認してから復元できます。", false, 4000);
   }
   function deleteDamagedItem(item) {
     if (!window.confirm("この読めなかった保存データを削除します。削除すると元に戻せません。よろしいですか？")) return;
@@ -2632,7 +2645,7 @@
       renderHistoryList();
       const importedButton = elements.historyList.querySelector(".history-item");
       if (importedButton) importedButton.click();
-      notify(result?.refreshed
+      notifySaved(result?.refreshed
         ? "同じバックアップを更新し、使用履歴の先頭へ移動しました。"
         : "バックアップを使用履歴へ読み込みました。内容を確認してから復元できます。");
     } catch (error) {
@@ -3576,7 +3589,7 @@
   });
   $("#copy-output").addEventListener("click", async () => {
     if (!elements.output.value) return notify("コピーする結果がありません。", true);
-    try { await writeClipboard(elements.output.value); saveCurrentHistory(false, true); notify("変換結果をコピーしました。"); }
+    try { await writeClipboard(elements.output.value); saveCurrentHistory(false, true); notifySaved("変換結果をコピーしました。"); }
     catch (_error) { notify("コピーできませんでした。結果を選択してコピーしてください。", true); elements.output.select(); }
   });
   elements.output.addEventListener("input", () => {
@@ -3758,7 +3771,7 @@
   });
   $("#copy-final-output").addEventListener("click", async () => {
     if (!elements.finalOutput.value) return notify("コピーする譜面用テキストがありません。", true);
-    try { await writeClipboard(elements.finalOutput.value); saveCurrentHistory(false, true); notify("譜面用テキストをコピーしました。"); }
+    try { await writeClipboard(elements.finalOutput.value); saveCurrentHistory(false, true); notifySaved("譜面用テキストをコピーしました。"); }
     catch (_error) { notify("コピーできませんでした。変換後の内容を選択してコピーしてください。", true); elements.output.select(); }
   });
   function setCommittedOutputOpen(open) {
@@ -3826,7 +3839,7 @@
   });
   $("#copy-committed-output").addEventListener("click", async () => {
     if (!elements.committedOutput.value) return notify("コピーする確定譜面がありません。", true);
-    try { await writeClipboard(elements.committedOutput.value); saveCurrentHistory(false, true); notify("確定譜面をコピーしました。"); }
+    try { await writeClipboard(elements.committedOutput.value); saveCurrentHistory(false, true); notifySaved("確定譜面をコピーしました。"); }
     catch (_error) { notify("確定譜面をコピーできませんでした。", true); elements.committedOutput.select(); }
   });
   $("#settings-reset").addEventListener("click", () => {
