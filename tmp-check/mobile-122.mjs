@@ -67,7 +67,7 @@ for (const [label, width, mobile, expected] of [["pc", 1280, false, 14], ["phone
   check(`${label}: different icons`, buttons.sampleIconLines && buttons.sampleIconLines !== "none" && !buttons.pasteHasSampleIcon && !buttons.sampleHasPasteIcon, buttons.sampleIconLines);
   check(`${label}: both buttons inside the screen and not overlapping`, buttons.sample.visible && buttons.paste.visible && buttons.paste.right <= buttons.vw && buttons.sample.right <= buttons.paste.left + 0.5, buttons);
   await s.page.locator(".input-card .editor-heading").screenshot({ path: `${OUT}/${label}-input-heading.png` });
-  await s.page.screenshot({ path: `${OUT}/${label}-first-view.png` });
+  await s.page.screenshot({ path: `${OUT}/${label}-first-view.jpg`, type: "jpeg", quality: 55 });
 
   // 3. Sample button: confirmation names the settings reset; paste button behaviour unchanged.
   await s.page.fill("#input-text", "{title:合成}\n[C]あ");
@@ -116,15 +116,13 @@ for (const [label, width, mobile, expected] of [["pc", 1280, false, 14], ["phone
     const line = [...preview.querySelectorAll(".cw-score-line")].find((el) => el.querySelector(".cw-chord") && el.textContent.includes("ながい"));
     const chord = line.querySelector(".cw-chord").getBoundingClientRect();
     const body = line.getBoundingClientRect();
-    const range = document.createRange();
-    const textNode = [...line.querySelectorAll(".cw-segment")].map((seg) => [...seg.childNodes].find((n) => n.nodeType === 3 && n.textContent.trim())).find(Boolean);
-    let lyric = null;
-    if (textNode) { range.selectNodeContents(textNode); lyric = range.getBoundingClientRect(); }
+    const bodyEl = [...line.querySelectorAll(".cw-body")].find((el) => el.textContent.trim());
+    const lyric = bodyEl ? bodyEl.getBoundingClientRect() : null;
     const lines = [...preview.querySelectorAll(".cw-score-line")].map((el) => el.getBoundingClientRect());
     const frame = document.querySelector("#history-dialog .help-dialog-frame");
     return {
       chordTopStyle: getComputedStyle(line.querySelector(".cw-chord")).top, fontSize: getComputedStyle(preview).fontSize,
-      chordBottom: chord.bottom, lyricTop: lyric && lyric.top, gap: lyric ? lyric.top - chord.bottom : null, lineBox: body.height,
+      chordBottom: chord.bottom, lyricTop: lyric && lyric.top, gap: lyric ? lyric.top - chord.bottom : null, gapBefore: lyric ? lyric.top - chord.bottom - 0.25 * Number.parseFloat(getComputedStyle(preview).fontSize) : null, lineBox: body.height,
       scrollWidth: preview.scrollWidth, clientWidth: preview.clientWidth, scrollHeight: preview.scrollHeight, clientHeight: preview.clientHeight,
       overflowY: getComputedStyle(preview).overflowY, background: getComputedStyle(preview).backgroundImage.slice(0, 60),
       frameScrolls: frame ? frame.scrollHeight > frame.clientHeight : null, lineCount: lines.length,
@@ -138,7 +136,7 @@ for (const [label, width, mobile, expected] of [["pc", 1280, false, 14], ["phone
     check(`${label}: scroll hint shadows present`, hist.background.includes("gradient"), hist.background);
   }
   await s.page.locator("#history-score-preview").screenshot({ path: `${OUT}/${label}-history-preview.png` });
-  await s.page.screenshot({ path: `${OUT}/${label}-history-dialog.png` });
+  await s.page.screenshot({ path: `${OUT}/${label}-history-dialog.jpg`, type: "jpeg", quality: 55 });
   // Text tab still works and has no inner vertical scroll on phones.
   const textTab = s.page.locator("#history-preview-tabs button").nth(1);
   if (await textTab.isVisible()) {
@@ -155,6 +153,7 @@ for (const [label, width, mobile, expected] of [["pc", 1280, false, 14], ["phone
   await s.context.close();
 }
 await browser.close();
+for (const name of fs.readdirSync(OUT).filter((n) => /(input-heading|history-preview|phone-history-dialog|phone-first-view)\.(png|jpg)$/.test(n))) console.log(`IMG ${name} ${fs.readFileSync(`${OUT}/${name}`).toString("base64")}`);
 fs.writeFileSync(`${OUT}/results.json`, JSON.stringify(results, null, 2));
 console.log(`SUMMARY ${results.length - failures}/${results.length} passed`);
 process.exit(failures ? 1 : 0);
