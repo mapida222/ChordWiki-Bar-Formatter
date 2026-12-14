@@ -163,13 +163,21 @@
       return { entries, damaged: invalid.length ? JSON.stringify(invalid) : null };
     }
 
+    // When storage is full, the oldest entries are dropped one at a time until the rest fit.
+    // #120: the page is told how many were dropped, at that moment. The dropping itself is unchanged.
+    let lastTrimmed = 0;
     function writeHistory(entries) {
+      lastTrimmed = 0;
       const { damaged } = readHistory();
       if (damaged !== null) quarantine(HISTORY_KEY, damaged);
       let remaining = [...entries];
       while (true) {
         try {
           storage.setItem(HISTORY_KEY, JSON.stringify(remaining));
+          lastTrimmed = entries.length - remaining.length;
+          if (lastTrimmed > 0) {
+            try { options.onTrim?.({ dropped: lastTrimmed, kept: remaining.length }); } catch (_error) { /* notice only */ }
+          }
           return remaining;
         } catch (error) {
           if (remaining.length <= 1) throw error;
@@ -181,10 +189,11 @@
     function prune() {
       const cutoff = now() - RETENTION_MS;
       const { entries: current, damaged } = readHistory();
-      const kept = current.filter((entry) => entry.savedAt >= cutoff).sort((a, b) => b.savedAt - a.savedAt);
+      let kept = current.filter((entry) => entry.savedAt >= cutoff).sort((a, b) => b.savedAt - a.savedAt);
       if (kept.length !== current.length || damaged !== null) {
         // Listing must keep working when storage is full; saving reports the failure.
-        try { writeHistory(kept); } catch (_error) { /* The stored data is left as it was. */ }
+        // #120: list what was actually stored, so items dropped for space are not shown as still saved.
+        try { kept = writeHistory(kept); } catch (_error) { /* The stored data is left as it was. */ }
       }
       return kept;
     }
@@ -258,7 +267,8 @@
           refreshed: true,
           enriched: canEnrich,
           entry: refreshed,
-          entries: writeHistory(nextEntries)
+          entries: writeHistory(nextEntries),
+          trimmed: lastTrimmed
         };
       }
       const savedAt = now();
@@ -279,7 +289,8 @@
         settings: snapshot.settings || {},
         signature: entrySignature
       };
-      return { saved: true, entry, entries: writeHistory([entry, ...entries]) };
+      const written = writeHistory([entry, ...entries]);
+      return { saved: true, entry, entries: written, trimmed: lastTrimmed };
     }
 
     // Returns the stored recovery data, or null. Damaged data is moved aside, never restored:
