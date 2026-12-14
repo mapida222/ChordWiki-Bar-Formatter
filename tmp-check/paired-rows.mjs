@@ -87,11 +87,14 @@ for (const width of [390, 360]) {
   check(`${width} no page-wide horizontal overflow`, g.pageScrollWidth <= g.viewport + 1, { sw: g.pageScrollWidth, vw: g.viewport });
   check(`${width} toolbar and preview below the pair`, g.symbolToolbar.y >= Math.max(g.correctionCard.y + g.correctionCard.h, g.outputCard.y + g.outputCard.h) - 1 && g.preview.y > g.symbolToolbar.y);
   await page.evaluate(() => document.querySelector(".correction-card").scrollIntoView({ block: "start" }));
-  await page.screenshot({ path: `${OUT}/phone-${width}-paired.png` });
+  await page.screenshot({ path: `${OUT}/phone-${width}-paired.jpg`, type: "jpeg", quality: 55, scale: "css" });
 
   // Vertical sync by pixel, horizontal kept separate.
   const sync = await page.evaluate(async () => {
     const c = document.querySelector("#correction-text"); const o = document.querySelector("#output-text");
+    window.__leftLog = [];
+    const desc = Object.getOwnPropertyDescriptor(Element.prototype, "scrollLeft");
+    Object.defineProperty(o, "scrollLeft", { configurable: true, get() { return desc.get.call(this); }, set(v) { window.__leftLog.push([v, new Error().stack.split("\n").slice(1, 5).join(" | ")]); desc.set.call(this, v); } });
     const wait = () => new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r)));
     const lh = parseFloat(getComputedStyle(o).lineHeight);
     o.scrollTop = lh * 5; await wait(); await wait();
@@ -100,11 +103,12 @@ for (const width of [390, 360]) {
     const b = { cl: c.scrollLeft, ol: o.scrollLeft, c: c.scrollTop, o: o.scrollTop };
     c.scrollTop = lh * 2; await wait(); await wait();
     const d = { c: c.scrollTop, o: o.scrollTop, ol: o.scrollLeft };
-    return { a, b, d };
+    return { a, b, d, log: window.__leftLog.map(([v, st]) => `${v} @ ${st}`) };
   });
   check(`${width} scrolling 04 moves 03 by the same rows`, near(sync.a.c, sync.a.o), sync.a);
   check(`${width} sideways scroll of 04 leaves 03 fixed`, sync.b.cl === 0 && sync.b.ol > 0 && near(sync.b.c, sync.b.o), sync.b);
   check(`${width} scrolling 03 moves 04 and keeps its sideways position`, near(sync.d.c, sync.d.o) && sync.d.ol > 0, sync.d);
+  if (width === 390) console.log("DEBUG scrollLeft log", JSON.stringify(sync.log, null, 1));
   const firstRows = await page.evaluate(() => [["#correction-text"], ["#output-text"]].map(([s]) => { const t = document.querySelector(s); const c = getComputedStyle(t); return t.getBoundingClientRect().top + parseFloat(c.paddingTop) - t.scrollTop; }));
   check(`${width} rows stay beside each other after scrolling`, near(firstRows[0], firstRows[1]), firstRows);
 
@@ -115,7 +119,7 @@ for (const width of [390, 360]) {
   const b6 = await band(page);
   const active6 = await page.evaluate(() => [...document.querySelectorAll("#correction-lines span")].findIndex((s) => s.classList.contains("active-line")));
   check(`${width} tapping row 7 of 04 highlights row 7 on both sides`, active6 === 6 && b6.every((b) => b.visible) && near(b6[0].absTop, b6[1].absTop) && near(b6[0].height, b6[1].height, 0.05), { active6, b6 });
-  await page.screenshot({ path: `${OUT}/phone-${width}-row-selected.png` });
+  await page.screenshot({ path: `${OUT}/phone-${width}-row-selected.jpg`, type: "jpeg", quality: 55, scale: "css" });
   await page.evaluate(() => document.activeElement?.blur());
   check(`${width} no console errors`, errors.length === 0, errors);
   await context.close();
@@ -133,7 +137,7 @@ async function editRow16(layoutPaired) {
   await page.waitForTimeout(200);
   const focusActive = await page.evaluate(() => document.querySelector(".correction-card").classList.contains("mobile-correction-active"));
   const focusRow = await page.evaluate(() => document.querySelector("#mobile-correction-row").textContent);
-  if (layoutPaired) await page.screenshot({ path: `${OUT}/phone-390-focus-mode.png` });
+  if (layoutPaired) await page.screenshot({ path: `${OUT}/phone-390-focus-mode.jpg`, type: "jpeg", quality: 55, scale: "css" });
   await page.keyboard.press("4");
   await page.waitForTimeout(400);
   await page.click("#mobile-correction-done");
@@ -141,7 +145,7 @@ async function editRow16(layoutPaired) {
   const after = await page.evaluate(() => ({ output: document.querySelector("#output-text").value, correction: document.querySelector("#correction-text").value, focus: document.querySelector(".correction-card").classList.contains("mobile-correction-active"), paired: document.querySelector(".workspace").classList.contains("paired-rows") }));
   const g = await geometry(page);
   const b = await band(page);
-  if (layoutPaired) { await page.evaluate(() => document.querySelector(".correction-card").scrollIntoView({ block: "start" })); await page.screenshot({ path: `${OUT}/phone-390-after-edit.png` }); }
+  if (layoutPaired) { await page.evaluate(() => document.querySelector(".correction-card").scrollIntoView({ block: "start" })); await page.screenshot({ path: `${OUT}/phone-390-after-edit.jpg`, type: "jpeg", quality: 55, scale: "css" }); }
   await context.close();
   return { before, after, focusActive, focusRow, g, b, errors };
 }
@@ -163,18 +167,23 @@ check("390 edit flows have no console errors", pairedEdit.errors.length === 0 &&
   let g = await geometry(page);
   check("390 toggle returns to stacked 03 over 04", !g.paired && g.togglePressed === "false" && near(g.correctionCard.x, g.outputCard.x) && g.outputCard.y > g.correctionCard.y && g.outputLinesVisibility === "visible", { text: g.toggleText });
   await page.evaluate(() => document.querySelector(".correction-card").scrollIntoView({ block: "start" }));
-  await page.screenshot({ path: `${OUT}/phone-390-stacked.png` });
+  await page.screenshot({ path: `${OUT}/phone-390-stacked.jpg`, type: "jpeg", quality: 55, scale: "css" });
   await page.click("#paired-rows-toggle");
   await frames(page, 4);
   g = await geometry(page);
   check("390 toggle back to paired keeps rows beside each other", g.paired && near(g.firstRowCorrection, g.firstRowOutput));
   // Output settings reopened inside the half-width column still keep rows aligned.
+  const shifts = () => page.evaluate(() => ({ c: document.querySelector("#correction-shell").style.getPropertyValue("--paired-shift"), o: document.querySelector("#output-shell").style.getPropertyValue("--paired-shift"), cTop: document.querySelector("#correction-shell").getBoundingClientRect().top, oTop: document.querySelector("#output-shell").getBoundingClientRect().top, cText: document.querySelector("#correction-text").getBoundingClientRect().top, oText: document.querySelector("#output-text").getBoundingClientRect().top }));
+  console.log("DEBUG before settings", JSON.stringify(await shifts()));
   await page.click("#output-settings-toggle");
   await frames(page, 4);
+  console.log("DEBUG after settings 4f", JSON.stringify(await shifts()));
+  await frames(page, 20);
+  console.log("DEBUG after settings 24f", JSON.stringify(await shifts()));
   g = await geometry(page);
   check("390 opening 04 display settings keeps row 1 aligned", near(g.firstRowCorrection, g.firstRowOutput), { c: g.firstRowCorrection, o: g.firstRowOutput });
   await page.evaluate(() => document.querySelector(".correction-card").scrollIntoView({ block: "start" }));
-  await page.screenshot({ path: `${OUT}/phone-390-settings-open.png` });
+  await page.screenshot({ path: `${OUT}/phone-390-settings-open.jpg`, type: "jpeg", quality: 55, scale: "css" });
   check("390 toggle flows have no console errors", errors.length === 0, errors);
   await context.close();
 }
@@ -198,7 +207,7 @@ check("390 edit flows have no console errors", pairedEdit.errors.length === 0 &&
   check("390 last rows stay beside each other at the bottom", near(bottom.cTop, bottom.oTop), bottom);
   await page.evaluate(() => { document.querySelector("#output-text").scrollTop = 0; document.querySelector(".correction-card").scrollIntoView({ block: "start" }); });
   await frames(page, 3);
-  await page.screenshot({ path: `${OUT}/phone-390-synthetic.png` });
+  await page.screenshot({ path: `${OUT}/phone-390-synthetic.jpg`, type: "jpeg", quality: 55, scale: "css" });
   check("390 synthetic flow has no console errors", errors.length === 0, errors);
   await context.close();
 }
@@ -223,7 +232,7 @@ for (const width of [1280, 700]) {
   const sb = await syncOf(branch.page); const sm = await syncOf(main.page);
   check(`${width} scroll following matches main`, near(sb.c, sm.c) && near(sb.cl, sm.cl), { branch: sb, main: sm });
   check(`${width} no console errors`, branch.errors.length === 0, branch.errors);
-  if (width === 1280) await branch.page.screenshot({ path: `${OUT}/pc-1280.png` });
+  if (width === 1280) await branch.page.screenshot({ path: `${OUT}/pc-1280.jpg`, type: "jpeg", quality: 55, scale: "css" });
   await branch.context.close(); await main.context.close();
 }
 
@@ -237,7 +246,7 @@ for (const width of [1280, 700]) {
   check("390 stacked view keeps main's column positions and row heights", ["correctionCard", "outputCard"].every((k) => near(gb[k].x, gm[k].x, 0.5) && near(gb[k].w, gm[k].w, 0.5)) && near(gb.correctionCard.y, gm.correctionCard.y, 0.5) && near(gb.lhOutput, gm.lhOutput, 0.01),
     { b: [gb.correctionCard, gb.outputCard], m: [gm.correctionCard, gm.outputCard] });
   await main.page.evaluate(() => document.querySelector(".correction-card").scrollIntoView({ block: "start" }));
-  await main.page.screenshot({ path: `${OUT}/phone-390-main.png` });
+  await main.page.screenshot({ path: `${OUT}/phone-390-main.jpg`, type: "jpeg", quality: 55, scale: "css" });
   await branch.context.close(); await main.context.close();
 }
 
