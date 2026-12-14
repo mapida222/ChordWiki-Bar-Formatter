@@ -24,6 +24,10 @@
   let framePending = false;
 
   const isActive = () => enabled && narrow.matches;
+  // The existing row-edit mode lifts 03 into a short overlay. While it is open
+  // the two editors no longer share a row height, so scrolling follows the
+  // stacked layout's rules until "完了".
+  const isPairing = () => isActive() && !correctionCard.classList.contains("mobile-correction-active");
   const shiftOf = (shell) => Number.parseFloat(shell.style.getPropertyValue("--paired-shift")) || 0;
 
   function alignShells() {
@@ -57,11 +61,15 @@
   }
   function refresh() {
     framePending = false;
-    if (!isActive() || correctionCard.classList.contains("mobile-correction-active")) {
+    if (!isPairing()) {
       if (!isActive()) clearAlignment();
       return;
     }
     alignShells();
+    // Back from the row-edit overlay, 04 rejoins the rows that 03 shows.
+    const outputMax = Math.max(0, output.scrollHeight - output.clientHeight);
+    const target = Math.min(correction.scrollTop, outputMax);
+    if (Math.abs(output.scrollTop - target) > 1) output.scrollTop = target;
     updateBand();
   }
   function schedule() {
@@ -109,6 +117,6 @@
       if (element) observer.observe(element);
     }
   }
-  window.CBFPairedRows = { isActive };
+  window.CBFPairedRows = { isActive: isPairing };
   apply();
 }());

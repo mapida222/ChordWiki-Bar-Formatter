@@ -136,7 +136,10 @@ async function editRow16(layoutPaired) {
   await page.waitForTimeout(200);
   const focusActive = await page.evaluate(() => document.querySelector(".correction-card").classList.contains("mobile-correction-active"));
   const focusRow = await page.evaluate(() => document.querySelector("#mobile-correction-row").textContent);
-  if (layoutPaired) await page.screenshot({ path: `${OUT}/phone-390-focus-mode.jpg`, type: "jpeg", quality: 55, scale: "css" });
+  await page.waitForTimeout(300);
+  const focusScroll = await page.evaluate(() => { const t = document.querySelector("#correction-text"); const c = getComputedStyle(t); return { top: t.scrollTop, firstVisibleRow: Math.floor((t.scrollTop - parseFloat(c.paddingTop)) / parseFloat(c.lineHeight)) + 1, height: t.clientHeight }; });
+  console.log("DEBUG focus scroll", layoutPaired ? "paired" : "stacked", JSON.stringify(focusScroll));
+  await page.screenshot({ path: `${OUT}/phone-390-focus-mode-${layoutPaired ? "paired" : "stacked"}.jpg`, type: "jpeg", quality: 55, scale: "css" });
   await page.keyboard.press("4");
   await page.waitForTimeout(400);
   await page.click("#mobile-correction-done");
@@ -146,7 +149,7 @@ async function editRow16(layoutPaired) {
   const b = await band(page);
   if (layoutPaired) { await page.evaluate(() => document.querySelector(".correction-card").scrollIntoView({ block: "start" })); await page.screenshot({ path: `${OUT}/phone-390-after-edit.jpg`, type: "jpeg", quality: 55, scale: "css" }); }
   await context.close();
-  return { before, after, focusActive, focusRow, g, b, errors };
+  return { before, after, focusActive, focusRow, g, b, errors, focusScroll };
 }
 const pairedEdit = await editRow16(true);
 const stackedEdit = await editRow16(false);
@@ -156,6 +159,7 @@ check("390 done returns to the paired view", !pairedEdit.after.focus && pairedEd
 check("390 edited row stays highlighted on both sides", pairedEdit.b.every((x) => x.visible) && near(pairedEdit.b[0].absTop, pairedEdit.b[1].absTop), pairedEdit.b);
 check("390 same edit gives the same 03 and 04 in both layouts", pairedEdit.after.correction === stackedEdit.after.correction && pairedEdit.after.output === stackedEdit.after.output && stackedEdit.after.output !== stackedEdit.before.output, { stackedFocus: stackedEdit.focusActive });
 check("390 stacked layout still opens row-edit mode", stackedEdit.focusActive && !stackedEdit.after.paired);
+check("390 row-edit mode shows row 17 in both layouts", [pairedEdit, stackedEdit].every((e) => e.focusScroll.firstVisibleRow <= 17 && e.focusScroll.firstVisibleRow >= 15), [pairedEdit.focusScroll, stackedEdit.focusScroll]);
 check("390 edit flows have no console errors", pairedEdit.errors.length === 0 && stackedEdit.errors.length === 0, [...pairedEdit.errors, ...stackedEdit.errors]);
 
 // ---------- Phone 390: toggle back to stacked and again ----------

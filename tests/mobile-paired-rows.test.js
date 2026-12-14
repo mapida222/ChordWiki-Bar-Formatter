@@ -96,6 +96,18 @@ h.flush();
 assert.ok(h.nodes[".workspace"].classList.contains("paired-rows"));
 assert.equal(h.settingsClicks(), 1, "settings are closed only once, the user's later choice is kept");
 
+// While the row-edit overlay is open, 03 and 04 do not share rows.
+h.nodes[".correction-card"].classList.add("mobile-correction-active");
+assert.equal(h.win.CBFPairedRows.isActive(), false, "pixel following pauses in the row-edit overlay");
+h.nodes[".correction-card"].classList.remove("mobile-correction-active");
+h.nodes["#correction-text"].scrollTop = 52.8;
+h.nodes["#output-text"].scrollTop = 0;
+h.nodes["#output-text"].scrollHeight = 500; h.nodes["#output-text"].clientHeight = 300;
+h.win.fire("resize");
+h.flush();
+assert.equal(h.win.CBFPairedRows.isActive(), true);
+assert.equal(h.nodes["#output-text"].scrollTop, 52.8, "after 完了, 04 rejoins the rows shown in 03");
+
 // Wide screens never pair, and leaving the narrow width clears the layout.
 h.media.matches = false;
 h.media.fire("change");
@@ -113,6 +125,7 @@ assert.ok(app.includes("window.CBFPairedRows?.isActive()"), "03/04 follow each o
 assert.ok(app.includes("const nextLeft = keepLeft ? other.scrollLeft"), "sideways scroll of 04 must not move 03");
 assert.ok(app.includes("pairedLayout && editor === elements.correction ? elements.output : editor"), "04 is the sideways reference when 03 scrolls");
 assert.ok(css.includes(".paired-rows .correction-card, .paired-rows .output-card { align-self: start;"), "cards must not stretch to the taller neighbour");
+assert.ok(css.includes(".paired-rows .correction-card:not(.mobile-correction-active) .editor-shell"), "the row-edit overlay must not take the alignment shift");
 assert.ok(css.includes(".paired-rows-toggle { display: none; }"), "the toggle is phone-only");
 assert.ok(css.includes(".workspace.paired-rows > .output-card { grid-column: 2; grid-row: 3; }"));
 assert.ok(css.includes(".paired-rows #output-lines { width: 0;"), "04 uses the line numbers of 03");
