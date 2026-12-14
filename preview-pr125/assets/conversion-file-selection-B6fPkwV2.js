@@ -1,1 +1,0 @@
-function m(l,r){const t=Array.from(l||[]);if(!t.length)return null;if(t.length!==1)throw Error("ファイルを1つだけ選択してください。");if(!(r==="xml"?/\.(musicxml|xml)$/i:/\.(html?|txt)$/i).test(t[0].name))throw Error(r==="xml"?"対応形式は .musicxml / .xml です。":"対応形式は .html / .htm / .txt です。");return t[0]}export{m as s};
