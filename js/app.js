@@ -235,6 +235,13 @@
     if (trimNotice) notify(`${message}ただし、${trimNotice}`, true, 8000);
     else notify(message, isError, duration);
   }
+  // #122: a copy can succeed while saving it to the history fails. Keep that failure in the copy notice.
+  const HISTORY_SAVE_FAILED_NOTICE = "使用履歴を保存できませんでした。ブラウザの保存容量を確認してください。";
+  let historySaveFailed = false;
+  function notifyCopied(message) {
+    if (historySaveFailed) notify(`${message}ただし、${HISTORY_SAVE_FAILED_NOTICE}`, true, 8000);
+    else notifySaved(message);
+  }
   const highlightByEditor = new Map([
     [elements.correction, elements.correctionHighlight],
     [elements.input, elements.inputHighlight],
@@ -1665,6 +1672,7 @@
     };
   }
   function saveCurrentHistory(manual = false, silent = false) {
+    historySaveFailed = false;
     if (!elements.input.value.trim() || !elements.output.value.trim()) {
       if (manual) notify("使用履歴へ追加する変換後テキストがありません。", true);
       return false;
@@ -1688,7 +1696,8 @@
       if (manual) notify("同じ内容はすでに使用履歴へ保存されています。");
       return false;
     } catch (_error) {
-      notify("使用履歴を保存できませんでした。ブラウザの保存容量を確認してください。", true);
+      historySaveFailed = true;
+      notify(HISTORY_SAVE_FAILED_NOTICE, true);
       return false;
     }
   }
@@ -3589,7 +3598,7 @@
   });
   $("#copy-output").addEventListener("click", async () => {
     if (!elements.output.value) return notify("コピーする結果がありません。", true);
-    try { await writeClipboard(elements.output.value); saveCurrentHistory(false, true); notifySaved("変換結果をコピーしました。"); }
+    try { await writeClipboard(elements.output.value); saveCurrentHistory(false, true); notifyCopied("変換結果をコピーしました。"); }
     catch (_error) { notify("コピーできませんでした。結果を選択してコピーしてください。", true); elements.output.select(); }
   });
   elements.output.addEventListener("input", () => {
@@ -3771,7 +3780,7 @@
   });
   $("#copy-final-output").addEventListener("click", async () => {
     if (!elements.finalOutput.value) return notify("コピーする譜面用テキストがありません。", true);
-    try { await writeClipboard(elements.finalOutput.value); saveCurrentHistory(false, true); notifySaved("譜面用テキストをコピーしました。"); }
+    try { await writeClipboard(elements.finalOutput.value); saveCurrentHistory(false, true); notifyCopied("譜面用テキストをコピーしました。"); }
     catch (_error) { notify("コピーできませんでした。変換後の内容を選択してコピーしてください。", true); elements.output.select(); }
   });
   function setCommittedOutputOpen(open) {
@@ -3839,7 +3848,7 @@
   });
   $("#copy-committed-output").addEventListener("click", async () => {
     if (!elements.committedOutput.value) return notify("コピーする確定譜面がありません。", true);
-    try { await writeClipboard(elements.committedOutput.value); saveCurrentHistory(false, true); notifySaved("確定譜面をコピーしました。"); }
+    try { await writeClipboard(elements.committedOutput.value); saveCurrentHistory(false, true); notifyCopied("確定譜面をコピーしました。"); }
     catch (_error) { notify("確定譜面をコピーできませんでした。", true); elements.committedOutput.select(); }
   });
   $("#settings-reset").addEventListener("click", () => {
