@@ -1484,3 +1484,48 @@ textarea::placeholder { color: var(--muted); opacity: .7; }
   .history-sheet { height: min(42dvh, 19rem); }
   .history-heading, .history-actions { padding: 8px 14px; }
 }
+/* LAYOUT-040 prototype: narrow screens show 03 (left, fixed) and 04 (right, scrolls sideways) on shared rows. */
+.paired-rows-toggle { display: none; }
+@media (max-width: 699px) {
+  .paired-rows-toggle { display: inline-flex; align-items: center; min-height: 28px; padding: 3px 6px; border: 1px solid var(--line); border-radius: 3px; color: var(--muted); background: var(--panel); font: 800 .66rem/1 var(--sans); white-space: nowrap; cursor: pointer; }
+  .paired-rows-toggle[aria-pressed="true"] { border-color: color-mix(in srgb, var(--correction-line) 60%, var(--line)); }
+  .workspace.paired-rows {
+    --result-editor-height: clamp(220px, 46vh, 400px);
+    --paired-row-height: calc(max(16px, var(--editor-font-size)) * 1.65);
+    grid-template-columns: minmax(0, 44fr) minmax(0, 56fr);
+    column-gap: 5px;
+  }
+  .workspace.paired-rows > * { grid-column: 1 / -1; }
+  .workspace.paired-rows > .correction-card, .workspace.paired-rows > #mobile-correction-placeholder:not([hidden]) { grid-column: 1; grid-row: 3; }
+  .workspace.paired-rows > .output-card { grid-column: 2; grid-row: 3; }
+  .workspace.paired-rows > .correction-symbol-toolbar { grid-row: 4; }
+  .workspace.paired-rows > .output-symbol-toolbar { grid-row: 5; }
+  .workspace.paired-rows > .right-lower-stack { grid-row: 6; }
+  .workspace.paired-rows > .left-lower-stack { grid-row: 7; }
+  .paired-rows .correction-card, .paired-rows .output-card { min-width: 0; padding-inline: 4px; }
+  .paired-rows .correction-card::after { display: none; }
+  .paired-rows .correction-card .editor-heading, .paired-rows .output-card .editor-heading { flex-wrap: wrap; gap: 3px; }
+  .paired-rows .compact-editor-title > label > span { display: none; }
+  .paired-rows .correction-context-bar { flex-wrap: nowrap; overflow-x: auto; }
+  .paired-rows .correction-history-actions { flex-wrap: nowrap; }
+  .paired-rows .correction-history-actions > button { flex: 0 0 auto; white-space: nowrap; }
+  .paired-rows .output-edit-guidance { display: none; }
+  .paired-rows .correction-card .editor-shell, .paired-rows .output-card .editor-shell { margin-top: var(--paired-shift, 0px); }
+  /* 04 takes the row height of 03 (16px or larger for iOS), so row N of 03 sits beside row N of 04. */
+  .paired-rows .output-card .editor-shell textarea, .paired-rows .output-card .editor-shell .editor-highlight { line-height: var(--paired-row-height); padding-left: 8px; }
+  .paired-rows .correction-card .editor-shell textarea, .paired-rows .correction-card .editor-shell .editor-highlight { padding-left: 6px; }
+  .paired-rows .correction-card .line-numbers { min-width: 2.2em; padding-inline: 3px; }
+  .paired-rows .correction-card .line-numbers span.active-line { margin-inline: -3px; padding-right: 3px; }
+  /* 04 uses the shared line numbers of 03. */
+  .paired-rows #output-lines { width: 0; min-width: 0; padding-inline: 0; border: 0; visibility: hidden; }
+  .paired-rows .output-column-headings span:first-child { visibility: hidden; padding: 0; }
+  .paired-rows .output-column-headings span:last-child { padding-left: 8px; border-left: 0; }
+  .paired-rows .editor-shell .editor-text-layer.current-line-visible::after { display: none; }
+  .paired-rows .editor-text-layer.paired-band-visible::before {
+    content: ""; position: absolute; z-index: 2; inset-inline: 0;
+    top: var(--paired-band-top, -100px); height: var(--paired-band-height, 0px);
+    background: color-mix(in srgb, var(--focus) 15%, transparent);
+    box-shadow: inset 0 1px 0 color-mix(in srgb, var(--focus) 55%, transparent), inset 0 -1px 0 color-mix(in srgb, var(--focus) 55%, transparent);
+    pointer-events: none;
+  }
+}
