@@ -1507,9 +1507,13 @@ textarea::placeholder { color: var(--muted); opacity: .7; }
   .paired-rows .correction-card::after { display: none; }
   .paired-rows .correction-card .editor-heading, .paired-rows .output-card .editor-heading { flex-wrap: wrap; gap: 3px; }
   .paired-rows .compact-editor-title > label > span { display: none; }
-  .paired-rows .correction-context-bar { flex-wrap: nowrap; overflow-x: auto; }
-  .paired-rows .correction-history-actions { flex-wrap: nowrap; }
-  .paired-rows .correction-history-actions > button { flex: 0 0 auto; white-space: nowrap; }
+  /* Half-width 03: undo/redo/help on one line, the two longer actions on their own lines. */
+  .paired-rows .correction-history-actions { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) max-content; }
+  .paired-rows #correction-undo { grid-column: 1; grid-row: 1; }
+  .paired-rows #correction-redo { grid-column: 2; grid-row: 1; }
+  .paired-rows .correction-history-actions > .context-help { grid-column: 3; grid-row: 1; }
+  .paired-rows #correction-refresh-line { grid-column: 1 / -1; grid-row: 2; }
+  .paired-rows .correction-history-actions .correction-rebuild-button { grid-column: 1 / -1; grid-row: 3; }
   .paired-rows .output-edit-guidance { display: none; }
   .paired-rows .correction-card .editor-shell, .paired-rows .output-card .editor-shell { margin-top: var(--paired-shift, 0px); }
   /* 04 takes the row height of 03 (16px or larger for iOS), so row N of 03 sits beside row N of 04. */
