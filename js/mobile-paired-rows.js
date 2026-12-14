@@ -101,7 +101,10 @@
   window.addEventListener("resize", schedule);
   if ("ResizeObserver" in window) {
     const observer = new ResizeObserver(schedule);
-    for (const selector of [".correction-card .editor-heading", ".correction-context-bar", ".output-card .editor-heading", "#measure-capacity-warning", "#output-settings-mobile"]) {
+    // Watching both cards catches any change above either editor (headings,
+    // settings, warnings, fonts). A new shift resizes a card once more, and the
+    // next measurement then finds the same shift, so this settles at once.
+    for (const selector of [".correction-card", ".output-card", "#output-settings-mobile", "#measure-capacity-warning"]) {
       const element = $(selector);
       if (element) observer.observe(element);
     }

@@ -179,6 +179,8 @@ check("390 edit flows have no console errors", pairedEdit.errors.length === 0 &&
   console.log("DEBUG after settings 4f", JSON.stringify(await shifts()));
   await frames(page, 20);
   console.log("DEBUG after settings 24f", JSON.stringify(await shifts()));
+  const cardInfo = await page.evaluate(() => [...document.querySelector(".output-card").children].filter((e) => e.getClientRects().length).map((e) => `${e.id || e.className}:${Math.round(e.getBoundingClientRect().top)}/${Math.round(e.getBoundingClientRect().height)}`));
+  console.log("DEBUG output children", JSON.stringify(cardInfo));
   g = await geometry(page);
   check("390 opening 04 display settings keeps row 1 aligned", near(g.firstRowCorrection, g.firstRowOutput), { c: g.firstRowCorrection, o: g.firstRowOutput });
   await page.evaluate(() => document.querySelector(".correction-card").scrollIntoView({ block: "start" }));
