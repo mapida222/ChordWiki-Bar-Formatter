@@ -125,6 +125,7 @@
 | `LAYOUT-036` | 390px以下でもヘッダー・編集見出し・テキスト枠の文字を読みやすく保ち、操作群を潰さず折り返す | 有効 | `index.html`、`style.css`、`tests/header-controls.test.js` |
 | `LAYOUT-037` | リアルタイムエディターの現在行の行番号欄を強調し、本文の下端に細い横線を表示する | 有効 | `js/committed-preview-window.js`、`style.css`、`tests/committed-preview-window.test.js` |
 | `LAYOUT-038` | スマホの行修正入力中は選択行の変換結果・既存入力欄・記号バーを表示領域内に固定し、完了で通常表示へ戻す | 有効 | `js/mobile-correction-focus.js`、`js/app.js`、`js/entries/main.js`、`index.html`、`style.css`、`tests/mobile-correction-focus.test.js` |
+| `LAYOUT-040` | 幅699px以下で「03. 行修正」（左・固定）と「04. 変換後」（右・横スクロール）を同じ行の高さで左右に並べ、行番号を03側に共通化。縦スクロールはピクセル単位で連動し、選択行を両側に帯で表示。行の入力は既存のLAYOUT-038の行編集モードを使い、「上下に並べる」で従来表示へ戻せる（#122 B案・C案の試作） | 試験中 | `js/mobile-paired-rows.js`、`js/app.js`、`js/entries/main.js`、`index.html`、`style.css`、`tests/mobile-paired-rows.test.js` |
 | `PREVIEW-001` | 譜面プレビューのベスト条件 | 基準 | `LAYOUT_REFERENCE.md`、`layout-snapshots/2026-07-22-good/`、Gitタグ `preview-layout-best-2026-07-22` |
 | `PREVIEW-002` | 拍記号に挟まれた縦小節線が直後の拍記号と重ならないよう補正 | 有効 | `js/chordwiki-preview.js`、`style.css`、`tests/preview-layout.test.js` |
 | `PREVIEW-003` | 譜面プレビューの移調では`{key:...}`だけを移調し、`{ci:...}`・`{title:...}`・`{subtitle:...}`などコメント系ディレクティブ内部のコード風文字列は保持 | 有効 | `js/transposer.js`、`tests/transposer.test.js` |
