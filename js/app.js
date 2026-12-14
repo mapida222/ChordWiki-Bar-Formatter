@@ -4424,9 +4424,16 @@
       const topProgress = scrollProgress(editor, "top");
       const leftProgress = scrollProgress(editor, "left");
       syncingScroll = true;
+      // LAYOUT-040: in the narrow side-by-side view, 03 and 04 share one row
+      // height, so they follow each other by pixel and keep their own
+      // horizontal positions (row edit stays fixed while 04 scrolls sideways).
+      const pairedRows = Boolean(window.CBFPairedRows?.isActive()) && correctionResultPair.includes(editor);
       syncTargets.forEach((other) => {
-        const nextTop = scrollPositionForProgress(other, "top", topProgress);
-        const nextLeft = scrollPositionForProgress(other, "left", leftProgress);
+        const pairedOther = pairedRows && correctionResultPair.includes(other);
+        const nextTop = pairedOther
+          ? Math.min(editor.scrollTop, Math.max(0, other.scrollHeight - other.clientHeight))
+          : scrollPositionForProgress(other, "top", topProgress);
+        const nextLeft = pairedOther ? other.scrollLeft : scrollPositionForProgress(other, "left", leftProgress);
         suppressNextScrollEvent(other, nextTop, nextLeft);
         if (other === elements.correction) {
           gutterByEditor.get(other).scrollTop = 0;
