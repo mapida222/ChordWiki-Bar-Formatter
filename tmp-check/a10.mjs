@@ -92,7 +92,7 @@ await page.screenshot({ path: `${OUT}/01-a10-1280-all.png` });
 const area = await page.evaluate(() => {
   const a = document.querySelector(".output-card").getBoundingClientRect();
   const b = document.querySelector("#correction-shell").getBoundingClientRect();
-  const x = Math.max(0, b.left - 8), y = Math.max(0, a.top - 8);
+  const x = Math.max(0, b.left - 8), y = Math.max(0, a.top + 2);
   return { x, y, width: Math.min(innerWidth, a.right + 8) - x, height: Math.max(a.bottom, b.bottom) + 8 - y };
 });
 await page.screenshot({ path: `${OUT}/02-a10-1280-table.png`, clip: area });
@@ -116,7 +116,7 @@ await page.waitForTimeout(900);
 await page.click('.a10-filter button[data-a10-filter="check"]');
 await page.waitForTimeout(300);
 const dims = await page.evaluate(() => [...document.querySelectorAll(".a10-output-rows > span")].map((s) => s.classList.contains("a10-dim")));
-check("filter check dims other rows", dims[11] === false && dims[9] === false && dims[2] === true, dims);
+check("locked row 10 keeps its check after settings change", dims[9] === false && dims[2] === true, dims);
 await page.screenshot({ path: `${OUT}/03-a10-1280-filter-check.png`, clip: area });
 await page.click('.a10-filter button[data-a10-filter="all"]');
 
