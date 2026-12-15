@@ -52,17 +52,18 @@ html.row-edit-a10[data-theme="dark"] { --a10-check-text: #f2c66d; --a10-check-bg
   .row-lock:focus-visible { outline: 2px solid var(--focus); outline-offset: 1px; }
   html.row-edit-a10 .correction-card .line-numbers span.a10-locked { color: var(--a10-done); font-weight: 800; }
 
-  /* Tags: one small text tag per row; only the one that needs fixing is yellow. */
+  /* Tags: a small label that fits its text, centered in the tag column;
+     only the one that needs fixing is yellow. */
   html.row-edit-a10 button.correction-mode-row,
-  html.row-edit-a10 button.correction-mode-row[data-mode] { display: flex; align-items: center; justify-content: flex-end; padding: 0 4px 0 0; color: var(--a10-tag-text); background: transparent; font-weight: 500; font-size: .86em; letter-spacing: .03em; line-height: 1; }
-  html.row-edit-a10 button.correction-mode-row[data-a10-tag="direct"],
-  html.row-edit-a10 button.correction-mode-row[data-a10-tag="source"] { padding-right: 9px; background: linear-gradient(var(--a10-tag-bg), var(--a10-tag-bg)) right 3px center / calc(100% - 6px) 1.5em no-repeat; }
-  html.row-edit-a10 button.correction-mode-row[data-a10-tag="check"] { padding-right: 9px; color: var(--a10-check-text); background: linear-gradient(var(--a10-check-bg), var(--a10-check-bg)) right 3px center / calc(100% - 6px) 1.5em no-repeat; }
+  html.row-edit-a10 button.correction-mode-row[data-mode] { display: flex; align-items: center; justify-content: center; padding: 0; color: var(--a10-tag-text); background: transparent; font-weight: 500; font-size: .8em; letter-spacing: .02em; line-height: 1; }
+  html.row-edit-a10 .a10-tag { display: inline-block; padding: 3px 5px; border-radius: 4px; background: var(--a10-tag-bg); white-space: nowrap; }
+  html.row-edit-a10 button.correction-mode-row[data-a10-tag="check"] { color: var(--a10-check-text); }
+  html.row-edit-a10 button.correction-mode-row[data-a10-tag="check"] .a10-tag { background: var(--a10-check-bg); }
   html.row-edit-a10 button.correction-mode-row[data-a10-tag="auto"]:hover::after,
   html.row-edit-a10 button.correction-mode-row[data-a10-tag="auto"]:focus-visible::after { content: "自動"; color: var(--muted); }
   html.row-edit-a10 .correction-modes > div.correction-mode-row { background: transparent; }
 
-  /* Filter (すべて／まだ／要確認): rows outside the filter fade out. */
+  /* Filter (全部／未完成／要確認): rows outside the filter fade out. */
   html.row-edit-a10 .correction-grid-row.a10-dim { background: color-mix(in srgb, var(--panel) 72%, transparent); }
   html.row-edit-a10 .a10-output-rows { position: absolute; z-index: 3; top: calc(1.45em + 14px); right: 0; bottom: 0; left: 0; overflow: hidden; pointer-events: none; --a10-output-scroll-top: 0px; }
   html.row-edit-a10 .a10-output-rows > span { display: block; height: calc(var(--editor-font-size) * 1.65); transform: translateY(calc(-1 * var(--a10-output-scroll-top))); }
@@ -73,9 +74,11 @@ html.row-edit-a10[data-theme="dark"] { --a10-check-text: #f2c66d; --a10-check-bg
   html.row-edit-a10 .output-card > .editor-heading > .compact-editor-title { flex: 0 1 auto; }
   html.row-edit-a10 .output-card > .editor-heading .compact-editor-title label span { margin-left: 4px; color: var(--muted); font-size: .7em; font-weight: 500; letter-spacing: .04em; }
   html.row-edit-a10 .output-card > .editor-heading > .editor-tools { margin-left: auto; gap: 6px; }
-  html.row-edit-a10 .a10-filter { display: inline-flex; overflow: hidden; border: 1px solid var(--line); border-radius: 8px; }
+  html.row-edit-a10 .a10-filter { display: inline-flex; align-items: center; overflow: hidden; border: 1px solid var(--line); border-radius: 8px; }
+  html.row-edit-a10 .a10-filter-label { padding: 0 8px; color: var(--muted); font: 500 .7rem/1 var(--sans); }
+  html.row-edit-a10 .a10-filter button b { margin-left: 2px; font-weight: 700; }
   html.row-edit-a10 .a10-filter button { min-height: 26px; padding: 3px 11px; border: 0; border-left: 1px solid var(--line); color: var(--muted); background: var(--panel); cursor: pointer; font: 500 .72rem/1 var(--sans); }
-  html.row-edit-a10 .a10-filter button:first-child { border-left: 0; }
+  html.row-edit-a10 .a10-filter button:first-of-type { border-left: 1px solid var(--line); }
   html.row-edit-a10 .a10-filter button[aria-pressed="true"] { color: var(--panel); background: var(--text); }
   html.row-edit-a10 .a10-filter button:focus-visible { outline: 2px solid var(--focus); outline-offset: -2px; }
   html.row-edit-a10 .output-card .correction-history-actions { display: flex; flex-wrap: wrap; gap: 6px; }

@@ -38,8 +38,10 @@ assert(app.includes("const lockable = correctionSlotCounts[index] > 0;"), "empty
 // View: gutter lock, filter, progress, shared heading.
 assert(script.includes('className = "row-locks"'));
 assert(script.includes("aria-pressed"));
-for (const label of ["すべて", "まだ", "要確認"]) assert(script.includes(`"${label}"`), `filter ${label} is missing`);
-for (const label of ["完成", "要確認", "まだ", "全体"]) assert(script.includes(label), `progress ${label} is missing`);
+for (const label of ["全部", "未完成", "要確認"]) assert(script.includes(`"${label}"`), `filter ${label} is missing`);
+for (const label of ["完成（鍵）", "要確認（数が合わない）", "未完成", "全体"]) assert(script.includes(label), `progress ${label} is missing`);
+assert(script.includes("return category(row) === filter;"), "filter groups match the progress counts");
+assert(app.includes('class="a10-tag"'), "tags wrap their text so the colour fits the word");
 assert(script.includes("行修正・変換後"));
 assert(script.includes("変換後から復元"));
 assert(css.includes(".row-lock[aria-pressed=\"true\"]"));
