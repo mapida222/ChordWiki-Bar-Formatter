@@ -16,36 +16,40 @@ assert(app.includes('get("rowEditA10") === "1"'), "A-10 must open only with ?row
 assert(script.includes('get("rowEditA10") !== "1"'), "the A-10 view module must stay idle without the flag");
 assert(html.includes('href="row-edit-a10.css?v='), "A-10 stylesheet must be linked");
 assert(entry.includes('await import("../row-edit-a10.js")'), "A-10 module must load after the app");
-assert(css.split("\n").filter((line) => /^[^\s/@}]/.test(line) && !line.startsWith("html.row-edit-a10") && !line.startsWith(".row-locks {")).length === 0,
+assert(css.split("\n").filter((line) => /^[^\s/@}]/.test(line) && !line.startsWith("html.row-edit-a10")).length === 0,
   "every top-level A-10 rule must be scoped to html.row-edit-a10");
 assert(css.includes("@media (min-width: 700px)"), "A-10 layout is the PC layout only");
 
 // Tags: direct edit, source, needs check. No "same as automatic" tag.
 assert(app.includes('{ direct: "直接編集", source: "原文", check: "要確認" }'));
 assert(!app.includes("自動と同じ"));
-const tagFunction = app.slice(app.indexOf("function rowEditA10Tag"), app.indexOf("function rowIsLocked"));
+const tagFunction = app.slice(app.indexOf("function rowEditA10Tag"), app.indexOf("function rowEditA10Rows"));
 assert(tagFunction.indexOf('return "direct"') < tagFunction.indexOf('"check"'), "a direct edit must win over the count check");
 assert(tagFunction.indexOf('return "source"') < tagFunction.indexOf('"check"'), "a source row must win over the count check");
 assert(app.includes("rowCheckIndices = new Set((result.correctionErrors || []).map(({ line }) => line - 1))"), "needs-check comes from the count mismatch only");
 
-// Lock: completion keeps the row against automatic rewrites and editing unlocks it.
-assert(app.includes("applyRowLocks(CBFConverter.restoreSourceAdoptedLines("), "locked result lines must survive re-rendering");
-assert(app.includes("if (refreshCorrections || sourceChanged.size) restoreLockedCorrections();"), "locked row values must survive regenerated corrections");
-assert((app.match(/unlockRow\((index|lineIndex)\)/g) || []).length >= 6, "every edit path must unlock its row without asking");
-assert(!/confirm\(/.test(app.slice(app.indexOf("function unlockRow"), app.indexOf("function applyRowLocks"))), "unlocking must not ask for confirmation");
-assert(app.includes("const lockable = correctionSlotCounts[index] > 0;"), "empty and comment rows have no lock");
+// Switch: 自動 is the default; each row switches between 自動 and 原文.
+assert(!/rowLocks|unlockRow|toggleRowLock/.test(app), "locks were dropped (2026-12-15: 自動 leads)");
+assert(app.includes('data-a10-switch="${target}"'), "every row with values has a switch");
+assert(app.includes('const switchLabel = target === "source" ? "原文" : "自動";'), "switch labels are the short words 原文 and 自動");
+assert(!/自分で打つ|原文に戻す|自動に戻す/.test(app + script), "no long switch words on screen");
+const switchFunction = app.slice(app.indexOf("function switchRowEditA10"), app.indexOf("globalThis.CBFRowEditA10State"));
+assert(switchFunction.includes('setRowAdoptionMode(index, "source")') && switchFunction.includes('setRowAdoptionMode(index, "auto")'));
+assert(switchFunction.includes("focusEditorLine(elements.output, index)"), "原文 puts the cursor on that result line");
+assert(switchFunction.includes("correctionUndoStack.push({ rowEditA10: true"), "a switch is one undo step");
+assert(app.includes("if (last?.rowEditA10)") && app.includes("if (next?.rowEditA10)"), "↶ ↷ undo and redo a switch");
+assert(!/confirm\(/.test(switchFunction), "switching does not ask for confirmation");
 
-// View: gutter lock, filter, progress, shared heading.
-assert(script.includes('className = "row-locks"'));
+// View: filter with counts and the shared heading. No progress bar.
 assert(script.includes("aria-pressed"));
-for (const label of ["全部", "未完成", "要確認"]) assert(script.includes(`"${label}"`), `filter ${label} is missing`);
-for (const label of ["完成（鍵）", "要確認（数が合わない）", "未完成", "全体"]) assert(script.includes(label), `progress ${label} is missing`);
-assert(script.includes("return category(row) === filter;"), "filter groups match the progress counts");
+for (const label of ["全部", "原文・直接編集", "要確認"]) assert(script.includes(`"${label}"`), `filter ${label} is missing`);
+assert(!/a10-progress|完成（鍵）|未完成/.test(script + css), "no progress bar or lock counts");
+assert(script.includes('return filter === "all" || category(row) === filter;'), "the count on a filter is the rows it leaves bright");
 assert(app.includes('class="a10-tag"'), "tags wrap their text so the colour fits the word");
 assert(script.includes("行修正・変換後"));
 assert(script.includes("変換後から復元"));
-assert(css.includes(".row-lock[aria-pressed=\"true\"]"));
 assert(css.includes('[data-a10-tag="check"]'), "only needs-check gets its own colour");
+assert(css.includes(".a10-switch {") && css.includes("border: 1px solid"), "the switch is outlined, unlike the filled state tags");
 assert(css.includes("overflow-x: scroll"), "both editors keep matching scroll ranges");
 
 console.log("PASS: ROW-042 A-10 one-table row editing prototype");
