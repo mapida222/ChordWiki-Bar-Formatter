@@ -1137,7 +1137,9 @@
   // source row, does not use its row value, so a count mismatch is not shown.
   function rowEditA10Tag(index) {
     const mode = effectiveRowMode(index);
-    if ((mode === "edit" && manualOutputLines.has(index)) || mode === "recovered") return "direct";
+    // A hand-edited result that no row value can express is kept as "fixed";
+    // it is still the user's direct edit, not a source row.
+    if (((mode === "edit" || mode === "fixed") && manualOutputLines.has(index)) || mode === "recovered") return "direct";
     if (mode === "source" || mode === "fixed") return "source";
     return rowCheckIndices.has(index) ? "check" : "";
   }
