@@ -1,0 +1,98 @@
+/* ROW-042 prototype (A-10): 03 and 04 as one table on PC widths.
+   Applies only with ?rowEditA10=1 (html.row-edit-a10). Narrow screens keep
+   the regular layout. */
+html.row-edit-a10 { --a10-done: var(--accent); --a10-check: #d5912c; --a10-check-text: #8a5a00; --a10-check-bg: #fbf0d0; --a10-tag-text: var(--muted); --a10-tag-bg: color-mix(in srgb, var(--panel) 90%, var(--line)); }
+html.row-edit-a10[data-theme="dark"] { --a10-check-text: #f2c66d; --a10-check-bg: #3a2e12; }
+.row-locks { display: none; }
+
+@media (min-width: 700px) {
+  /* One frame: 03 keeps only its table, 04 carries the shared heading. */
+  html.row-edit-a10 .correction-card > .editor-heading,
+  html.row-edit-a10 .correction-card > .correction-context-bar,
+  html.row-edit-a10 .correction-card::after { display: none; }
+  html.row-edit-a10 .correction-card { margin-right: -10px; }
+  html.row-edit-a10 .correction-card .editor-shell {
+    --correction-mode-width: 4.6em;
+    --a10-lock-width: 28px;
+    grid-template-columns: var(--a10-lock-width) max-content minmax(0, 1fr) var(--correction-mode-width) var(--correction-scrollbar-width);
+    border-color: var(--line); border-right: 1px solid var(--line); border-radius: 8px 0 0 8px;
+  }
+  html.row-edit-a10 .output-card .editor-shell { position: relative; border-color: var(--line); border-left: 0; border-radius: 0 8px 8px 0; }
+  html.row-edit-a10 .correction-card .editor-shell > .line-numbers { grid-column: 2; min-width: 2.4em; padding-inline: 2px 8px; border-right: 0; background: transparent; text-align: right; }
+  html.row-edit-a10 .correction-card .editor-text-layer { grid-column: 3 / -1; }
+  html.row-edit-a10 .correction-modes { grid-column: 4; background: transparent; }
+  html.row-edit-a10 .correction-column-headings,
+  html.row-edit-a10 .output-column-headings { color: var(--muted); background: var(--panel); font-weight: 500; letter-spacing: .04em; }
+  html.row-edit-a10 .correction-column-headings span:first-child { grid-column: 1 / 3; }
+  html.row-edit-a10 .correction-column-headings span:nth-child(2) { grid-column: 3; justify-items: start; padding-left: 14px; border-left: 0; }
+  html.row-edit-a10 .correction-column-headings span:last-child { grid-column: 4 / -1; }
+  /* 04 shares the row numbers of 03. */
+  html.row-edit-a10 #output-lines,
+  html.row-edit-a10 .output-column-headings span:first-child { display: none; }
+  html.row-edit-a10 .output-column-headings span:last-child { grid-column: 1 / -1; border-left: 0; }
+  html.row-edit-a10 .output-card .editor-shell > .editor-text-layer { grid-column: 1 / -1; }
+  /* Both editors always keep a horizontal scrollbar, so their scroll ranges
+     match and the existing scroll link moves them row for row. */
+  html.row-edit-a10 #correction-text,
+  html.row-edit-a10 #output-text { overflow-x: scroll; }
+  html.row-edit-a10 #correction-text { color: color-mix(in srgb, var(--text) 70%, var(--correction-line)); }
+
+  /* Lock column: the "done" button in the gutter, left of the row number. */
+  html.row-edit-a10 .row-locks { z-index: 2; grid-column: 1; grid-row: 2; display: block; overflow: hidden; min-width: 0; padding: 14px 0; user-select: none; }
+  html.row-edit-a10 .row-locks > * { display: flex; align-items: center; justify-content: center; height: var(--correction-row-height); transform: translateY(calc(-1 * var(--correction-row-scroll-top))); }
+  .row-lock { position: relative; width: 18px; height: 18px; padding: 0; border: 1.3px solid color-mix(in srgb, var(--line) 85%, var(--muted)); border-radius: 5px; background: transparent; cursor: pointer; }
+  .row-lock i { position: absolute; left: 3.5px; top: 7px; width: 8px; height: 6px; border-radius: 1.5px; background: color-mix(in srgb, var(--line) 85%, var(--muted)); }
+  .row-lock i::before { content: ""; position: absolute; left: 3px; top: -4.6px; width: 3.4px; height: 4.4px; border: 1.4px solid color-mix(in srgb, var(--line) 85%, var(--muted)); border-bottom: 0; border-radius: 4px 4px 0 0; }
+  .row-lock[aria-pressed="true"] { border-color: var(--a10-done); background: var(--a10-done); }
+  .row-lock[aria-pressed="true"] i { left: 4px; background: var(--panel); }
+  .row-lock[aria-pressed="true"] i::before { left: 1.2px; border-color: var(--panel); }
+  .row-lock:hover { border-color: var(--a10-done); }
+  .row-lock:focus-visible { outline: 2px solid var(--focus); outline-offset: 1px; }
+  html.row-edit-a10 .correction-card .line-numbers span.a10-locked { color: var(--a10-done); font-weight: 800; }
+
+  /* Tags: one small text tag per row; only the one that needs fixing is yellow. */
+  html.row-edit-a10 button.correction-mode-row,
+  html.row-edit-a10 button.correction-mode-row[data-mode] { display: flex; align-items: center; justify-content: flex-end; padding: 0 4px 0 0; color: var(--a10-tag-text); background: transparent; font-weight: 500; font-size: .86em; letter-spacing: .03em; line-height: 1; }
+  html.row-edit-a10 button.correction-mode-row[data-a10-tag="direct"],
+  html.row-edit-a10 button.correction-mode-row[data-a10-tag="source"] { padding-right: 9px; background: linear-gradient(var(--a10-tag-bg), var(--a10-tag-bg)) right 3px center / calc(100% - 6px) 1.5em no-repeat; }
+  html.row-edit-a10 button.correction-mode-row[data-a10-tag="check"] { padding-right: 9px; color: var(--a10-check-text); background: linear-gradient(var(--a10-check-bg), var(--a10-check-bg)) right 3px center / calc(100% - 6px) 1.5em no-repeat; }
+  html.row-edit-a10 button.correction-mode-row[data-a10-tag="auto"]:hover::after,
+  html.row-edit-a10 button.correction-mode-row[data-a10-tag="auto"]:focus-visible::after { content: "自動"; color: var(--muted); }
+  html.row-edit-a10 .correction-modes > div.correction-mode-row { background: transparent; }
+
+  /* Filter (すべて／まだ／要確認): rows outside the filter fade out. */
+  html.row-edit-a10 .correction-grid-row.a10-dim { background: color-mix(in srgb, var(--panel) 72%, transparent); }
+  html.row-edit-a10 .a10-output-rows { position: absolute; z-index: 3; top: calc(1.45em + 14px); right: 0; bottom: 0; left: 0; overflow: hidden; pointer-events: none; --a10-output-scroll-top: 0px; }
+  html.row-edit-a10 .a10-output-rows > span { display: block; height: calc(var(--editor-font-size) * 1.65); transform: translateY(calc(-1 * var(--a10-output-scroll-top))); }
+  html.row-edit-a10 .a10-output-rows > span.a10-dim { background: color-mix(in srgb, var(--panel) 72%, transparent); }
+
+  /* Shared heading: title, filter, actions and copy on one line. */
+  html.row-edit-a10 .output-card > .editor-heading { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; min-height: 38px; }
+  html.row-edit-a10 .output-card > .editor-heading > .compact-editor-title { flex: 0 1 auto; }
+  html.row-edit-a10 .output-card > .editor-heading .compact-editor-title label span { margin-left: 4px; color: var(--muted); font-size: .7em; font-weight: 500; letter-spacing: .04em; }
+  html.row-edit-a10 .output-card > .editor-heading > .editor-tools { margin-left: auto; gap: 6px; }
+  html.row-edit-a10 .a10-filter { display: inline-flex; overflow: hidden; border: 1px solid var(--line); border-radius: 8px; }
+  html.row-edit-a10 .a10-filter button { min-height: 26px; padding: 3px 11px; border: 0; border-left: 1px solid var(--line); color: var(--muted); background: var(--panel); cursor: pointer; font: 500 .72rem/1 var(--sans); }
+  html.row-edit-a10 .a10-filter button:first-child { border-left: 0; }
+  html.row-edit-a10 .a10-filter button[aria-pressed="true"] { color: var(--panel); background: var(--text); }
+  html.row-edit-a10 .a10-filter button:focus-visible { outline: 2px solid var(--focus); outline-offset: -2px; }
+  html.row-edit-a10 .output-card .correction-history-actions { display: flex; flex-wrap: wrap; gap: 6px; }
+  html.row-edit-a10 .output-card .correction-history-actions button { width: auto; min-height: 28px; padding: 3px 10px; border-color: var(--line); border-radius: 7px; font-weight: 500; font-size: .7rem; }
+  html.row-edit-a10 .output-card .correction-history-actions .correction-rebuild-button { grid-column: auto; }
+
+  /* Settings as small rounded tags on one line. */
+  html.row-edit-a10 .output-settings-mobile { margin: 0 0 6px; padding: 0; border: 0; background: transparent; }
+  html.row-edit-a10 .output-quick-settings > label,
+  html.row-edit-a10 .removal-controls { padding: 2px 10px; border: 1px solid var(--line); border-radius: 999px; background: color-mix(in srgb, var(--panel) 96%, var(--line)); }
+
+  /* Progress: a thin bar and three counts. */
+  html.row-edit-a10 .a10-progress { display: flex; align-items: center; flex-wrap: wrap; gap: 4px 12px; margin: 0 2px 6px; color: var(--muted); font: 500 .72rem/1.3 var(--sans); white-space: nowrap; }
+  html.row-edit-a10 .a10-track { display: flex; width: 220px; max-width: 30%; height: 6px; overflow: hidden; border-radius: 3px; background: color-mix(in srgb, var(--panel) 85%, var(--line)); }
+  html.row-edit-a10 .a10-track i { display: block; height: 100%; }
+  html.row-edit-a10 .a10-track-done { background: var(--a10-done); }
+  html.row-edit-a10 .a10-track-check { background: var(--a10-check); }
+  html.row-edit-a10 .a10-count i { display: inline-block; width: 7px; height: 7px; margin-right: 4px; border-radius: 50%; vertical-align: middle; background: color-mix(in srgb, var(--line) 85%, var(--muted)); }
+  html.row-edit-a10 .a10-count[data-kind="done"] i { background: var(--a10-done); }
+  html.row-edit-a10 .a10-count[data-kind="check"] i { background: var(--a10-check); }
+  html.row-edit-a10 .a10-count b, html.row-edit-a10 .a10-total b { color: var(--text); font-weight: 700; }
+}
