@@ -1188,7 +1188,8 @@
     else {
       rowLocks[id] = {
         output: elements.output.value.split(/\r\n|\r|\n/)[index] ?? "",
-        correction: elements.correction.value.split(/\r\n|\r|\n/)[index] ?? ""
+        correction: elements.correction.value.split(/\r\n|\r|\n/)[index] ?? "",
+        check: rowCheckIndices.has(index)
       };
     }
     updateCorrectionModes();
@@ -2402,6 +2403,13 @@
     convertedOutput = result.output;
     correctionDisplayStates = result.correctionStates || [];
     rowCheckIndices = new Set((result.correctionErrors || []).map(({ line }) => line - 1));
+    // A locked row keeps its row value, so it also keeps the count check it had
+    // when it was locked, even if this conversion regenerated the other values.
+    if (rowEditA10Enabled) sourceLineIds.forEach((id, index) => {
+      const lock = rowLocks[id];
+      if (!lock) return;
+      if (lock.check) rowCheckIndices.add(index); else rowCheckIndices.delete(index);
+    });
     inferenceFallbackCorrectionLines = String(result.automaticCorrections || result.corrections).split(/\r\n|\r|\n/);
     syncManualOutputLinesFromOverrides();
     if (refreshCorrections || sourceChanged.size) {
