@@ -72,8 +72,8 @@ for (let n = 0; n < 4; n += 1) {
   await page.waitForTimeout(500);
 }
 // 3) 要確認: give row 5 (index 4) too few values, and row 10 (index 9) too
-await setCorrectionLine(4, "44444");
 await setCorrectionLine(9, "444444");
+await setCorrectionLine(11, "4444444");
 // 4) 完成: lock rows 3, 4 and 10 (index 2, 3, 9)
 await lockRow(2); await page.waitForTimeout(200);
 await lockRow(3); await page.waitForTimeout(200);
@@ -82,7 +82,7 @@ info = await rowsInfo();
 console.log("after states", JSON.stringify(info));
 check("direct tag on row 4", info.tags[3] === "direct", info.tags[3]);
 check("source tag on row 6", info.tags[5] === "source", info.tags[5]);
-check("check tag on row 5", info.tags[4] === "check", info.tags[4]);
+check("check tag on row 12", info.tags[11] === "check", info.tags[11]);
 check("check tag stays on locked row 10", info.tags[9] === "check", info.tags[9]);
 check("rows 3,4,10 locked", info.locks[2] === "true" && info.locks[3] === "true" && info.locks[9] === "true", info.locks);
 check("comment/empty rows have no lock", info.locks[0] === "-" && info.locks[6] === "-" && info.locks[7] === "-", info.locks);
@@ -97,21 +97,26 @@ const area = await page.evaluate(() => {
 });
 await page.screenshot({ path: `${OUT}/02-a10-1280-table.png`, clip: area });
 
+const setCapacity = (value) => page.evaluate((v) => {
+  const row = [...document.querySelectorAll("label, li, div")].find((e) => e.querySelector("select") && e.textContent.includes("1小節の合計ハイフン数") && e.querySelectorAll("select").length === 1);
+  const select = row.querySelector("select"); const old = select.value; select.value = v;
+  select.dispatchEvent(new Event("input", { bubbles: true })); select.dispatchEvent(new Event("change", { bubbles: true })); return old;
+}, value);
 // Locked row survives an automatic rewrite (settings change), unlocked row 9 may change
 const before = await rowsInfo();
-await page.selectOption("#lyric-hyphen-mode", "show");
+const oldCapacity = await setCapacity("16");
 await page.waitForTimeout(900);
 const afterSetting = await rowsInfo();
-check("locked row 3 kept after settings change", afterSetting.output[2] === before.output[2], [before.output[2], afterSetting.output[2]]);
+check("locked row 3 kept after settings change", afterSetting.output[2] === before.output[2] && afterSetting.correction[2] === before.correction[2], [before.output[2], afterSetting.output[2], before.correction[2], afterSetting.correction[2]]);
 check("unlocked row 9 rewritten by settings change", afterSetting.output[8] !== before.output[8], [before.output[8], afterSetting.output[8]]);
-await page.selectOption("#lyric-hyphen-mode", "target");
+await setCapacity(oldCapacity);
 await page.waitForTimeout(900);
 
 // Filter 要確認
 await page.click('.a10-filter button[data-a10-filter="check"]');
 await page.waitForTimeout(300);
 const dims = await page.evaluate(() => [...document.querySelectorAll(".a10-output-rows > span")].map((s) => s.classList.contains("a10-dim")));
-check("filter check dims other rows", dims[4] === false && dims[9] === false && dims[2] === true, dims);
+check("filter check dims other rows", dims[11] === false && dims[9] === false && dims[2] === true, dims);
 await page.screenshot({ path: `${OUT}/03-a10-1280-filter-check.png`, clip: area });
 await page.click('.a10-filter button[data-a10-filter="all"]');
 
