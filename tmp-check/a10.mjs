@@ -133,7 +133,10 @@ await page.click('.a10-filter button[data-a10-filter="todo"]');
 await page.waitForTimeout(300);
 const todoDims = await page.evaluate(() => [...document.querySelectorAll(".a10-output-rows > span")].map((s) => !s.classList.contains("a10-dim")));
 const bright = todoDims.map((on, i) => on ? i + 1 : 0).filter(Boolean);
-check("未完成 shows only unlocked rows without 要確認", JSON.stringify(bright) === JSON.stringify([5, 6, 9, 11]), bright);
+// Row 12 lost its too-many value when the settings changed (unlocked rows follow the settings).
+const todoCount = await page.evaluate(() => Number(document.querySelector('.a10-filter button[data-a10-filter="todo"] b').textContent));
+check("未完成 shows only unlocked rows without 要確認", JSON.stringify(bright) === JSON.stringify([5, 6, 9, 11, 12]), bright);
+check("未完成 count matches the bright rows", todoCount === bright.length, [todoCount, bright.length]);
 await page.screenshot({ path: `${OUT}/04-a10-1280-filter-todo.png`, clip: area });
 await page.click('.a10-filter button[data-a10-filter="all"]');
 
