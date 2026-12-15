@@ -1212,7 +1212,7 @@
       if (rowEditA10Enabled) {
         const tag = rowEditA10Tag(index);
         const tagDetail = tag === "check" ? "要確認：行修正の指定数が合いません。" : "";
-        return `<button type="button" class="correction-mode-row" data-line="${index}" data-mode="${displayMode}" data-a10-tag="${tag || "auto"}" aria-label="${index + 1}行目：${tagDetail}${detail}。押すと${next}へ切替" title="${tagDetail}${detail}（押すと${next}）">${ROW_EDIT_A10_TAG_LABELS[tag] || ""}</button>`;
+        return `<button type="button" class="correction-mode-row" data-line="${index}" data-mode="${displayMode}" data-a10-tag="${tag || "auto"}" aria-label="${index + 1}行目：${tagDetail}${detail}。押すと${next}へ切替" title="${tagDetail}${detail}（押すと${next}）">${tag ? `<span class="a10-tag">${ROW_EDIT_A10_TAG_LABELS[tag]}</span>` : ""}</button>`;
       }
       return `<button type="button" class="correction-mode-row" data-line="${index}" data-mode="${displayMode}" aria-label="${index + 1}行目：${detail}。押すと${next}へ切替" title="${detail}（押すと${next}）">${label}</button>`;
     });

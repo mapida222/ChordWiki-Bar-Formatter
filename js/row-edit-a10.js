@@ -26,10 +26,12 @@
 
   document.documentElement.classList.add("row-edit-a10");
   const wide = window.matchMedia("(min-width: 700px)");
+  // The filter uses the same three groups as the progress counts, so the
+  // number on a button is the number of rows it leaves bright.
   const FILTERS = [
-    { key: "all", label: "すべて" },
-    { key: "todo", label: "まだ" },
-    { key: "check", label: "要確認" }
+    { key: "all", label: "全部", title: "全部の行を表示します" },
+    { key: "todo", label: "未完成", title: "鍵をかけていない行だけを濃く表示します（要確認の行は除く）" },
+    { key: "check", label: "要確認", title: "修正値の数が合わない行だけを濃く表示します" }
   ];
   let filter = "all";
   let rows = [];
@@ -45,8 +47,8 @@
   filterGroup.className = "a10-filter";
   filterGroup.setAttribute("role", "group");
   filterGroup.setAttribute("aria-label", "表示する行");
-  filterGroup.innerHTML = FILTERS
-    .map(({ key, label }) => `<button type="button" data-a10-filter="${key}" aria-pressed="${key === filter}">${label}</button>`)
+  filterGroup.innerHTML = '<span class="a10-filter-label" aria-hidden="true">表示</span>' + FILTERS
+    .map(({ key, label, title }) => `<button type="button" data-a10-filter="${key}" aria-pressed="${key === filter}" title="${title}">${label} <b>0</b></button>`)
     .join("");
 
   const progress = document.createElement("div");
@@ -54,9 +56,9 @@
   progress.setAttribute("role", "status");
   progress.setAttribute("aria-live", "polite");
   progress.innerHTML = '<span class="a10-track" aria-hidden="true"><i class="a10-track-done"></i><i class="a10-track-check"></i></span>'
-    + '<span class="a10-count" data-kind="done"><i aria-hidden="true"></i>完成 <b>0</b></span>'
-    + '<span class="a10-count" data-kind="check"><i aria-hidden="true"></i>要確認 <b>0</b></span>'
-    + '<span class="a10-count" data-kind="todo"><i aria-hidden="true"></i>まだ <b>0</b></span>'
+    + '<span class="a10-count" data-kind="done" title="鍵をかけた行。設定を変えても書き換わりません"><i aria-hidden="true"></i>完成（鍵）<b>0</b></span>'
+    + '<span class="a10-count" data-kind="check" title="修正値の数が小節の数と合わない行"><i aria-hidden="true"></i>要確認（数が合わない）<b>0</b></span>'
+    + '<span class="a10-count" data-kind="todo" title="まだ鍵をかけていない行"><i aria-hidden="true"></i>未完成 <b>0</b></span>'
     + '<span class="a10-total">全体 <b>0</b>行</span>';
 
   const outputRows = document.createElement("div");
@@ -98,8 +100,7 @@
   }
   function matchesFilter(row) {
     if (filter === "all") return true;
-    if (!row.lockable) return false;
-    return filter === "check" ? row.tag === "check" : !row.locked;
+    return category(row) === filter;
   }
 
   function renderLocks() {
@@ -136,6 +137,10 @@
       if (target) target.textContent = String(count);
     });
     progress.querySelector(".a10-total b").textContent = String(total);
+    const filterCounts = { all: total, todo: counts.todo, check: counts.check };
+    filterGroup.querySelectorAll("button[data-a10-filter] b").forEach((target) => {
+      target.textContent = String(filterCounts[target.parentElement.dataset.a10Filter]);
+    });
     progress.querySelector(".a10-track-done").style.width = total ? `${(counts.done / total) * 100}%` : "0%";
     progress.querySelector(".a10-track-check").style.width = total ? `${(counts.check / total) * 100}%` : "0%";
   }
