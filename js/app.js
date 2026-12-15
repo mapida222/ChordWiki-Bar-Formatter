@@ -167,6 +167,13 @@
   let manualOutputLines = new Set();
   let sourceLineIds = [];
   let outputOverrides = {};
+  // ROW-042 (prototype): the A-10 one-table view of 03 and 04, opened with
+  // ?rowEditA10=1. A locked row keeps its result line and row value against
+  // automatic rewrites (settings changes, re-conversion) until the user edits
+  // that row. Locks live only in this page session.
+  const rowEditA10Enabled = new URLSearchParams(globalThis.location?.search || "").get("rowEditA10") === "1";
+  let rowLocks = {};
+  let rowCheckIndices = new Set();
   let lastGeneratedOutput = "";
   let sourceLineIdSequence = 0;
   let lastAppliedCorrectionLines = [];
@@ -304,6 +311,7 @@
     elements.correction.value = "";
     sourceLineIds = [];
     outputOverrides = {};
+    rowLocks = {};
     rowAdoptionModes = [];
     localStorage.setItem(INPUT_STORAGE_KEY, elements.input.value);
     localStorage.setItem(CORRECTION_STORAGE_KEY, "");
@@ -1077,6 +1085,7 @@
     lastConvertedInputLines = [...lines];
     sourceLineIds = lines.map(() => createSourceLineId());
     outputOverrides = {};
+    rowLocks = {};
     manualOutputLines.clear();
     outputManuallyEdited = false;
     lastGeneratedOutput = "";
@@ -1123,6 +1132,67 @@
   function effectiveRowMode(index) {
     return rowAdoptionModes[index] || correctionDisplayStates[index] || "auto";
   }
+  const ROW_EDIT_A10_TAG_LABELS = { direct: "直接編集", source: "原文", check: "要確認" };
+  // ROW-042: one tag per row. A row whose result the user fixed by hand, or a
+  // source row, does not use its row value, so a count mismatch is not shown.
+  function rowEditA10Tag(index) {
+    const mode = effectiveRowMode(index);
+    if ((mode === "edit" && manualOutputLines.has(index)) || mode === "recovered") return "direct";
+    if (mode === "source" || mode === "fixed") return "source";
+    return rowCheckIndices.has(index) ? "check" : "";
+  }
+  function rowIsLocked(index) {
+    const id = sourceLineIds[index];
+    return Boolean(id && rowLocks[id]);
+  }
+  function unlockRow(index) {
+    const id = sourceLineIds[index];
+    if (id && rowLocks[id]) delete rowLocks[id];
+  }
+  function applyRowLocks(text) {
+    if (!rowEditA10Enabled || !Object.keys(rowLocks).length) return text;
+    return String(text).split("\n").map((line, index) => {
+      const lock = rowLocks[sourceLineIds[index]];
+      return lock ? lock.output : line;
+    }).join("\n");
+  }
+  function restoreLockedCorrections() {
+    if (!rowEditA10Enabled || !Object.keys(rowLocks).length) return;
+    const lines = elements.correction.value.split(/\r\n|\r|\n/);
+    let changed = false;
+    lines.forEach((line, index) => {
+      const lock = rowLocks[sourceLineIds[index]];
+      if (!lock || line === lock.correction) return;
+      lines[index] = lock.correction;
+      lastAppliedCorrectionLines[index] = lock.correction;
+      changed = true;
+    });
+    if (!changed) return;
+    elements.correction.value = lines.join("\n");
+    correctionHistoryValue = elements.correction.value;
+    localStorage.setItem(CORRECTION_STORAGE_KEY, elements.correction.value);
+  }
+  function rowEditA10Rows() {
+    const count = Math.max(1, lineCount(elements.correction.value));
+    return Array.from({ length: count }, (_, index) => {
+      const lockable = correctionSlotCounts[index] > 0;
+      return { index, lockable, locked: lockable && rowIsLocked(index), tag: lockable ? rowEditA10Tag(index) : "" };
+    });
+  }
+  function toggleRowLock(index) {
+    const id = sourceLineIds[index];
+    if (!rowEditA10Enabled || !id || !(correctionSlotCounts[index] > 0)) return;
+    if (rowLocks[id]) delete rowLocks[id];
+    else {
+      rowLocks[id] = {
+        output: elements.output.value.split(/\r\n|\r|\n/)[index] ?? "",
+        correction: elements.correction.value.split(/\r\n|\r|\n/)[index] ?? ""
+      };
+    }
+    updateCorrectionModes();
+    markActivity();
+  }
+  if (rowEditA10Enabled) globalThis.CBFRowEditA10State = { rows: rowEditA10Rows, toggleLock: toggleRowLock };
   function updateCorrectionModes() {
     if (!elements.correctionModes) return;
     const count = Math.max(1, lineCount(elements.correction.value));
@@ -1136,15 +1206,22 @@
       const label = fixed ? "固定" : ROW_MODE_LABELS[mode] || ROW_MODE_LABELS.auto;
       const next = mode === "auto" ? "修正" : mode === "edit" ? "固定" : mode === "source" ? "自動" : "修正";
       const detail = directlyEdited ? "変換後を直接編集した内容を保持中。行修正を変更すると修正へ切り替わります" : mode === "recovered" ? "復元した行修正値を表示中。変更するまで変換後を保持します" : mode === "fixed" ? "非対応の表記を保持中。行修正では上書きしません" : `${label}を採用中`;
+      if (rowEditA10Enabled) {
+        const tag = rowEditA10Tag(index);
+        const tagDetail = tag === "check" ? "要確認：行修正の指定数が合いません。" : "";
+        return `<button type="button" class="correction-mode-row" data-line="${index}" data-mode="${displayMode}" data-a10-tag="${tag || "auto"}" aria-label="${index + 1}行目：${tagDetail}${detail}。押すと${next}へ切替" title="${tagDetail}${detail}（押すと${next}）">${ROW_EDIT_A10_TAG_LABELS[tag] || ""}</button>`;
+      }
       return `<button type="button" class="correction-mode-row" data-line="${index}" data-mode="${displayMode}" aria-label="${index + 1}行目：${detail}。押すと${next}へ切替" title="${detail}（押すと${next}）">${label}</button>`;
     });
     const trailingRows = Array.from({ length: LINE_NUMBER_TRAILING_ROWS }, () => '<span class="correction-mode-row correction-mode-spacer" aria-hidden="true"></span>');
     elements.correctionModes.innerHTML = rows.concat(trailingRows).join("");
     syncCorrectionModeScroll();
+    if (rowEditA10Enabled) document.dispatchEvent(new CustomEvent("cbf:row-states"));
   }
   function setRowAdoptionMode(index, mode) {
     if (!(correctionSlotCounts[index] > 0) || !ROW_MODE_LABELS[mode]) return;
     rowAdoptionModes[index] = mode;
+    unlockRow(index);
     if (mode !== "edit") removeOutputOverride(index);
     persistRowAdoptionModes();
     updateCorrectionModes();
@@ -1379,6 +1456,7 @@
   elements.correctionRefreshLine.addEventListener("click", () => {
     const scrollPositions = captureEditorScrollPositions();
     const lineIndex = linkedLineIndex >= 0 ? linkedLineIndex : activeLineIndex(elements.output);
+    unlockRow(lineIndex);
     keepOutputAndRefreshCorrection(lineIndex);
     restoreEditorScrollPositions(scrollPositions);
   });
@@ -1575,7 +1653,7 @@
     const visibilityMode = lyricHyphenMode === "all" ? "all" : lyricHyphenMode === "minimize";
     const result = CBFConverter.renderCompletedOutput(convertedOutput, targets, hyphenSpacing, visibilityMode, keepSingleCharacterHyphens);
     const renderedOutput = renderBars(result.output, elements.plainEditBars.checked);
-    const nextOutput = CBFConverter.restoreSourceAdoptedLines(renderedOutput, elements.input.value, rowAdoptionModes);
+    const nextOutput = applyRowLocks(CBFConverter.restoreSourceAdoptedLines(renderedOutput, elements.input.value, rowAdoptionModes));
     lastGeneratedOutput = nextOutput;
     const layeredOutput = CBFOutputOverrides.apply(nextOutput, sourceLineIds, outputOverrides);
     if (changedLineIndices?.size) {
@@ -1742,6 +1820,7 @@
       createSourceLineId
     );
     outputOverrides = CBFOutputOverrides.sanitize(snapshot.outputOverrides);
+    rowLocks = {};
     syncManualOutputLinesFromOverrides();
     persistOutputLayer();
     rowAdoptionModes = Array.isArray(snapshot.rowAdoptionModes) ? snapshot.rowAdoptionModes.map((mode) => ROW_MODE_LABELS[mode] ? mode : "") : [];
@@ -2279,6 +2358,8 @@
       manualOutputLines.clear();
       sourceLineIds = [];
       outputOverrides = {};
+      rowLocks = {};
+      rowCheckIndices = new Set();
       lastGeneratedOutput = "";
       persistOutputLayer();
       rowAdoptionModes = [];
@@ -2318,6 +2399,7 @@
     const result = CBFConverter.convertChordText(elements.input.value, settings.values, rowCorrections, manualSources, previousCorrections, rowAdoptionModes);
     convertedOutput = result.output;
     correctionDisplayStates = result.correctionStates || [];
+    rowCheckIndices = new Set((result.correctionErrors || []).map(({ line }) => line - 1));
     inferenceFallbackCorrectionLines = String(result.automaticCorrections || result.corrections).split(/\r\n|\r|\n/);
     syncManualOutputLinesFromOverrides();
     if (refreshCorrections || sourceChanged.size) {
@@ -2333,6 +2415,7 @@
     localStorage.setItem(CORRECTION_STORAGE_KEY, elements.correction.value);
     updateRenderedOutputs(true, changedLineIndices);
     lastAppliedCorrectionLines = String(result.appliedCorrections || result.corrections).split(/\r\n|\r|\n/);
+    if (refreshCorrections || sourceChanged.size) restoreLockedCorrections();
     lastConvertedInputLines = elements.input.value.split(/\r\n|\r|\n/);
     elements.correctionCount.textContent = `${lineCount(elements.correction.value)}行`;
     updateLineNumbers(elements.correction, elements.correctionLines);
@@ -2689,6 +2772,7 @@
     const sampleLines = elements.input.value.split(/\r\n|\r|\n/);
     sourceLineIds = sampleLines.map(() => createSourceLineId());
     outputOverrides = {};
+    rowLocks = {};
     lastGeneratedOutput = "";
     outputAddedOffsets.clear();
     persistOutputLayer();
@@ -2832,7 +2916,10 @@
       if ((correctionLines[index] || "") !== (lastAppliedCorrectionLines[index] || "")) changedLineIndices.add(index);
     }
     correctionLines.forEach((line, index) => {
-      if (line !== (previousCorrectionLines[index] || "") && correctionSlotCounts[index] > 0) rowAdoptionModes[index] = "edit";
+      if (line !== (previousCorrectionLines[index] || "") && correctionSlotCounts[index] > 0) {
+        rowAdoptionModes[index] = "edit";
+        unlockRow(index);
+      }
     });
     persistRowAdoptionModes();
     updateCorrectionModes();
@@ -3505,6 +3592,7 @@
       changedLines.forEach((index) => {
         const id = sourceLineIds[index];
         if (id) delete outputOverrides[id];
+        unlockRow(index);
       });
       syncManualOutputLinesFromOverrides();
       persistOutputLayer();
@@ -3566,6 +3654,7 @@
       changedLines.forEach((index) => {
         const id = sourceLineIds[index];
         if (id) delete outputOverrides[id];
+        unlockRow(index);
         const musicStructureChanged = !CBFConverter.sameMusicStructure(lastConvertedInputLines[index] || "", currentLines[index] || "");
         if (musicStructureChanged && rowAdoptionModes[index] !== "source") rowAdoptionModes[index] = "auto";
       });
@@ -3612,6 +3701,7 @@
       currentLines.forEach((line, index) => { if (line !== previousLines[index]) changedLineIndices.add(index); });
     } else currentLines.forEach((_line, index) => changedLineIndices.add(index));
     changedLineIndices.forEach((index) => {
+      unlockRow(index);
       if (correctionSlotCounts[index] > 0) rowAdoptionModes[index] = "edit";
     });
     persistRowAdoptionModes();
