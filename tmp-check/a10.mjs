@@ -37,7 +37,8 @@ await page.waitForFunction(() => document.querySelector("#output-text").value.in
 await page.waitForTimeout(800);
 
 const rowsInfo = () => page.evaluate(() => ({
-  tags: [...document.querySelectorAll("#correction-modes button.correction-mode-row")].map((b) => b.dataset.a10Tag),
+  tags: document.querySelector("#correction-text").value.split("\n").map((_l, i) => document.querySelector(`#correction-modes button[data-line="${i}"]`)?.dataset.a10Tag || "-"),
+  modes: document.querySelector("#correction-text").value.split("\n").map((_l, i) => document.querySelector(`#correction-modes button[data-line="${i}"]`)?.dataset.mode || "-"),
   locks: [...document.querySelectorAll("#row-locks > *")].map((e) => e.tagName === "BUTTON" ? e.getAttribute("aria-pressed") : "-"),
   correction: document.querySelector("#correction-text").value.split("\n"),
   output: document.querySelector("#output-text").value.split("\n"),
@@ -71,8 +72,8 @@ for (let n = 0; n < 4; n += 1) {
   await page.waitForTimeout(500);
 }
 // 3) 要確認: give row 5 (index 4) too few values, and row 10 (index 9) too
-await setCorrectionLine(4, "8");
-await setCorrectionLine(9, "4");
+await setCorrectionLine(4, "44444");
+await setCorrectionLine(9, "444444");
 // 4) 完成: lock rows 3, 4 and 10 (index 2, 3, 9)
 await lockRow(2); await page.waitForTimeout(200);
 await lockRow(3); await page.waitForTimeout(200);
@@ -98,12 +99,12 @@ await page.screenshot({ path: `${OUT}/02-a10-1280-table.png`, clip: area });
 
 // Locked row survives an automatic rewrite (settings change), unlocked row 9 may change
 const before = await rowsInfo();
-await page.click("#plain-edit-bars");
+await page.selectOption("#lyric-hyphen-mode", "show");
 await page.waitForTimeout(900);
 const afterSetting = await rowsInfo();
 check("locked row 3 kept after settings change", afterSetting.output[2] === before.output[2], [before.output[2], afterSetting.output[2]]);
 check("unlocked row 9 rewritten by settings change", afterSetting.output[8] !== before.output[8], [before.output[8], afterSetting.output[8]]);
-await page.click("#plain-edit-bars");
+await page.selectOption("#lyric-hyphen-mode", "target");
 await page.waitForTimeout(900);
 
 // Filter 要確認
