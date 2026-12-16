@@ -56,6 +56,7 @@ assert(css.includes("overflow-x: scroll"), "both editors keep matching scroll ra
 assert(css.includes("--a10-correction-width:") && css.includes("width: var(--a10-correction-width)"), "03 keeps a narrow fixed width");
 assert(css.includes("html.row-edit-a10 .output-card > .editor-shell { grid-column: 1 / -1;"), "04 text starts right after 03");
 assert(css.includes("html.row-edit-a10 .output-card > * { grid-column: 2;"), "04 heading stays clear of the space 02 opens into");
+assert(css.includes("html.row-edit-a10 .output-card > .output-settings-mobile { container-type: inline-size; }"), "04 settings wrap by the right column width, not the whole card");
 assert(app.includes("function leftColumnWidth()") && !app.includes("elements.correctionCard.getBoundingClientRect().width"), "the page column width is read from 02, not from the narrow 03");
 
 console.log("PASS: ROW-042 A-10 one-table row editing prototype");
