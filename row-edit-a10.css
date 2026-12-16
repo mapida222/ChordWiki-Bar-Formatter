@@ -15,10 +15,14 @@ html.row-edit-a10[data-theme="dark"] { --a10-check-text: #f2c66d; --a10-check-bg
      for 02 when 02 opens downward. */
   html.row-edit-a10 .workspace { --a10-correction-width: calc(var(--editor-font-size) * 17); }
   html.row-edit-a10 .correction-card { justify-self: start; width: var(--a10-correction-width); }
-  /* Same two columns as the page (subgrid is not used: 04 is a size container). */
+  /* Same two columns as the page. */
   html.row-edit-a10 .output-card { grid-column: 1 / -1; display: grid; grid-template-columns: var(--left-column-width) minmax(0, 1fr); column-gap: 10px; align-content: start; }
   html.row-edit-a10 .output-card > * { grid-column: 2; min-width: 0; }
   html.row-edit-a10 .output-card > .editor-shell { grid-column: 1 / -1; width: auto; margin-left: var(--a10-correction-width); }
+  /* 04's settings line wraps by its own width (the right column), not by the
+     whole 04 card, which now spans both columns. */
+  html.row-edit-a10 .output-card { container-type: normal; }
+  html.row-edit-a10 .output-card > .output-settings-mobile { container-type: inline-size; }
   html.row-edit-a10 .output-card::after { left: calc((100% + var(--a10-correction-width)) / 2); }
   /* The 03 width is fixed here, so the edges between 03 and 04 are not shown. */
   html.row-edit-a10 .correction-card > .column-resize-edge,
