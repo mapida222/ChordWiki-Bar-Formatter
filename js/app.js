@@ -4081,7 +4081,7 @@
     const displayHeight = Number.parseFloat(elements.displaySettingsShell.style.height);
     const settingsHeight = Number.parseFloat(elements.settingsShell.style.height);
     const layout = {
-      leftWidth: elements.correctionCard.getBoundingClientRect().width,
+      leftWidth: leftColumnWidth(),
       topHeight: elements.inputShell.getBoundingClientRect().height,
       resultHeight: elements.outputShell.getBoundingClientRect().height,
       finalHeight: elements.finalOutputShell.getBoundingClientRect().height,
@@ -4183,6 +4183,11 @@
       });
     });
   }
+  // ROW-042 (prototype): with ?rowEditA10=1 the 03 table is narrower than the
+  // left column on PC widths, so the column width is read from 02 instead.
+  function leftColumnWidth() {
+    return (rowEditA10Enabled ? elements.settingsPanel : elements.correctionCard).getBoundingClientRect().width;
+  }
   function setLeftColumnWidth(width) {
     const resizeScrollPositions = columnResizeScrollPositions || captureResizeScrollPositions();
     const workspaceWidth = elements.workspace.getBoundingClientRect().width;
@@ -4201,7 +4206,7 @@
     edge.addEventListener("pointerdown", (event) => {
       beginColumnResize(event);
       dragStartX = event.clientX;
-      dragStartWidth = elements.correctionCard.getBoundingClientRect().width;
+      dragStartWidth = leftColumnWidth();
       edge.classList.add("dragging");
       edge.setPointerCapture(event.pointerId);
     });
@@ -4221,7 +4226,7 @@
       if (!["ArrowLeft", "ArrowRight"].includes(event.key)) return;
       event.preventDefault();
       const direction = edge.dataset.column === "inverse" ? -1 : 1;
-      setLeftColumnWidth(elements.correctionCard.getBoundingClientRect().width + (event.key === "ArrowLeft" ? -10 : 10) * direction);
+      setLeftColumnWidth(leftColumnWidth() + (event.key === "ArrowLeft" ? -10 : 10) * direction);
     });
   });
   function setRowHeight(row, height) {
@@ -4271,7 +4276,7 @@
       beginColumnResize(event);
       startX = event.clientX;
       startY = event.clientY;
-      startWidth = elements.correctionCard.getBoundingClientRect().width;
+      startWidth = leftColumnWidth();
       startHeight = verticalTarget.getBoundingClientRect().height;
       handle.classList.add("dragging");
       handle.setPointerCapture(event.pointerId);
@@ -4297,7 +4302,7 @@
       if (["ArrowLeft", "ArrowRight"].includes(event.key) && columnMode !== "none" && !window.matchMedia("(max-width: 699px)").matches) {
         let delta = event.key === "ArrowLeft" ? -10 : 10;
         if (columnMode === "inverse") delta *= -1;
-        setLeftColumnWidth(elements.correctionCard.getBoundingClientRect().width + delta);
+        setLeftColumnWidth(leftColumnWidth() + delta);
       }
       if (["ArrowUp", "ArrowDown"].includes(event.key)) {
         const height = verticalTarget.getBoundingClientRect().height + (event.key === "ArrowUp" ? -10 : 10);
