@@ -26,7 +26,7 @@ jobs:
           npx vite preview --configLoader runner --port 4173 --strictPort --host 127.0.0.1 &
           for i in $(seq 1 40); do curl -sf http://127.0.0.1:4173/ >/dev/null && break; sleep 1; done
       - name: Run check
-        run: node tmp-check/explore.mjs
+        run: node tmp-check/explore.mjs && node tmp-check/a10.mjs
         env:
           OUT_DIR: shots
       - name: Print screenshots
