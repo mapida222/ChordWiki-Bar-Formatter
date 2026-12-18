@@ -102,9 +102,9 @@ check("row 6 原文, row 12 要確認 keeps its 原文 switch", s.tags[5] === "s
 check("filter counts follow", /原文・直接編集 2/.test(s.filter) && /要確認 1/.test(s.filter), s.filter);
 const tagBoxes = await page.evaluate(() => [...document.querySelectorAll("#correction-modes .correction-mode-row")].filter((r) => r.querySelector(".a10-tag")).map((r) => {
   const a = r.querySelector(".a10-tag").getBoundingClientRect(); const c = r.getBoundingClientRect();
-  return { tag: Math.round(a.width), current: r.classList.contains("a10-current"), center: Math.round((a.left + a.right) / 2 - (c.left + c.width / 2)), fits: a.left >= c.left && a.right <= c.right + 1 };
+  return { tag: Math.round(a.width), current: r.classList.contains("a10-current"), right: Math.round(c.right - a.right), fits: a.left >= c.left && a.right <= c.right + 1 };
 }));
-check("tags sit in the middle; switches hidden away from the current row", tagBoxes.length === 3 && tagBoxes.every((t) => t.fits && (Math.abs(t.center) <= 2 || t.current)), tagBoxes);
+check("tags sit at the right edge with one width", tagBoxes.length === 3 && tagBoxes.every((t) => t.fits && t.tag === tagBoxes[0].tag && t.right === tagBoxes[0].right && t.right <= 6), tagBoxes);
 await page.evaluate(() => window.scrollTo(0, 0));
 await page.mouse.move(5, 5);
 await page.screenshot({ path: `${OUT}/c02-a10-1280-switched.png`, clip: await area() });
