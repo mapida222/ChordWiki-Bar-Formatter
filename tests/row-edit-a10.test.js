@@ -85,6 +85,7 @@ assert(css.includes(".a10-hyphen-panel .removal-controls { display: contents; }"
 assert(script.includes('<option value="meter">拍子合わせ（おすすめ）</option><option value="custom">カスタム</option>') && script.includes('hyphenMode?.value === "target" ? (hyphenLinked?.checked ? "meter" : "custom")'), "拍子合わせ and カスタム map onto the app's own mode and checkbox");
 assert(css.includes('.a10-hyphen-menu:not([data-choice="custom"]) .removal-controls > input[type="text"] { display: none; }') && script.includes("今の拍子では"), "the count box shows for カスタム only and 拍子合わせ explains what it removes");
 assert(script.includes("hyphenHelp.innerHTML = a10HyphenHelp") && script.includes("hyphenHelp.innerHTML = originalHyphenHelp") && script.includes("「拍子合わせ」：") && script.includes("「カスタム」："), "the 「?」 help speaks of 拍子合わせ and カスタム on PC and keeps the app's text on narrow screens");
+assert(css.includes("html.row-edit-a10 .a10-hyphen-panel .context-help-popover { right: 0; left: auto;"), "the hyphen help opens to the left inside the screen");
 assert(script.includes('undoButton.textContent = "↶"') && script.includes("originalUndoText"), "undo and redo become icon buttons on PC only");
 // Width (2026-12-19): 03 fits the longest value plus the tag column, capped at 45% of the page.
 assert(script.includes("function fitCorrectionWidth()") && script.includes('workspace.style.setProperty("--a10-correction-width"'), "03 width follows the longest value");
