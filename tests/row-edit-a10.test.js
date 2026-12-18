@@ -59,4 +59,12 @@ assert(css.includes("html.row-edit-a10 .output-card > * { grid-column: 2;"), "04
 assert(css.includes("html.row-edit-a10 .output-card > .output-settings-mobile { container-type: inline-size; }"), "04 settings wrap by the right column width, not the whole card");
 assert(app.includes("function leftColumnWidth()") && !app.includes("elements.correctionCard.getBoundingClientRect().width"), "the page column width is read from 02, not from the narrow 03");
 
+// 2026-12-18: quieter screen. The switch shows only on the current row or on
+// hover, empty filter kinds hide, and the 04 settings start closed.
+assert(/\.a10-switch \{ display: none;/.test(css) && css.includes(".correction-mode-row.a10-current .a10-switch"), "the switch shows only on the current row or on hover");
+assert(app.includes('a10-current'), "app marks the current row for the switch");
+assert(script.includes("filterGroup.hidden = !counts.own && !counts.check"), "the filter hides while every row follows 自動");
+assert(!script.includes("a10-filter-label") && !script.includes("03＋04"), "no extra labels in the shared heading");
+assert(script.includes("settingsToggle?.click()"), "the 04 settings start closed on PC");
+
 console.log("PASS: ROW-042 A-10 one-table row editing prototype");

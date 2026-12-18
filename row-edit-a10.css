@@ -54,18 +54,18 @@ html.row-edit-a10[data-theme="dark"] { --a10-check-text: #f2c66d; --a10-check-bg
   html.row-edit-a10 #correction-text,
   html.row-edit-a10 #correction-highlight { font-family: var(--mono); }
 
-  /* Each row: the state tag (filled, no border) and the switch (outlined
-     button) side by side in the middle of the column. 自動 rows show only
-     the switch; only 要確認 is yellow. */
+  /* Each row: only a row that does not follow 自動 shows a small tag
+     (要確認 in yellow). The 原文／自動 switch shows only on the current row
+     and on hover, so the column stays quiet. */
   html.row-edit-a10 .correction-modes > div.correction-mode-row { display: flex; align-items: center; justify-content: center; gap: 6px; background: transparent; font-size: .8em; line-height: 1; }
   html.row-edit-a10 .a10-tag { display: inline-block; padding: 3px 5px; border-radius: 4px; color: var(--a10-tag-text); background: var(--a10-tag-bg); font-weight: 500; letter-spacing: .02em; white-space: nowrap; }
   html.row-edit-a10 .correction-mode-row[data-a10-tag="check"] .a10-tag { color: var(--a10-check-text); background: var(--a10-check-bg); }
-  html.row-edit-a10 .a10-switch { padding: 2px 6px; border: 1px solid color-mix(in srgb, var(--line) 70%, var(--muted)); border-radius: 999px; color: var(--muted); background: var(--panel); cursor: pointer; font: 500 1em/1.1 var(--sans); white-space: nowrap; }
+  html.row-edit-a10 .a10-switch { display: none; padding: 2px 6px; border: 1px solid color-mix(in srgb, var(--line) 70%, var(--muted)); border-radius: 999px; color: var(--muted); background: var(--panel); cursor: pointer; font: 500 1em/1.1 var(--sans); white-space: nowrap; }
+  html.row-edit-a10 .correction-mode-row:hover .a10-switch,
+  html.row-edit-a10 .correction-mode-row.a10-current .a10-switch,
+  html.row-edit-a10 .a10-switch:focus-visible { display: inline-block; }
   html.row-edit-a10 .a10-switch:hover { border-color: var(--focus); color: var(--text); }
   html.row-edit-a10 .a10-switch:focus-visible { outline: 2px solid var(--focus); outline-offset: 1px; }
-  html.row-edit-a10 .a10-switch[data-a10-switch="source"] { opacity: .55; }
-  html.row-edit-a10 .correction-mode-row:hover .a10-switch,
-  html.row-edit-a10 .a10-switch:focus-visible { opacity: 1; }
 
   /* Filter (全部／原文・直接編集／要確認): rows outside the filter fade out. */
   html.row-edit-a10 .correction-grid-row.a10-dim { background: color-mix(in srgb, var(--panel) 72%, transparent); }
@@ -78,18 +78,24 @@ html.row-edit-a10[data-theme="dark"] { --a10-check-text: #f2c66d; --a10-check-bg
   html.row-edit-a10 .output-card > .editor-heading > .compact-editor-title { flex: 0 1 auto; }
   html.row-edit-a10 .output-card > .editor-heading .compact-editor-title label span { margin-left: 4px; color: var(--muted); font-size: .7em; font-weight: 500; letter-spacing: .04em; }
   html.row-edit-a10 .output-card > .editor-heading > .editor-tools { margin-left: auto; gap: 6px; }
-  html.row-edit-a10 .a10-filter { display: inline-flex; align-items: center; overflow: hidden; border: 1px solid var(--line); border-radius: 8px; }
-  html.row-edit-a10 .a10-filter-label { padding: 0 8px; color: var(--muted); font: 500 .7rem/1 var(--sans); }
+  /* Filter: plain words; a kind with no rows is not shown, and the whole
+     filter is hidden while every row follows 自動. */
+  html.row-edit-a10 .a10-filter { display: inline-flex; align-items: center; gap: 2px; }
+  html.row-edit-a10 .a10-filter[hidden],
+  html.row-edit-a10 .a10-filter button[hidden] { display: none; }
   html.row-edit-a10 .a10-filter button b { margin-left: 2px; font-weight: 700; }
-  html.row-edit-a10 .a10-filter button { min-height: 26px; padding: 3px 11px; border: 0; border-left: 1px solid var(--line); color: var(--muted); background: var(--panel); cursor: pointer; font: 500 .72rem/1 var(--sans); }
-  html.row-edit-a10 .a10-filter button:first-of-type { border-left: 1px solid var(--line); }
-  html.row-edit-a10 .a10-filter button[aria-pressed="true"] { color: var(--panel); background: var(--text); }
+  html.row-edit-a10 .a10-filter button { min-height: 24px; padding: 2px 8px; border: 0; border-radius: 999px; color: var(--muted); background: transparent; cursor: pointer; font: 500 .72rem/1 var(--sans); }
+  html.row-edit-a10 .a10-filter button:hover { color: var(--text); }
+  html.row-edit-a10 .a10-filter button[aria-pressed="true"] { color: var(--text); background: var(--a10-tag-bg); }
   html.row-edit-a10 .a10-filter button:focus-visible { outline: 2px solid var(--focus); outline-offset: -2px; }
   html.row-edit-a10 .output-card .correction-history-actions { display: flex; flex-wrap: wrap; gap: 6px; }
   html.row-edit-a10 .output-card .correction-history-actions button { width: auto; min-height: 28px; padding: 3px 10px; border-color: var(--line); border-radius: 7px; font-weight: 500; font-size: .7rem; }
   html.row-edit-a10 .output-card .correction-history-actions .correction-rebuild-button { grid-column: auto; }
 
   /* Settings as small rounded tags on one line. */
+  /* The settings start closed here (表示設定▼ opens them); the edit hint
+     shows together with them. */
+  html.row-edit-a10 .output-settings-mobile:not([open]) + .output-edit-guidance { display: none; }
   html.row-edit-a10 .output-settings-mobile { margin: 0 0 6px; padding: 0; border: 0; background: transparent; }
   html.row-edit-a10 .output-quick-settings > label,
   html.row-edit-a10 .removal-controls { padding: 2px 10px; border: 1px solid var(--line); border-radius: 999px; background: color-mix(in srgb, var(--panel) 96%, var(--line)); }
