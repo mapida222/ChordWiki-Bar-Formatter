@@ -60,14 +60,12 @@
   const originalTitle = outputTitle?.innerHTML || "";
   const originalRebuildText = rebuildButton?.textContent || "";
   const originalRefreshText = refreshButton?.textContent || "";
-  // Inside 「その他▼」 the rebuild action reads as its name and a one-line note.
-  const menuItem = (label, note) => `<span class="a10-item-label">${label}</span><span class="a10-item-note">${note}</span>`;
   const originalUndoText = undoButton?.textContent || "";
   const originalRedoText = redoButton?.textContent || "";
 
   // The often-used 「この行を更新」 stays in the shared heading. The full
   // rebuild and the 04 display settings go into one 「その他▼」 menu, so the
-  // heading keeps only ↶ ↷, この行を更新, the counts, その他▼ and copy.
+  // heading reads ↶ ↷, この行を更新, the counts, その他▼ and copy.
   const updateMenu = document.createElement("details");
   updateMenu.className = "a10-update-menu";
   updateMenu.innerHTML = '<summary title="変換後から行修正を復元・表示設定">その他▼</summary><div class="a10-update-items" role="group" aria-label="行修正の操作と表示設定"><div class="a10-menu-section">表示設定</div></div>';
@@ -75,7 +73,25 @@
   const settingsSection = updateMenu.querySelector(".a10-menu-section");
   const settingsRow = $("#output-settings-mobile .output-settings-row");
   const editGuidance = $(".output-edit-guidance");
-  const menuHome = [refreshButton, rebuildButton, historyHelp, settingsRow, editGuidance].filter(Boolean).map((node) => ({ node, parent: node.parentElement, next: node.nextSibling }));
+  const copyButton = $("#copy-output");
+  // Inside その他▼ the hyphen setting is one line with its current choice;
+  // the line opens the full controls (mode, count, 初期設定値を使う and ?).
+  const removalControls = $("#output-settings-mobile .removal-controls");
+  const hyphenMode = $("#lyric-hyphen-mode");
+  const hyphenTargets = $("#hyphen-removal-targets");
+  const hyphenMenu = document.createElement("details");
+  hyphenMenu.className = "a10-hyphen-menu";
+  hyphenMenu.innerHTML = '<summary>歌詞行のハイフン：<span class="a10-hyphen-value"></span></summary>';
+  const hyphenValue = hyphenMenu.querySelector(".a10-hyphen-value");
+  function showHyphenChoice() {
+    const mode = (hyphenMode?.selectedOptions[0]?.textContent || "").replace(/（[^）]*）/g, "").trim();
+    const count = hyphenMode?.value === "target" && hyphenTargets?.value ? `（${hyphenTargets.value}）` : "";
+    hyphenValue.textContent = mode + count;
+  }
+  removalControls?.addEventListener("change", showHyphenChoice);
+  removalControls?.addEventListener("input", showHyphenChoice);
+  updateMenu.addEventListener("toggle", showHyphenChoice);
+  const menuHome = [refreshButton, rebuildButton, historyHelp, settingsRow, removalControls, editGuidance].filter(Boolean).map((node) => ({ node, parent: node.parentElement, next: node.nextSibling }));
   updateItems.addEventListener("click", (event) => {
     if (event.target.closest("button:not(.context-help-button)")) updateMenu.open = false;
   });
@@ -89,22 +105,25 @@
     if (wide.matches) {
       if (outputTitle) outputTitle.textContent = "行修正・変換後";
       if (refreshButton) refreshButton.textContent = originalRefreshText;
-      if (rebuildButton) rebuildButton.innerHTML = menuItem(originalRebuildText, "変換後の全行から行修正値を推論し直します。現在の行修正値は置き換わります。");
+      if (rebuildButton) rebuildButton.textContent = originalRebuildText;
       ["", "修正値", ""].forEach((text, index) => { if (correctionHeadings[index]) correctionHeadings[index].textContent = text; });
       outputHeading.insertBefore(filterGroup, outputTools);
       outputTools.insertBefore(historyActions, outputTools.firstChild);
       if (undoButton) { undoButton.textContent = "↶"; undoButton.setAttribute("aria-label", "戻す"); }
       if (redoButton) { redoButton.textContent = "↷"; redoButton.setAttribute("aria-label", "進む"); }
       if (refreshButton) historyActions.append(refreshButton);
-      historyActions.append(updateMenu);
+      outputTools.insertBefore(updateMenu, copyButton && copyButton.parentElement === outputTools ? copyButton : null);
       [rebuildButton, historyHelp].filter(Boolean).forEach((node) => updateItems.insertBefore(node, settingsSection));
       [settingsRow, editGuidance].filter(Boolean).forEach((node) => updateItems.append(node));
+      if (settingsRow && removalControls) { settingsRow.append(hyphenMenu); hyphenMenu.append(removalControls); }
+      showHyphenChoice();
     } else {
       if (outputTitle) outputTitle.innerHTML = originalTitle;
       if (rebuildButton) rebuildButton.textContent = originalRebuildText;
       if (refreshButton) refreshButton.textContent = originalRefreshText;
       correctionHeadings.forEach((span, index) => { span.textContent = originalCorrectionHeadings[index]; });
       [...menuHome].reverse().forEach(({ node, parent, next }) => parent.insertBefore(node, next && next.parentElement === parent ? next : null));
+      hyphenMenu.remove();
       updateMenu.remove();
       if (undoButton) { undoButton.textContent = originalUndoText; undoButton.removeAttribute("aria-label"); }
       if (redoButton) { redoButton.textContent = originalRedoText; redoButton.removeAttribute("aria-label"); }

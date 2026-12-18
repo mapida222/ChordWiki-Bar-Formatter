@@ -47,8 +47,8 @@ assert(!/a10-progress|完成（鍵）|未完成/.test(script + css), "no progres
 assert(script.includes('return filter === "all" || category(row) === filter;'), "the count on a filter is the rows it leaves bright");
 assert(app.includes('class="a10-tag"'), "tags wrap their text so the colour fits the word");
 assert(script.includes("行修正・変換後"));
-assert(!script.includes("読み直す") && script.includes("menuItem(originalRebuildText") && script.includes("originalRefreshText"), "the menu uses the existing button texts and narrow screens keep them");
-assert(css.includes(".a10-update-items > .context-help { display: none; }") && css.includes(".a10-item-note {"), "the open menu shows a note under each action instead of a separate ? help");
+assert(!script.includes("読み直す") && script.includes("rebuildButton.textContent = originalRebuildText") && script.includes("originalRefreshText"), "the menu uses the existing button texts and narrow screens keep them");
+assert(css.includes(".a10-update-items > .context-help { display: none; }"), "the open menu shows a note under each action instead of a separate ? help");
 assert(css.includes('[data-a10-tag="check"]'), "only needs-check gets its own colour");
 assert(css.includes(".a10-switch {") && css.includes("border: 1px solid"), "the switch is outlined, unlike the filled state tags");
 assert(css.includes("overflow-x: scroll"), "both editors keep matching scroll ranges");
@@ -77,7 +77,10 @@ assert(script.includes('updateMenu.className = "a10-update-menu"') && script.inc
 // 2026-12-19 (方針3): 「↻ この行を更新」 stays in the heading; 復元 and the 04 display settings go into その他▼.
 assert(script.includes("if (refreshButton) historyActions.append(refreshButton);") && script.includes("updateItems.insertBefore(node, settingsSection)"), "この行を更新 stays outside, 復元 goes inside その他▼");
 assert(script.includes('<div class="a10-menu-section">表示設定</div>') && script.includes("[settingsRow, editGuidance].filter(Boolean).forEach((node) => updateItems.append(node))"), "the display settings and the edit hint move into その他▼");
-assert(script.includes("const menuHome = [refreshButton, rebuildButton, historyHelp, settingsRow, editGuidance]"), "every moved node goes back on narrow screens");
+assert(script.includes("const menuHome = [refreshButton, rebuildButton, historyHelp, settingsRow, removalControls, editGuidance]") && script.includes("hyphenMenu.remove()"), "every moved node goes back on narrow screens");
+// 2026-12-19: the sample's plain list. その他▼ sits right of the counts; the hyphen line shows its choice and opens the full controls.
+assert(script.includes("outputTools.insertBefore(updateMenu, copyButton") && script.includes('<summary>歌詞行のハイフン：<span class="a10-hyphen-value"></span></summary>') && script.includes("function showHyphenChoice()"), "その他▼ after the counts and a one-line hyphen setting that opens");
+assert(css.includes(".a10-hyphen-menu .removal-controls {") && css.includes(".a10-hyphen-menu .removal-label-with-help > label { display: none; }"), "the opened hyphen controls drop the repeated label but keep ?");
 assert(script.includes('undoButton.textContent = "↶"') && script.includes("originalUndoText"), "undo and redo become icon buttons on PC only");
 // Width (2026-12-19): 03 fits the longest value plus the tag column, capped at 45% of the page.
 assert(script.includes("function fitCorrectionWidth()") && script.includes('workspace.style.setProperty("--a10-correction-width"'), "03 width follows the longest value");
