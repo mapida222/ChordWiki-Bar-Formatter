@@ -148,7 +148,7 @@ html.row-edit-a10[data-theme="dark"] { --a10-check-text: #f2c66d; --a10-check-bg
   html.row-edit-a10 .a10-hyphen-panel .removal-controls > .removal-label-with-help { grid-column: 2; grid-row: 1; }
   html.row-edit-a10 .a10-hyphen-panel .removal-controls > input[type="text"] { grid-column: 1 / -1; grid-row: 2; width: 8em; }
   html.row-edit-a10 .a10-hyphen-menu:not([data-choice="custom"]) .removal-controls > input[type="text"] { display: none; }
-  html.row-edit-a10 .a10-hyphen-hint { grid-column: 1 / -1; grid-row: 2; margin: 0; color: var(--muted); font-size: .68rem; line-height: 1.45; }
+  html.row-edit-a10 .a10-hyphen-hint { grid-column: 1 / -1; grid-row: 3; margin: 0; color: var(--muted); font-size: .68rem; line-height: 1.45; }
   html.row-edit-a10 .a10-hyphen-hint:empty { display: none; }
   html.row-edit-a10 .a10-update-items .output-edit-guidance { margin: 4px 0 0; padding: 8px 10px 4px; border-top: 1px solid color-mix(in srgb, var(--line) 70%, transparent); font-size: .66rem; line-height: 1.5; }
   /* The settings live in その他▼ here, so the 04 toggle and its empty box hide. */
