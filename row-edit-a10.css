@@ -136,12 +136,20 @@ html.row-edit-a10[data-theme="dark"] { --a10-check-text: #f2c66d; --a10-check-bg
   html.row-edit-a10 .a10-hyphen-menu > summary::-webkit-details-marker { display: none; }
   html.row-edit-a10 .a10-hyphen-menu > summary::after { content: "▸"; margin-left: auto; color: var(--muted); font-size: .7rem; }
   html.row-edit-a10 .a10-hyphen-menu[open] > summary::after { content: "▾"; }
-  html.row-edit-a10 .a10-hyphen-menu .removal-controls { grid-template-columns: 5em minmax(0, 1fr) max-content; gap: 6px; margin: 0 4px 6px 22px; padding: 8px; border: 1px solid color-mix(in srgb, var(--line) 70%, transparent); border-radius: 6px; background: color-mix(in srgb, var(--panel) 94%, var(--line)); font-size: .72rem; }
-  html.row-edit-a10 .a10-hyphen-menu .removal-controls > select { grid-column: 1 / 3; grid-row: 1; }
-  html.row-edit-a10 .a10-hyphen-menu .removal-controls > .removal-label-with-help { grid-column: 3; grid-row: 1; }
-  html.row-edit-a10 .a10-hyphen-menu .removal-label-with-help > label { display: none; }
-  html.row-edit-a10 .a10-hyphen-menu .removal-controls > input[type="text"] { grid-column: 1; grid-row: 2; }
-  html.row-edit-a10 .a10-hyphen-menu .removal-controls > .removal-linked-setting { grid-column: 2 / -1; grid-row: 2; }
+  /* The opened panel: the A-10 choice list and ? on one row; under it the
+     count box (カスタム only) or a one-line hint (拍子合わせ). The app's own
+     mode select and 初期設定値を使う stay in the page but are not shown. */
+  html.row-edit-a10 .a10-hyphen-panel { display: grid; grid-template-columns: minmax(0, 1fr) max-content; align-items: center; gap: 6px; margin: 0 4px 6px 22px; padding: 8px; border: 1px solid color-mix(in srgb, var(--line) 70%, transparent); border-radius: 6px; background: color-mix(in srgb, var(--panel) 94%, var(--line)); font-size: .72rem; }
+  html.row-edit-a10 .a10-hyphen-choice { grid-column: 1; grid-row: 1; width: 100%; height: 27px; padding: 2px 6px; border: 1px solid var(--line); border-radius: 3px; color: var(--text); background: var(--panel); font: 700 .72rem var(--sans); }
+  html.row-edit-a10 .a10-hyphen-panel .removal-controls { display: contents; }
+  html.row-edit-a10 .a10-hyphen-panel .removal-controls > select,
+  html.row-edit-a10 .a10-hyphen-panel .removal-controls > .removal-linked-setting,
+  html.row-edit-a10 .a10-hyphen-panel .removal-label-with-help > label { display: none; }
+  html.row-edit-a10 .a10-hyphen-panel .removal-controls > .removal-label-with-help { grid-column: 2; grid-row: 1; }
+  html.row-edit-a10 .a10-hyphen-panel .removal-controls > input[type="text"] { grid-column: 1 / -1; grid-row: 2; width: 8em; }
+  html.row-edit-a10 .a10-hyphen-menu:not([data-choice="custom"]) .removal-controls > input[type="text"] { display: none; }
+  html.row-edit-a10 .a10-hyphen-hint { grid-column: 1 / -1; grid-row: 2; margin: 0; color: var(--muted); font-size: .68rem; line-height: 1.45; }
+  html.row-edit-a10 .a10-hyphen-hint:empty { display: none; }
   html.row-edit-a10 .a10-update-items .output-edit-guidance { margin: 4px 0 0; padding: 8px 10px 4px; border-top: 1px solid color-mix(in srgb, var(--line) 70%, transparent); font-size: .66rem; line-height: 1.5; }
   /* The settings live in その他▼ here, so the 04 toggle and its empty box hide. */
   html.row-edit-a10 #output-settings-toggle,
