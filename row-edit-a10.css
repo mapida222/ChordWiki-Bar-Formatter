@@ -146,6 +146,8 @@ html.row-edit-a10[data-theme="dark"] { --a10-check-text: #f2c66d; --a10-check-bg
   html.row-edit-a10 .a10-hyphen-panel .removal-controls > .removal-linked-setting,
   html.row-edit-a10 .a10-hyphen-panel .removal-label-with-help > label { display: none; }
   html.row-edit-a10 .a10-hyphen-panel .removal-controls > .removal-label-with-help { grid-column: 2; grid-row: 1; }
+  /* The 「?」 sits at the menu's right edge, so its help opens to the left and wraps. */
+  html.row-edit-a10 .a10-hyphen-panel .context-help-popover { right: 0; left: auto; width: 25em; max-width: calc(100vw - 32px); word-break: normal; overflow-wrap: anywhere; }
   html.row-edit-a10 .a10-hyphen-panel .removal-controls > input[type="text"] { grid-column: 1 / -1; grid-row: 2; width: 8em; }
   html.row-edit-a10 .a10-hyphen-menu:not([data-choice="custom"]) .removal-controls > input[type="text"] { display: none; }
   html.row-edit-a10 .a10-hyphen-hint { grid-column: 1 / -1; grid-row: 3; margin: 0; color: var(--muted); font-size: .68rem; line-height: 1.45; }
