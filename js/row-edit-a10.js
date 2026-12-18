@@ -152,6 +152,17 @@
   const measure = document.createElement("span");
   measure.setAttribute("aria-hidden", "true");
   measure.style.cssText = "position:absolute;left:-9999px;top:0;display:inline-block;visibility:hidden;white-space:pre;pointer-events:none;";
+  // Values are measured as drawn on screen (the highlight layer shows them).
+  const correctionHighlight = $("#correction-highlight");
+  function drawnValueWidth() {
+    if (!correctionHighlight || !correctionText.value.trim()) return 0;
+    const range = document.createRange();
+    range.selectNodeContents(correctionHighlight);
+    const left = correctionHighlight.getBoundingClientRect().left + parseFloat(getComputedStyle(correctionHighlight).paddingLeft);
+    let right = left;
+    for (const rect of range.getClientRects()) right = Math.max(right, rect.right);
+    return right - left;
+  }
   let fitFrame = 0;
   function fitCorrectionWidth() {
     fitFrame = 0;
@@ -160,10 +171,9 @@
     const textStyle = getComputedStyle(correctionText);
     const shellStyle = getComputedStyle(correctionShell);
     for (const key of ["fontFamily", "fontSize", "fontWeight", "fontStyle", "letterSpacing", "fontKerning", "fontVariantLigatures", "tabSize"]) measure.style[key] = textStyle[key];
-    const source = correctionText.value.trim() ? correctionText.value : correctionText.placeholder;
-    measure.textContent = ["4444", ...source.split("\n")].join("\n");
+    measure.textContent = ["4444", ...(correctionText.value.trim() ? [] : correctionText.placeholder.split("\n"))].join("\n");
     if (!measure.isConnected) document.body.append(measure);
-    const longest = measure.getBoundingClientRect().width;
+    const longest = Math.max(measure.getBoundingClientRect().width, drawnValueWidth());
     const modeWidth = correctionModes?.getBoundingClientRect().width || parseFloat(shellStyle.fontSize) * 4;
     const scrollbar = parseFloat(shellStyle.getPropertyValue("--correction-scrollbar-width")) || 16;
     const width = correctionLines.getBoundingClientRect().width + parseFloat(textStyle.paddingLeft) + longest + 4 + modeWidth + scrollbar + 2;
