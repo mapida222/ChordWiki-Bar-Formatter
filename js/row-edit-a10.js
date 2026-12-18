@@ -147,7 +147,11 @@
   // 03 is only as wide as its longest value plus the tag column, so the
   // 04 text starts as far left as it can. The longest line is measured in
   // the textarea's own font; with no values yet the placeholder is used.
-  const measure = document.createElement("canvas").getContext("2d");
+  // The longest line is measured in a hidden copy that uses the textarea's
+  // own font, so the width matches what is drawn.
+  const measure = document.createElement("span");
+  measure.setAttribute("aria-hidden", "true");
+  measure.style.cssText = "position:absolute;left:-9999px;top:0;display:inline-block;visibility:hidden;white-space:pre;pointer-events:none;";
   let fitFrame = 0;
   function fitCorrectionWidth() {
     fitFrame = 0;
@@ -155,12 +159,14 @@
     if (!wide.matches) { workspace.style.removeProperty("--a10-correction-width"); return; }
     const textStyle = getComputedStyle(correctionText);
     const shellStyle = getComputedStyle(correctionShell);
-    measure.font = `${textStyle.fontWeight} ${textStyle.fontSize} ${textStyle.fontFamily}`;
+    for (const key of ["fontFamily", "fontSize", "fontWeight", "fontStyle", "letterSpacing", "fontKerning", "fontVariantLigatures", "tabSize"]) measure.style[key] = textStyle[key];
     const source = correctionText.value.trim() ? correctionText.value : correctionText.placeholder;
-    const longest = Math.max(measure.measureText("4444").width, ...source.split("\n").map((line) => measure.measureText(line).width));
+    measure.textContent = ["4444", ...source.split("\n")].join("\n");
+    if (!measure.isConnected) document.body.append(measure);
+    const longest = measure.getBoundingClientRect().width;
     const modeWidth = correctionModes?.getBoundingClientRect().width || parseFloat(shellStyle.fontSize) * 4;
     const scrollbar = parseFloat(shellStyle.getPropertyValue("--correction-scrollbar-width")) || 16;
-    const width = correctionLines.getBoundingClientRect().width + parseFloat(textStyle.paddingLeft) + longest + 8 + modeWidth + scrollbar + 2;
+    const width = correctionLines.getBoundingClientRect().width + parseFloat(textStyle.paddingLeft) + longest + 4 + modeWidth + scrollbar + 2;
     const limit = workspace.clientWidth * 0.45;
     workspace.style.setProperty("--a10-correction-width", `${Math.ceil(Math.min(width, limit))}px`);
   }

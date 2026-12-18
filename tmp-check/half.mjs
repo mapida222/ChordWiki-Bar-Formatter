@@ -48,9 +48,11 @@ for (const [w, h, dpr] of [[960, 920, 1], [768, 720, 1.25]]) {
   // A longer value widens 03.
   const longer = (await page.inputValue("#correction-text")).split("\n"); longer[10] = "4/^3^3^2/44s4@4x";
   await page.fill("#correction-text", longer.join("\n")); await page.waitForTimeout(600);
-  console.log("FIT-LONG", w, await page.evaluate(() => Math.round(document.querySelector("#correction-shell").getBoundingClientRect().width)));
+  console.log("FIT-LONG", w, await page.evaluate(() => { const t = document.querySelector("#correction-text"); return JSON.stringify({ shell: Math.round(document.querySelector("#correction-shell").getBoundingClientRect().width), scrollW: t.scrollWidth, clientW: t.clientWidth }); }));
   await page.mouse.move(5, 5); await page.waitForTimeout(200);
   await page.screenshot({ path: `${OUT}/w${w}-4-long-value.png` });
+  const sb = await page.locator("#correction-shell").boundingBox();
+  await page.screenshot({ path: `${OUT}/w${w}-6-column-zoom.png`, clip: { x: sb.x - 4, y: sb.y - 4, width: sb.width + 60, height: Math.min(sb.height, 420) } });
   const tags = await page.evaluate(() => [...document.querySelectorAll("#correction-modes .correction-mode-row")].map((r) => r.dataset.a10Tag || "-").join(","));
   console.log("BOXES", w, JSON.stringify(boxes), tags);
   await context.close();

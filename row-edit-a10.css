@@ -30,20 +30,24 @@ html.row-edit-a10[data-theme="dark"] { --a10-check-text: #f2c66d; --a10-check-bg
   html.row-edit-a10 .output-card > .editor-column-resize-edge { display: none; }
   html.row-edit-a10 .correction-card .editor-shell {
     /* Room for one tag (the switch takes the tag's place on the current row). */
-    --correction-mode-width: calc(4em + 10px);
+    --correction-mode-width: calc(3.7em + 6px);
     grid-template-columns: max-content minmax(0, 1fr) var(--correction-mode-width) var(--correction-scrollbar-width);
     border-color: var(--line); border-right: 1px solid var(--line); border-radius: 8px 0 0 8px;
   }
   html.row-edit-a10 .output-card .editor-shell { position: relative; border-color: var(--line); border-left: 0; border-radius: 0 8px 8px 0; }
-  html.row-edit-a10 .correction-card .editor-shell > .line-numbers { grid-column: 1; min-width: 2.4em; padding-inline: 8px 8px; border-right: 0; background: transparent; text-align: right; }
+  html.row-edit-a10 .correction-card .editor-shell > .line-numbers { grid-column: 1; min-width: 2em; padding-inline: 4px 6px; border-right: 0; background: transparent; text-align: right; }
   html.row-edit-a10 .correction-card .editor-text-layer { grid-column: 2 / -1; }
+  /* The value starts close to the row number and needs room on the right
+     only for the tag column; the textarea's own scrollbar is the last column. */
+  html.row-edit-a10 .correction-card .editor-text-layer textarea,
+  html.row-edit-a10 .correction-card .editor-highlight { padding-left: 8px; padding-right: calc(var(--correction-mode-width) + 4px); }
   html.row-edit-a10 .correction-modes { grid-column: 3; background: transparent; }
   /* Column headings: a filled band with plain dark text, so the table reads
      as one frame with clear headings. */
   html.row-edit-a10 .correction-column-headings,
   html.row-edit-a10 .output-column-headings { color: var(--text); background: color-mix(in srgb, var(--panel) 78%, var(--focus)); border-bottom-color: color-mix(in srgb, var(--line) 60%, var(--focus)); font-weight: 800; letter-spacing: .04em; }
   html.row-edit-a10 .correction-column-headings span:first-child { grid-column: 1; }
-  html.row-edit-a10 .correction-column-headings span:nth-child(2) { grid-column: 2; justify-items: start; padding-left: 14px; border-left: 0; }
+  html.row-edit-a10 .correction-column-headings span:nth-child(2) { grid-column: 2; justify-items: start; padding-left: 8px; border-left: 0; }
   html.row-edit-a10 .correction-column-headings span:last-child { grid-column: 3 / -1; }
   /* 04 shares the row numbers of 03. */
   html.row-edit-a10 #output-lines,
@@ -63,10 +67,10 @@ html.row-edit-a10[data-theme="dark"] { --a10-check-text: #f2c66d; --a10-check-bg
      and on hover, so the column stays quiet. */
   /* Tags sit at the right edge of 03 and share one width (that of 直接編集).
      On the current row and on hover the switch takes the tag's place. */
-  html.row-edit-a10 .correction-modes > div.correction-mode-row { display: flex; align-items: center; justify-content: flex-end; gap: 6px; padding-right: 4px; background: transparent; font-size: .8em; line-height: 1; }
-  html.row-edit-a10 .a10-tag { order: 1; box-sizing: border-box; display: inline-block; width: 5em; padding: 3px 0; text-align: center; border-radius: 4px; color: var(--a10-tag-text); background: var(--a10-tag-bg); font-weight: 500; letter-spacing: .02em; white-space: nowrap; }
+  html.row-edit-a10 .correction-modes > div.correction-mode-row { display: flex; align-items: center; justify-content: flex-end; gap: 6px; padding-right: 2px; background: transparent; font-size: .8em; line-height: 1; }
+  html.row-edit-a10 .a10-tag { order: 1; box-sizing: border-box; display: inline-block; width: 4.6em; padding: 3px 0; text-align: center; border-radius: 4px; color: var(--a10-tag-text); background: var(--a10-tag-bg); font-weight: 500; letter-spacing: .02em; white-space: nowrap; }
   html.row-edit-a10 .correction-mode-row[data-a10-tag="check"] .a10-tag { color: var(--a10-check-text); background: var(--a10-check-bg); }
-  html.row-edit-a10 .a10-switch { display: none; box-sizing: border-box; width: 5em; padding: 2px 0; border: 1px solid color-mix(in srgb, var(--line) 70%, var(--muted)); border-radius: 999px; color: var(--muted); background: var(--panel); cursor: pointer; font: 500 1em/1.1 var(--sans); white-space: nowrap; }
+  html.row-edit-a10 .a10-switch { display: none; box-sizing: border-box; width: 4.6em; padding: 2px 0; border: 1px solid color-mix(in srgb, var(--line) 70%, var(--muted)); border-radius: 999px; color: var(--muted); background: var(--panel); cursor: pointer; font: 500 1em/1.1 var(--sans); white-space: nowrap; }
   html.row-edit-a10 .correction-mode-row:hover .a10-switch,
   html.row-edit-a10 .correction-mode-row.a10-current .a10-switch,
   html.row-edit-a10 .a10-switch:focus-visible { display: inline-block; }
