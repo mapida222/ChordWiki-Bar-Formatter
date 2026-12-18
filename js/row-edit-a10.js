@@ -20,6 +20,8 @@
   const outputTitle = $(".output-card .compact-editor-title label");
   const outputHeading = $(".output-card .editor-heading");
   const outputTools = $(".output-card .editor-heading .editor-tools");
+  const correctionText = $("#correction-text");
+  const workspace = $(".workspace");
   if (!state || !correctionShell || !correctionLines || !correctionGrid || !outputCard || !outputShell || !output || !historyActions || !outputHeading || !outputTools) return;
 
   document.documentElement.classList.add("row-edit-a10");
@@ -106,11 +108,35 @@
     });
   }
   function render() {
+    scheduleFit();
     rows = state.rows();
     renderCounts();
     markRows(correctionLines, ":scope > span:not(.line-number-spacer)");
     markRows(correctionGrid, ":scope > .correction-grid-row:not(.correction-grid-spacer)");
     renderOutputRows();
+  }
+  // 03 is only as wide as its longest value plus the tag column, so the
+  // 04 text starts as far left as it can. The longest line is measured in
+  // the textarea's own font; with no values yet the placeholder is used.
+  const measure = document.createElement("canvas").getContext("2d");
+  let fitFrame = 0;
+  function fitCorrectionWidth() {
+    fitFrame = 0;
+    if (!workspace || !correctionText) return;
+    if (!wide.matches) { workspace.style.removeProperty("--a10-correction-width"); return; }
+    const textStyle = getComputedStyle(correctionText);
+    const shellStyle = getComputedStyle(correctionShell);
+    measure.font = `${textStyle.fontWeight} ${textStyle.fontSize} ${textStyle.fontFamily}`;
+    const source = correctionText.value.trim() ? correctionText.value : correctionText.placeholder;
+    const longest = Math.max(measure.measureText("4444").width, ...source.split("\n").map((line) => measure.measureText(line).width));
+    const modeWidth = parseFloat(shellStyle.fontSize) * 7.4;
+    const scrollbar = parseFloat(shellStyle.getPropertyValue("--correction-scrollbar-width")) || 16;
+    const width = correctionLines.getBoundingClientRect().width + parseFloat(textStyle.paddingLeft) + longest + 12 + modeWidth + scrollbar + 2;
+    const limit = workspace.clientWidth * 0.45;
+    workspace.style.setProperty("--a10-correction-width", `${Math.ceil(Math.min(width, limit))}px`);
+  }
+  function scheduleFit() {
+    if (!fitFrame) fitFrame = requestAnimationFrame(fitCorrectionWidth);
   }
   function syncOutputScroll() {
     outputShell.style.setProperty("--a10-output-scroll-top", `${output.scrollTop}px`);
@@ -123,6 +149,8 @@
     render();
   });
   output.addEventListener("scroll", syncOutputScroll, { passive: true });
+  correctionText?.addEventListener("input", scheduleFit);
+  window.addEventListener("resize", scheduleFit);
   document.addEventListener("cbf:row-states", render);
   wide.addEventListener?.("change", () => {
     applyPlacement();
@@ -132,6 +160,7 @@
   // mode column redraw that follows sends cbf:row-states, but a redraw
   // without it (for example a resize) must not drop the filter shading.
   new MutationObserver(() => {
+    scheduleFit();
     markRows(correctionLines, ":scope > span:not(.line-number-spacer)");
     markRows(correctionGrid, ":scope > .correction-grid-row:not(.correction-grid-spacer)");
   }).observe(correctionLines, { childList: true });

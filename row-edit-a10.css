@@ -9,7 +9,8 @@ html.row-edit-a10[data-theme="dark"] { --a10-check-text: #f2c66d; --a10-check-bg
   html.row-edit-a10 .correction-card > .editor-heading,
   html.row-edit-a10 .correction-card > .correction-context-bar,
   html.row-edit-a10 .correction-card::after { display: none; }
-  /* 03 only needs room for short values, so it keeps a narrow fixed width and
+  /* 03 only needs room for short values: row-edit-a10.js sets the width to
+     the longest value plus the tag column (this is the starting value), and
      the 04 text starts right after it. 04 spans both columns, but its heading
      and settings stay in the right column, so the space above 03 stays free
      for 02 when 02 opens downward. */
@@ -57,8 +58,10 @@ html.row-edit-a10[data-theme="dark"] { --a10-check-text: #f2c66d; --a10-check-bg
   /* Each row: only a row that does not follow 自動 shows a small tag
      (要確認 in yellow). The 原文／自動 switch shows only on the current row
      and on hover, so the column stays quiet. */
-  html.row-edit-a10 .correction-modes > div.correction-mode-row { display: flex; align-items: center; justify-content: center; gap: 6px; background: transparent; font-size: .8em; line-height: 1; }
-  html.row-edit-a10 .a10-tag { display: inline-block; padding: 3px 5px; border-radius: 4px; color: var(--a10-tag-text); background: var(--a10-tag-bg); font-weight: 500; letter-spacing: .02em; white-space: nowrap; }
+  /* Tags sit at the right edge of 03 and share one width (that of 直接編集);
+     the switch, when shown, sits to their left. */
+  html.row-edit-a10 .correction-modes > div.correction-mode-row { display: flex; align-items: center; justify-content: flex-end; gap: 6px; padding-right: 4px; background: transparent; font-size: .8em; line-height: 1; }
+  html.row-edit-a10 .a10-tag { order: 1; box-sizing: border-box; display: inline-block; width: 5em; padding: 3px 0; text-align: center; border-radius: 4px; color: var(--a10-tag-text); background: var(--a10-tag-bg); font-weight: 500; letter-spacing: .02em; white-space: nowrap; }
   html.row-edit-a10 .correction-mode-row[data-a10-tag="check"] .a10-tag { color: var(--a10-check-text); background: var(--a10-check-bg); }
   html.row-edit-a10 .a10-switch { display: none; padding: 2px 6px; border: 1px solid color-mix(in srgb, var(--line) 70%, var(--muted)); border-radius: 999px; color: var(--muted); background: var(--panel); cursor: pointer; font: 500 1em/1.1 var(--sans); white-space: nowrap; }
   html.row-edit-a10 .correction-mode-row:hover .a10-switch,
