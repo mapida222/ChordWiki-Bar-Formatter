@@ -115,7 +115,7 @@ html.row-edit-a10[data-theme="dark"] { --a10-check-text: #f2c66d; --a10-check-bg
   html.row-edit-a10 .a10-update-menu > summary:focus-visible { outline: 2px solid var(--focus); outline-offset: 1px; }
   /* The open menu reads as a list: each action is a name with a one-line
      note, so the separate ? help is not needed inside it. */
-  html.row-edit-a10 .a10-update-items { position: absolute; z-index: 20; top: calc(100% + 4px); left: 0; display: grid; gap: 0; width: 17em; padding: 4px; border: 1px solid var(--line); border-radius: 8px; background: var(--panel); box-shadow: 0 6px 18px rgb(0 0 0 / .14); }
+  html.row-edit-a10 .a10-update-items { position: absolute; z-index: 20; top: calc(100% + 4px); right: 0; display: grid; gap: 0; width: 17em; padding: 4px; border: 1px solid var(--line); border-radius: 8px; background: var(--panel); box-shadow: 0 6px 18px rgb(0 0 0 / .14); }
   html.row-edit-a10 .a10-update-items .context-help { display: none; }
   html.row-edit-a10 .a10-update-items button:not(.context-help-button) { display: grid; gap: 3px; width: 100%; min-height: 0; padding: 8px 10px; border: 0; border-radius: 6px; color: var(--text); background: transparent; text-align: left; white-space: normal; cursor: pointer; }
   html.row-edit-a10 .a10-update-items button:not(.context-help-button) + button { border-top: 1px solid color-mix(in srgb, var(--line) 70%, transparent); border-radius: 0 0 6px 6px; }
