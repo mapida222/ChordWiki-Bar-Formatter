@@ -97,7 +97,8 @@
     hyphenValue.textContent = (hyphenChoice.selectedOptions[0]?.textContent || "").replace(/（[^）]*）/g, "").trim();
     hyphenMenu.dataset.choice = choice;
     const counts = (hyphenTargets?.value || "").split(/[,、\s]+/).filter(Boolean).sort((a, b) => Number(b) - Number(a));
-    hyphenHint.textContent = choice === "meter" && counts.length ? `今の拍子では ${counts.join(" と ")} 個続くハイフンを消します。` : "";
+    hyphenHint.textContent = choice === "meter" && counts.length ? `今の拍子では ${counts.join(" と ")} のハイフンを消します。`
+      : choice === "custom" ? "消すハイフンの数を入れます（複数はカンマ区切り。例：4,8）。" : "";
   }
   hyphenChoice.addEventListener("change", () => {
     const choice = hyphenChoice.value;
