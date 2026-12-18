@@ -1,0 +1,23 @@
+// Temporary capture for ROW-042 (A-10, PR #127): the heading with 表示設定▼ opened. Removed after the check. Synthetic data only.
+import { chromium } from "playwright-core";
+import fs from "node:fs";
+const OUT = process.env.OUT_DIR || "shots";
+fs.mkdirSync(OUT, { recursive: true });
+const browser = await chromium.launch({ executablePath: "/usr/bin/google-chrome" });
+const synthetic = ["{title:合成データの曲}", "{key:C}", "[C]あさのひかり[G]まどをあけて[Am]かぜがはいる[F]しずかなへや", "[F]ゆっくり[G]あるいて[C]いこう", "[Am]とおくの[Em]まちまで[F]つづく[G]みち"].join("\n");
+const errors = [];
+const context = await browser.newContext({ viewport: { width: 960, height: 920 }, deviceScaleFactor: 2 });
+await context.route(/googletagmanager|googlesyndication|google-analytics|doubleclick/, (r) => r.abort());
+const page = await context.newPage();
+page.on("pageerror", (e) => errors.push(String(e)));
+await page.goto("http://127.0.0.1:4173/?rowEditA10=1", { waitUntil: "load" });
+await page.waitForFunction(() => document.documentElement.classList.contains("row-edit-a10"));
+await page.fill("#input-text", synthetic);
+await page.waitForFunction(() => document.querySelector("#output-text").value.includes("合成データの曲"));
+await page.waitForTimeout(900);
+await page.evaluate(() => { const r = document.querySelector(".output-card").getBoundingClientRect(); window.scrollTo(0, window.scrollY + r.top - 8); });
+await page.click("#output-settings-toggle"); await page.waitForTimeout(400);
+await page.mouse.move(5, 5); await page.waitForTimeout(200);
+await page.screenshot({ path: `${OUT}/1-960-settings-open.png`, clip: { x: 0, y: 0, width: 960, height: 520 } });
+console.log("ERRORS", JSON.stringify(errors));
+await browser.close();
