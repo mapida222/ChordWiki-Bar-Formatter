@@ -66,5 +66,10 @@ assert(app.includes('a10-current'), "app marks the current row for the switch");
 assert(script.includes("filterGroup.hidden = !counts.own && !counts.check"), "the filter hides while every row follows 自動");
 assert(!script.includes("a10-filter-label") && !script.includes("03＋04"), "no extra labels in the shared heading");
 assert(script.includes("settingsToggle?.click()"), "the 04 settings start closed on PC");
+// Tags (2026-12-19): at the right edge of 03, all one width, switch to their left.
+assert(css.includes("justify-content: flex-end") && css.includes(".a10-tag { order: 1; box-sizing: border-box; display: inline-block; width: 5em;"), "tags sit at the right edge with one width");
+// Width (2026-12-19): 03 fits the longest value plus the tag column, capped at 45% of the page.
+assert(script.includes("function fitCorrectionWidth()") && script.includes('workspace.style.setProperty("--a10-correction-width"'), "03 width follows the longest value");
+assert(script.includes("correctionText.placeholder") && script.includes("workspace.clientWidth * 0.45"), "an empty 03 fits the placeholder and a long value cannot take over the page");
 
 console.log("PASS: ROW-042 A-10 one-table row editing prototype");
