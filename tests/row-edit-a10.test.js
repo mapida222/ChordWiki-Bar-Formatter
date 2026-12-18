@@ -68,6 +68,11 @@ assert(!script.includes("a10-filter-label") && !script.includes("03＋04"), "no 
 assert(script.includes("settingsToggle?.click()"), "the 04 settings start closed on PC");
 // Tags (2026-12-19): at the right edge of 03, all one width, switch to their left.
 assert(css.includes("justify-content: flex-end") && css.includes(".a10-tag { order: 1; box-sizing: border-box; display: inline-block; width: 5em;"), "tags sit at the right edge with one width");
+// 2026-12-19: the switch takes the tag's place, headings get a filled band, and the rebuild actions share one 更新▼ menu.
+assert(css.includes("--correction-mode-width: calc(4em + 10px);") && css.includes(".correction-mode-row.a10-current .a10-tag"), "the switch takes the tag's place on the current row");
+assert(css.includes("html.row-edit-a10 .output-column-headings { color: var(--text); background: color-mix("), "the column headings have a filled band");
+assert(script.includes('updateMenu.className = "a10-update-menu"') && script.includes("menuHome.forEach(({ node }) => updateItems.append(node))") && script.includes("updateMenu.remove()"), "この行を更新 and 変換後から復元 share one menu on PC and go back on narrow screens");
+assert(script.includes('undoButton.textContent = "↶"') && script.includes("originalUndoText"), "undo and redo become icon buttons on PC only");
 // Width (2026-12-19): 03 fits the longest value plus the tag column, capped at 45% of the page.
 assert(script.includes("function fitCorrectionWidth()") && script.includes('workspace.style.setProperty("--a10-correction-width"'), "03 width follows the longest value");
 assert(script.includes("correctionText.placeholder") && script.includes("workspace.clientWidth * 0.45"), "an empty 03 fits the placeholder and a long value cannot take over the page");
