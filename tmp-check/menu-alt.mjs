@@ -26,13 +26,13 @@ const variants = {
   },
   "3-b-two-buttons": {
     css: `
-      html.row-edit-a10 .a10-update-items { width: 23em; grid-template-columns: 1fr 1fr; gap: 8px; padding: 10px; }
+      html.row-edit-a10 .a10-update-items { width: 25em; grid-template-columns: 1fr 1fr; gap: 8px; padding: 10px; }
       .alt-head { grid-column: 1 / -1; font-weight: 700; font-size: .8rem; }
       .alt-foot { grid-column: 1 / -1; color: #6b5200; background: #fff4c2; border-radius: 6px; padding: 5px 8px; font-size: .68rem; line-height: 1.45; }
       html.row-edit-a10 .a10-update-items button:not(.context-help-button),
       html.row-edit-a10 .a10-update-items button:not(.context-help-button) + button { gap: 4px; padding: 10px 8px; border: 1px solid var(--line); border-radius: 8px; text-align: center; justify-items: center; }
       html.row-edit-a10 .a10-update-items #correction-rebuild-all { border-color: #e0b100; }
-      .alt-big { font-weight: 700; font-size: .82rem; }
+      .alt-big { font-weight: 700; font-size: .8rem; white-space: nowrap; }
       .alt-sub { color: var(--muted); font-size: .68rem; line-height: 1.4; }`,
     refresh: '<span class="alt-big">↻ この行を更新</span><span class="alt-sub">現在位置と同じ変換後の1行を読み取る</span>',
     rebuild: '<span class="alt-big">↻ 変換後から行修正を復元</span><span class="alt-sub">変換後の全行から推論し直す</span>',
