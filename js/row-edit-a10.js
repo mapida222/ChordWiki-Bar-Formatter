@@ -75,16 +75,41 @@
   const editGuidance = $(".output-edit-guidance");
   const copyButton = $("#copy-output");
   // Inside その他▼ the hyphen setting is one line with its current choice;
-  // the line opens the full controls (mode, count, 初期設定値を使う and ?).
+  // the line opens the controls. Here the choices read 省略しない / 拍子合わせ /
+  // カスタム / できるだけ省略 / すべて省略: 拍子合わせ is the existing 指定数だけ省略
+  // with 初期設定値を使う on (4/4 → 8と4, 6/8 → 6と3), カスタム the same with it off
+  // and the count typed in. The app's own select and checkbox stay the source.
   const removalControls = $("#output-settings-mobile .removal-controls");
   const hyphenMode = $("#lyric-hyphen-mode");
+  const hyphenTargets = $("#hyphen-removal-targets");
+  const hyphenLinked = $("#hyphen-removal-linked");
   const hyphenMenu = document.createElement("details");
   hyphenMenu.className = "a10-hyphen-menu";
-  hyphenMenu.innerHTML = '<summary>歌詞行のハイフン：<span class="a10-hyphen-value"></span></summary>';
+  hyphenMenu.innerHTML = '<summary>歌詞行のハイフン：<span class="a10-hyphen-value"></span></summary><div class="a10-hyphen-panel"><select class="a10-hyphen-choice" aria-label="歌詞行のハイフン"><option value="show">省略しない</option><option value="meter">拍子合わせ（おすすめ）</option><option value="custom">カスタム</option><option value="minimize">できるだけ省略</option><option value="all">すべて省略</option></select><p class="a10-hyphen-hint"></p></div>';
   const hyphenValue = hyphenMenu.querySelector(".a10-hyphen-value");
+  const hyphenPanel = hyphenMenu.querySelector(".a10-hyphen-panel");
+  const hyphenChoice = hyphenMenu.querySelector(".a10-hyphen-choice");
+  const hyphenHint = hyphenMenu.querySelector(".a10-hyphen-hint");
+  const currentHyphenChoice = () => hyphenMode?.value === "target" ? (hyphenLinked?.checked ? "meter" : "custom") : (hyphenMode?.value || "target");
   function showHyphenChoice() {
-    hyphenValue.textContent = (hyphenMode?.selectedOptions[0]?.textContent || "").replace(/（[^）]*）/g, "").trim();
+    const choice = currentHyphenChoice();
+    hyphenChoice.value = choice;
+    hyphenValue.textContent = (hyphenChoice.selectedOptions[0]?.textContent || "").replace(/（[^）]*）/g, "").trim();
+    hyphenMenu.dataset.choice = choice;
+    const counts = (hyphenTargets?.value || "").split(/[,、\s]+/).filter(Boolean).sort((a, b) => Number(b) - Number(a));
+    hyphenHint.textContent = choice === "meter" && counts.length ? `今の拍子では ${counts.join(" と ")} 個続くハイフンを消します。` : "";
   }
+  hyphenChoice.addEventListener("change", () => {
+    const choice = hyphenChoice.value;
+    const mode = choice === "meter" || choice === "custom" ? "target" : choice;
+    if (hyphenMode && hyphenMode.value !== mode) { hyphenMode.value = mode; hyphenMode.dispatchEvent(new Event("change", { bubbles: true })); }
+    if (mode === "target" && hyphenLinked && hyphenLinked.checked !== (choice === "meter")) {
+      hyphenLinked.checked = choice === "meter";
+      hyphenLinked.dispatchEvent(new Event("change", { bubbles: true }));
+    }
+    showHyphenChoice();
+    if (choice === "custom") hyphenTargets?.focus();
+  });
   removalControls?.addEventListener("change", showHyphenChoice);
   removalControls?.addEventListener("input", showHyphenChoice);
   updateMenu.addEventListener("toggle", showHyphenChoice);
@@ -112,7 +137,7 @@
       outputTools.insertBefore(updateMenu, copyButton && copyButton.parentElement === outputTools ? copyButton : null);
       [rebuildButton, historyHelp].filter(Boolean).forEach((node) => updateItems.insertBefore(node, settingsSection));
       [settingsRow, editGuidance].filter(Boolean).forEach((node) => updateItems.append(node));
-      if (settingsRow && removalControls) { settingsRow.append(hyphenMenu); hyphenMenu.append(removalControls); }
+      if (settingsRow && removalControls) { settingsRow.append(hyphenMenu); hyphenPanel.insertBefore(removalControls, hyphenHint); }
       showHyphenChoice();
     } else {
       if (outputTitle) outputTitle.innerHTML = originalTitle;

@@ -80,7 +80,10 @@ assert(script.includes('<div class="a10-menu-section">表示設定</div>') && sc
 assert(script.includes("const menuHome = [refreshButton, rebuildButton, historyHelp, settingsRow, removalControls, editGuidance]") && script.includes("hyphenMenu.remove()"), "every moved node goes back on narrow screens");
 // 2026-12-19: the sample's plain list. その他▼ sits right of the counts; the hyphen line shows its choice and opens the full controls.
 assert(script.includes("outputTools.insertBefore(updateMenu, copyButton") && script.includes('<summary>歌詞行のハイフン：<span class="a10-hyphen-value"></span></summary>') && script.includes("function showHyphenChoice()"), "その他▼ after the counts and a one-line hyphen setting that opens");
-assert(css.includes(".a10-hyphen-menu .removal-controls {") && css.includes(".a10-hyphen-menu .removal-label-with-help > label { display: none; }"), "the opened hyphen controls drop the repeated label but keep ?");
+assert(css.includes(".a10-hyphen-panel .removal-controls { display: contents; }") && css.includes(".a10-hyphen-panel .removal-label-with-help > label { display: none; }"), "the opened hyphen controls drop the repeated label but keep ?");
+// 2026-12-19: hyphen choices read 拍子合わせ (指定数だけ省略 + 初期設定値を使う) and カスタム (typed count); only カスタム shows the count box.
+assert(script.includes('<option value="meter">拍子合わせ（おすすめ）</option><option value="custom">カスタム</option>') && script.includes('hyphenMode?.value === "target" ? (hyphenLinked?.checked ? "meter" : "custom")'), "拍子合わせ and カスタム map onto the app's own mode and checkbox");
+assert(css.includes('.a10-hyphen-menu:not([data-choice="custom"]) .removal-controls > input[type="text"] { display: none; }') && script.includes("今の拍子では"), "the count box shows for カスタム only and 拍子合わせ explains what it removes");
 assert(script.includes('undoButton.textContent = "↶"') && script.includes("originalUndoText"), "undo and redo become icon buttons on PC only");
 // Width (2026-12-19): 03 fits the longest value plus the tag column, capped at 45% of the page.
 assert(script.includes("function fitCorrectionWidth()") && script.includes('workspace.style.setProperty("--a10-correction-width"'), "03 width follows the longest value");
