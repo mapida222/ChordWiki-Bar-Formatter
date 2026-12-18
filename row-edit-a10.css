@@ -108,15 +108,17 @@ html.row-edit-a10[data-theme="dark"] { --a10-check-text: #f2c66d; --a10-check-bg
   html.row-edit-a10 .output-card .correction-history-actions .correction-rebuild-button { grid-column: auto; }
   html.row-edit-a10 #correction-undo,
   html.row-edit-a10 #correction-redo { min-width: 32px; padding-inline: 6px; font-size: .9rem; }
-  /* 更新▼: この行を更新 and 変換後から復元 (with their help) in one menu. */
+  /* その他▼: 変換後から行修正を復元 and the 04 display settings in one menu;
+     この行を更新 stays outside as a plain button. */
   html.row-edit-a10 .a10-update-menu { position: relative; }
   html.row-edit-a10 .a10-update-menu > summary { display: inline-flex; align-items: center; min-height: 28px; padding: 3px 10px; border: 1px solid var(--line); border-radius: 7px; background: var(--panel); cursor: pointer; font-weight: 500; font-size: .7rem; list-style: none; white-space: nowrap; }
   html.row-edit-a10 .a10-update-menu > summary::-webkit-details-marker { display: none; }
   html.row-edit-a10 .a10-update-menu > summary:focus-visible { outline: 2px solid var(--focus); outline-offset: 1px; }
-  /* The open menu reads as a list: each action is a name with a one-line
-     note, so the separate ? help is not needed inside it. */
-  html.row-edit-a10 .a10-update-items { position: absolute; z-index: 20; top: calc(100% + 4px); right: 0; display: grid; gap: 0; width: 17em; padding: 4px; border: 1px solid var(--line); border-radius: 8px; background: var(--panel); box-shadow: 0 6px 18px rgb(0 0 0 / .14); }
-  html.row-edit-a10 .a10-update-items .context-help { display: none; }
+  /* The open menu reads as a list: the rebuild action is a name with a
+     one-line note (so its separate ? help is not needed), then the display
+     settings under their own small heading. */
+  html.row-edit-a10 .a10-update-items { position: absolute; z-index: 20; top: calc(100% + 4px); right: 0; display: grid; gap: 0; width: 22em; padding: 4px; border: 1px solid var(--line); border-radius: 8px; background: var(--panel); box-shadow: 0 6px 18px rgb(0 0 0 / .14); }
+  html.row-edit-a10 .a10-update-items > .context-help { display: none; }
   html.row-edit-a10 .a10-update-items button:not(.context-help-button) { display: grid; gap: 3px; width: 100%; min-height: 0; padding: 8px 10px; border: 0; border-radius: 6px; color: var(--text); background: transparent; text-align: left; white-space: normal; cursor: pointer; }
   html.row-edit-a10 .a10-update-items button:not(.context-help-button) + button { border-top: 1px solid color-mix(in srgb, var(--line) 70%, transparent); border-radius: 0 0 6px 6px; }
   html.row-edit-a10 .a10-update-items button:not(.context-help-button):hover,
@@ -124,10 +126,21 @@ html.row-edit-a10[data-theme="dark"] { --a10-check-text: #f2c66d; --a10-check-bg
   html.row-edit-a10 .a10-item-label { font-weight: 700; font-size: .82rem; line-height: 1.3; }
   html.row-edit-a10 .a10-item-note { color: var(--muted); font-weight: 400; font-size: .7rem; line-height: 1.45; }
 
-  /* Settings as small rounded tags on one line. */
-  /* The settings start closed here (表示設定▼ opens them); the edit hint
-     shows together with them. */
-  html.row-edit-a10 .output-settings-mobile:not([open]) + .output-edit-guidance { display: none; }
+  html.row-edit-a10 .a10-menu-section { margin: 4px 0 0; padding: 8px 10px 4px; border-top: 1px solid color-mix(in srgb, var(--line) 70%, transparent); color: var(--muted); font-weight: 700; font-size: .68rem; }
+  html.row-edit-a10 .a10-update-items .output-settings-row { grid-template-columns: minmax(0, 1fr); gap: 8px; padding: 2px 10px 8px; }
+  html.row-edit-a10 .a10-update-items .output-quick-settings { display: grid; justify-items: start; gap: 6px; font-size: .75rem; }
+  html.row-edit-a10 .a10-update-items .output-quick-settings > label,
+  html.row-edit-a10 .a10-update-items .removal-controls { padding: 0; border: 0; border-radius: 0; background: transparent; }
+  html.row-edit-a10 .a10-update-items .removal-controls { grid-template-columns: minmax(0, 1fr) 5em; gap: 4px 6px; font-size: .72rem; }
+  html.row-edit-a10 .a10-update-items .removal-controls > .removal-label-with-help,
+  html.row-edit-a10 .a10-update-items .removal-controls > .removal-linked-setting { grid-column: 1 / -1; grid-row: auto; }
+  html.row-edit-a10 .a10-update-items .removal-controls > select { grid-column: 1; grid-row: auto; }
+  html.row-edit-a10 .a10-update-items .removal-controls > input[type="text"] { grid-column: 2; grid-row: auto; }
+  html.row-edit-a10 .a10-update-items .output-edit-guidance { margin: 0; padding: 6px 10px 6px; border-top: 1px solid color-mix(in srgb, var(--line) 70%, transparent); }
+  /* The settings live in その他▼ here, so the 04 toggle and its empty box hide. */
+  html.row-edit-a10 #output-settings-toggle,
+  html.row-edit-a10 .output-card > .output-settings-mobile { display: none; }
+  /* Settings as small rounded tags on one line (narrow layout keeps them). */
   html.row-edit-a10 .output-settings-mobile { margin: 0 0 6px; padding: 0; border: 0; background: transparent; }
   html.row-edit-a10 .output-quick-settings > label,
   html.row-edit-a10 .removal-controls { padding: 2px 10px; border: 1px solid var(--line); border-radius: 999px; background: color-mix(in srgb, var(--panel) 96%, var(--line)); }
