@@ -40,8 +40,8 @@ for (const name of variants) {
       menu.classList.add("alt-hide"); toggle.classList.add("alt-hide");
       const c = document.querySelector(".correction-column-headings span:nth-child(2)");
       c.style.display = "flex"; c.style.alignItems = "center"; c.style.gap = "6px"; c.append(btn("↻▼", "small"));
-      const o = document.querySelector(".output-column-headings span:last-child");
-      o.style.display = "flex"; o.style.alignItems = "center"; const g = document.createElement("span"); g.className = "alt-band-btns"; g.append(btn("表示設定▼", "small")); o.append(g);
+      const band = document.querySelector(".output-column-headings"); band.style.position = "relative";
+      const g = document.createElement("div"); g.style.cssText = "position:absolute; z-index:5; right:110px; top:50%; transform:translateY(-50%);"; g.append(btn("表示設定▼", "small")); band.append(g);
     }
     if (name === "3-main-out") {
       menu.classList.add("alt-hide"); toggle.classList.add("alt-hide");
