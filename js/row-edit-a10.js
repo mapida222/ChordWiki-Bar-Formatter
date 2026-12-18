@@ -21,6 +21,11 @@
   const outputHeading = $(".output-card .editor-heading");
   const outputTools = $(".output-card .editor-heading .editor-tools");
   const correctionText = $("#correction-text");
+  const correctionModes = $("#correction-modes");
+  const undoButton = $("#correction-undo");
+  const redoButton = $("#correction-redo");
+  const refreshButton = $("#correction-refresh-line");
+  const historyHelp = historyActions.querySelector(".context-help");
   const workspace = $(".workspace");
   if (!state || !correctionShell || !correctionLines || !correctionGrid || !outputCard || !outputShell || !output || !historyActions || !outputHeading || !outputTools) return;
 
@@ -54,6 +59,22 @@
   const actionsHome = { parent: historyActions.parentElement, next: historyActions.nextSibling };
   const originalTitle = outputTitle?.innerHTML || "";
   const originalRebuildText = rebuildButton?.textContent || "";
+  const originalUndoText = undoButton?.textContent || "";
+  const originalRedoText = redoButton?.textContent || "";
+
+  // The two rebuild actions and their help go into one 「更新▼」 menu, so the
+  // shared heading keeps only ↶ ↷, 更新▼, the counts, 表示設定 and copy.
+  const updateMenu = document.createElement("details");
+  updateMenu.className = "a10-update-menu";
+  updateMenu.innerHTML = '<summary title="この行を更新／変換後から復元">↻ 更新▼</summary><div class="a10-update-items" role="group" aria-label="行修正の更新"></div>';
+  const updateItems = updateMenu.querySelector(".a10-update-items");
+  const menuHome = [refreshButton, rebuildButton, historyHelp].filter(Boolean).map((node) => ({ node, parent: node.parentElement, next: node.nextSibling }));
+  updateItems.addEventListener("click", (event) => {
+    if (event.target.closest("button:not(.context-help-button)")) updateMenu.open = false;
+  });
+  document.addEventListener("click", (event) => {
+    if (updateMenu.open && !updateMenu.contains(event.target)) updateMenu.open = false;
+  });
   const correctionHeadings = [...document.querySelectorAll(".correction-column-headings span")];
   const originalCorrectionHeadings = correctionHeadings.map((span) => span.textContent);
 
@@ -64,10 +85,18 @@
       ["", "修正値", ""].forEach((text, index) => { if (correctionHeadings[index]) correctionHeadings[index].textContent = text; });
       outputHeading.insertBefore(filterGroup, outputTools);
       outputTools.insertBefore(historyActions, outputTools.firstChild);
+      if (undoButton) { undoButton.textContent = "↶"; undoButton.setAttribute("aria-label", "戻す"); }
+      if (redoButton) { redoButton.textContent = "↷"; redoButton.setAttribute("aria-label", "進む"); }
+      historyActions.append(updateMenu);
+      menuHome.forEach(({ node }) => updateItems.append(node));
     } else {
       if (outputTitle) outputTitle.innerHTML = originalTitle;
       if (rebuildButton) rebuildButton.textContent = originalRebuildText;
       correctionHeadings.forEach((span, index) => { span.textContent = originalCorrectionHeadings[index]; });
+      [...menuHome].reverse().forEach(({ node, parent, next }) => parent.insertBefore(node, next && next.parentElement === parent ? next : null));
+      updateMenu.remove();
+      if (undoButton) { undoButton.textContent = originalUndoText; undoButton.removeAttribute("aria-label"); }
+      if (redoButton) { redoButton.textContent = originalRedoText; redoButton.removeAttribute("aria-label"); }
       actionsHome.parent.insertBefore(historyActions, actionsHome.next);
       filterGroup.remove();
     }
@@ -129,9 +158,9 @@
     measure.font = `${textStyle.fontWeight} ${textStyle.fontSize} ${textStyle.fontFamily}`;
     const source = correctionText.value.trim() ? correctionText.value : correctionText.placeholder;
     const longest = Math.max(measure.measureText("4444").width, ...source.split("\n").map((line) => measure.measureText(line).width));
-    const modeWidth = parseFloat(shellStyle.fontSize) * 7.4;
+    const modeWidth = correctionModes?.getBoundingClientRect().width || parseFloat(shellStyle.fontSize) * 4;
     const scrollbar = parseFloat(shellStyle.getPropertyValue("--correction-scrollbar-width")) || 16;
-    const width = correctionLines.getBoundingClientRect().width + parseFloat(textStyle.paddingLeft) + longest + 12 + modeWidth + scrollbar + 2;
+    const width = correctionLines.getBoundingClientRect().width + parseFloat(textStyle.paddingLeft) + longest + 8 + modeWidth + scrollbar + 2;
     const limit = workspace.clientWidth * 0.45;
     workspace.style.setProperty("--a10-correction-width", `${Math.ceil(Math.min(width, limit))}px`);
   }
