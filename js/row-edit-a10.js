@@ -78,15 +78,12 @@
   // the line opens the full controls (mode, count, 初期設定値を使う and ?).
   const removalControls = $("#output-settings-mobile .removal-controls");
   const hyphenMode = $("#lyric-hyphen-mode");
-  const hyphenTargets = $("#hyphen-removal-targets");
   const hyphenMenu = document.createElement("details");
   hyphenMenu.className = "a10-hyphen-menu";
   hyphenMenu.innerHTML = '<summary>歌詞行のハイフン：<span class="a10-hyphen-value"></span></summary>';
   const hyphenValue = hyphenMenu.querySelector(".a10-hyphen-value");
   function showHyphenChoice() {
-    const mode = (hyphenMode?.selectedOptions[0]?.textContent || "").replace(/（[^）]*）/g, "").trim();
-    const count = hyphenMode?.value === "target" && hyphenTargets?.value ? `（${hyphenTargets.value}）` : "";
-    hyphenValue.textContent = mode + count;
+    hyphenValue.textContent = (hyphenMode?.selectedOptions[0]?.textContent || "").replace(/（[^）]*）/g, "").trim();
   }
   removalControls?.addEventListener("change", showHyphenChoice);
   removalControls?.addEventListener("input", showHyphenChoice);
