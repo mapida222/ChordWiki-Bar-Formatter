@@ -47,8 +47,8 @@ assert(!/a10-progress|完成（鍵）|未完成/.test(script + css), "no progres
 assert(script.includes('return filter === "all" || category(row) === filter;'), "the count on a filter is the rows it leaves bright");
 assert(app.includes('class="a10-tag"'), "tags wrap their text so the colour fits the word");
 assert(script.includes("行修正・変換後"));
-assert(script.includes("全部の行を読み直す") && script.includes("この行だけ読み直す") && script.includes("originalRefreshText"), "the update menu names each action plainly and narrow screens keep the original labels");
-assert(css.includes(".a10-update-items .context-help { display: none; }") && css.includes(".a10-item-note {"), "the open menu shows a note under each action instead of a separate ? help");
+assert(!script.includes("読み直す") && script.includes("menuItem(originalRebuildText") && script.includes("originalRefreshText"), "the menu uses the existing button texts and narrow screens keep them");
+assert(css.includes(".a10-update-items > .context-help { display: none; }") && css.includes(".a10-item-note {"), "the open menu shows a note under each action instead of a separate ? help");
 assert(css.includes('[data-a10-tag="check"]'), "only needs-check gets its own colour");
 assert(css.includes(".a10-switch {") && css.includes("border: 1px solid"), "the switch is outlined, unlike the filled state tags");
 assert(css.includes("overflow-x: scroll"), "both editors keep matching scroll ranges");
@@ -66,14 +66,18 @@ assert(/\.a10-switch \{ display: none;/.test(css) && css.includes(".correction-m
 assert(app.includes('a10-current'), "app marks the current row for the switch");
 assert(script.includes("filterGroup.hidden = !counts.own && !counts.check"), "the filter hides while every row follows 自動");
 assert(!script.includes("a10-filter-label") && !script.includes("03＋04"), "no extra labels in the shared heading");
-assert(script.includes("settingsToggle?.click()"), "the 04 settings start closed on PC");
+assert(!script.includes("settingsToggle?.click()") && css.includes("html.row-edit-a10 #output-settings-toggle,") && css.includes("html.row-edit-a10 .output-card > .output-settings-mobile { display: none; }"), "on PC the 04 settings toggle hides because the settings live in その他▼");
 // Tags (2026-12-19): at the right edge of 03, all one width, switch to their left.
 assert(css.includes("justify-content: flex-end") && css.includes(".a10-tag { order: 1; box-sizing: border-box; display: inline-block; width: 4.6em;"), "tags sit at the right edge with one width");
 // 2026-12-19: the switch takes the tag's place, headings get a filled band, and the rebuild actions share one 更新▼ menu.
 assert(css.includes("--correction-mode-width: calc(var(--editor-font-size) * 2.45 + 6px);") && css.includes(".correction-mode-row.a10-current .a10-tag"), "the switch takes the tag's place on the current row");
 assert(css.includes(".correction-card .editor-highlight { padding-left: 8px; padding-right: calc(var(--correction-mode-width) + 4px); }") && script.includes("measure.getBoundingClientRect().width"), "the value column is measured in the textarea font and keeps only the tag column on the right");
 assert(css.includes("html.row-edit-a10 .output-column-headings { color: var(--text); background: color-mix("), "the column headings have a filled band");
-assert(script.includes('updateMenu.className = "a10-update-menu"') && script.includes("menuHome.forEach(({ node }) => updateItems.append(node))") && script.includes("updateMenu.remove()"), "the two rebuild actions share one menu on PC and go back on narrow screens");
+assert(script.includes('updateMenu.className = "a10-update-menu"') && script.includes("その他▼") && script.includes("updateMenu.remove()"), "その他▼ exists on PC and goes away on narrow screens");
+// 2026-12-19 (方針3): 「↻ この行を更新」 stays in the heading; 復元 and the 04 display settings go into その他▼.
+assert(script.includes("if (refreshButton) historyActions.append(refreshButton);") && script.includes("updateItems.insertBefore(node, settingsSection)"), "この行を更新 stays outside, 復元 goes inside その他▼");
+assert(script.includes('<div class="a10-menu-section">表示設定</div>') && script.includes("[settingsRow, editGuidance].filter(Boolean).forEach((node) => updateItems.append(node))"), "the display settings and the edit hint move into その他▼");
+assert(script.includes("const menuHome = [refreshButton, rebuildButton, historyHelp, settingsRow, editGuidance]"), "every moved node goes back on narrow screens");
 assert(script.includes('undoButton.textContent = "↶"') && script.includes("originalUndoText"), "undo and redo become icon buttons on PC only");
 // Width (2026-12-19): 03 fits the longest value plus the tag column, capped at 45% of the page.
 assert(script.includes("function fitCorrectionWidth()") && script.includes('workspace.style.setProperty("--a10-correction-width"'), "03 width follows the longest value");

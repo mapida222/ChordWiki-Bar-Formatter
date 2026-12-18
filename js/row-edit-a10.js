@@ -60,18 +60,22 @@
   const originalTitle = outputTitle?.innerHTML || "";
   const originalRebuildText = rebuildButton?.textContent || "";
   const originalRefreshText = refreshButton?.textContent || "";
-  // Inside 「更新▼」 each action reads as a name and a one-line note.
+  // Inside 「その他▼」 the rebuild action reads as its name and a one-line note.
   const menuItem = (label, note) => `<span class="a10-item-label">${label}</span><span class="a10-item-note">${note}</span>`;
   const originalUndoText = undoButton?.textContent || "";
   const originalRedoText = redoButton?.textContent || "";
 
-  // The two rebuild actions and their help go into one 「更新▼」 menu, so the
-  // shared heading keeps only ↶ ↷, 更新▼, the counts, 表示設定 and copy.
+  // The often-used 「この行を更新」 stays in the shared heading. The full
+  // rebuild and the 04 display settings go into one 「その他▼」 menu, so the
+  // heading keeps only ↶ ↷, この行を更新, the counts, その他▼ and copy.
   const updateMenu = document.createElement("details");
   updateMenu.className = "a10-update-menu";
-  updateMenu.innerHTML = '<summary title="この行だけ読み直す／全部の行を読み直す">↻ 更新▼</summary><div class="a10-update-items" role="group" aria-label="行修正の更新"></div>';
+  updateMenu.innerHTML = '<summary title="変換後から行修正を復元・表示設定">その他▼</summary><div class="a10-update-items" role="group" aria-label="行修正の操作と表示設定"><div class="a10-menu-section">表示設定</div></div>';
   const updateItems = updateMenu.querySelector(".a10-update-items");
-  const menuHome = [refreshButton, rebuildButton, historyHelp].filter(Boolean).map((node) => ({ node, parent: node.parentElement, next: node.nextSibling }));
+  const settingsSection = updateMenu.querySelector(".a10-menu-section");
+  const settingsRow = $("#output-settings-mobile .output-settings-row");
+  const editGuidance = $(".output-edit-guidance");
+  const menuHome = [refreshButton, rebuildButton, historyHelp, settingsRow, editGuidance].filter(Boolean).map((node) => ({ node, parent: node.parentElement, next: node.nextSibling }));
   updateItems.addEventListener("click", (event) => {
     if (event.target.closest("button:not(.context-help-button)")) updateMenu.open = false;
   });
@@ -84,15 +88,17 @@
   function applyPlacement() {
     if (wide.matches) {
       if (outputTitle) outputTitle.textContent = "行修正・変換後";
-      if (refreshButton) refreshButton.innerHTML = menuItem("この行だけ読み直す", "今の行の変換後から、修正値を取り直します");
-      if (rebuildButton) rebuildButton.innerHTML = menuItem("全部の行を読み直す", "変換後の全行から修正値を作り直します。今の修正値は置き換わります");
+      if (refreshButton) refreshButton.textContent = originalRefreshText;
+      if (rebuildButton) rebuildButton.innerHTML = menuItem(originalRebuildText, "変換後の全行から行修正値を推論し直します。現在の行修正値は置き換わります。");
       ["", "修正値", ""].forEach((text, index) => { if (correctionHeadings[index]) correctionHeadings[index].textContent = text; });
       outputHeading.insertBefore(filterGroup, outputTools);
       outputTools.insertBefore(historyActions, outputTools.firstChild);
       if (undoButton) { undoButton.textContent = "↶"; undoButton.setAttribute("aria-label", "戻す"); }
       if (redoButton) { redoButton.textContent = "↷"; redoButton.setAttribute("aria-label", "進む"); }
+      if (refreshButton) historyActions.append(refreshButton);
       historyActions.append(updateMenu);
-      menuHome.forEach(({ node }) => updateItems.append(node));
+      [rebuildButton, historyHelp].filter(Boolean).forEach((node) => updateItems.insertBefore(node, settingsSection));
+      [settingsRow, editGuidance].filter(Boolean).forEach((node) => updateItems.append(node));
     } else {
       if (outputTitle) outputTitle.innerHTML = originalTitle;
       if (rebuildButton) rebuildButton.textContent = originalRebuildText;
@@ -216,9 +222,6 @@
   }).observe(correctionLines, { childList: true });
 
   applyPlacement();
-  // The 04 settings start closed on PC here; 表示設定▼ opens them.
-  const settingsToggle = $("#output-settings-toggle");
-  if (wide.matches && $("#output-settings-mobile")?.open) settingsToggle?.click();
   render();
   window.dispatchEvent(new Event("resize"));
 })();
