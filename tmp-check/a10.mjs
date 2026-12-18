@@ -100,6 +100,7 @@ await setCorrectionLine(11, "4444444");
 s = await info();
 check("row 6 原文, row 12 要確認 keeps its 原文 switch", s.tags[5] === "source" && s.tags[11] === "check" && s.switches[11] === "原文", [s.tags[5], s.tags[11], s.switches[11]]);
 check("filter counts follow", /原文・直接編集 2/.test(s.filter) && /要確認 1/.test(s.filter), s.filter);
+await page.mouse.move(2, 2); await page.waitForTimeout(150);
 const tagBoxes = await page.evaluate(() => [...document.querySelectorAll("#correction-modes .correction-mode-row")].filter((r) => r.querySelector(".a10-tag") && getComputedStyle(r.querySelector(".a10-tag")).display !== "none").map((r) => {
   const a = r.querySelector(".a10-tag").getBoundingClientRect(); const c = r.getBoundingClientRect();
   return { tag: Math.round(a.width), current: r.classList.contains("a10-current"), right: Math.round(c.right - a.right), fits: a.left >= c.left && a.right <= c.right + 1 };
