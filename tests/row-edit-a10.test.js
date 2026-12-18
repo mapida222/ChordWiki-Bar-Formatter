@@ -69,7 +69,7 @@ assert(script.includes("settingsToggle?.click()"), "the 04 settings start closed
 // Tags (2026-12-19): at the right edge of 03, all one width, switch to their left.
 assert(css.includes("justify-content: flex-end") && css.includes(".a10-tag { order: 1; box-sizing: border-box; display: inline-block; width: 4.6em;"), "tags sit at the right edge with one width");
 // 2026-12-19: the switch takes the tag's place, headings get a filled band, and the rebuild actions share one 更新▼ menu.
-assert(css.includes("--correction-mode-width: calc(3.7em + 6px);") && css.includes(".correction-mode-row.a10-current .a10-tag"), "the switch takes the tag's place on the current row");
+assert(css.includes("--correction-mode-width: calc(var(--editor-font-size) * 2.45 + 6px);") && css.includes(".correction-mode-row.a10-current .a10-tag"), "the switch takes the tag's place on the current row");
 assert(css.includes(".correction-card .editor-highlight { padding-left: 8px; padding-right: calc(var(--correction-mode-width) + 4px); }") && script.includes("measure.getBoundingClientRect().width"), "the value column is measured in the textarea font and keeps only the tag column on the right");
 assert(css.includes("html.row-edit-a10 .output-column-headings { color: var(--text); background: color-mix("), "the column headings have a filled band");
 assert(script.includes('updateMenu.className = "a10-update-menu"') && script.includes("menuHome.forEach(({ node }) => updateItems.append(node))") && script.includes("updateMenu.remove()"), "この行を更新 and 変換後から復元 share one menu on PC and go back on narrow screens");

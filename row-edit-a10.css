@@ -29,8 +29,10 @@ html.row-edit-a10[data-theme="dark"] { --a10-check-text: #f2c66d; --a10-check-bg
   html.row-edit-a10 .correction-card > .column-resize-edge,
   html.row-edit-a10 .output-card > .editor-column-resize-edge { display: none; }
   html.row-edit-a10 .correction-card .editor-shell {
-    /* Room for one tag (the switch takes the tag's place on the current row). */
-    --correction-mode-width: calc(3.7em + 6px);
+    /* Room for one tag (the switch takes the tag's place on the current row).
+       Written in the editor font size, not em, so the textarea padding that
+       uses it gets the same width as the column. */
+    --correction-mode-width: calc(var(--editor-font-size) * 2.45 + 6px);
     grid-template-columns: max-content minmax(0, 1fr) var(--correction-mode-width) var(--correction-scrollbar-width);
     border-color: var(--line); border-right: 1px solid var(--line); border-radius: 8px 0 0 8px;
   }
