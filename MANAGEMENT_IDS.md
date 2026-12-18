@@ -55,7 +55,7 @@
 | `ROW-039` | 長い白玉が小節をまたぐ場合、コード継続設定とは独立して各小節へ白玉を継続表示 | 有効 | `js/converter.js`、`tests/white-note-regression-matrix.test.js`、`tests/local-prebranch-regressions.test.js` |
 | `ROW-040` | 端数拍・シンコペーションで前置きする歌詞に連続する閉じ括弧を追従 | 有効 | `js/converter.js`、`tests/local-prebranch-regressions.test.js` |
 | `ROW-041` | 奇数の行修正値（例：`97`、`4534`）が小節またぎの前半ハイフン省略で偶数・ハイフンなしに見えないよう保持 | 有効 | `js/converter.js`、`tests/single-character-hyphen-removal.test.js` |
-| `ROW-042` | PC版で「03. 行修正」と「04. 変換後」を一つの表にまとめ、行ごとに状態の札（直接編集／原文／要確認）と「自動」「原文」の切り替えボタン、絞り込み（全部／原文・直接編集／要確認）を出す試作版（案A-10、自動が主役）。03は値に合わせた細い幅にし、04の本文をそのすぐ右から広げる。`index.html?rowEditA10=1` で開いたときだけ有効 | 試験中 | `js/app.js`、`js/row-edit-a10.js`、`row-edit-a10.css`、`tests/row-edit-a10.test.js` |
+| `ROW-042` | PC版で「03. 行修正」と「04. 変換後」を一つの表にまとめ、自動でない行だけに状態の札（直接編集／原文／要確認）を出し、「自動」「原文」の切り替えボタンは今いる行とマウスを乗せた行だけに出す試作版（案A-10、自動が主役）。絞り込み（全部／原文・直接編集／要確認）は該当する行があるときだけ出し、04の設定は閉じた状態で始める。03は値に合わせた細い幅にし、04の本文をそのすぐ右から広げる。`index.html?rowEditA10=1` で開いたときだけ有効 | 試験中 | `js/app.js`、`js/row-edit-a10.js`、`row-edit-a10.css`、`tests/row-edit-a10.test.js` |
 | `CONVERT-001` | 歌詞行のハイフン省略モード | 有効 | `index.html`、`js/app.js`、`js/converter.js` |
 | `CONVERT-002` | 1小節3コード以上でタイミング用ハイフンを保持 | 有効 | `js/converter.js` |
 | `CONVERT-003` | コード・拍記号・小節線だけの行を歌詞と誤認しない | 有効 | `js/converter.js`、`tests/conversion-bug-regressions.test.js` |
