@@ -86,6 +86,11 @@
   const hyphenMenu = document.createElement("details");
   hyphenMenu.className = "a10-hyphen-menu";
   hyphenMenu.innerHTML = '<summary>歌詞行のハイフン：<span class="a10-hyphen-value"></span></summary><div class="a10-hyphen-panel"><select class="a10-hyphen-choice" aria-label="歌詞行のハイフン"><option value="show">省略しない</option><option value="meter">拍子合わせ（おすすめ）</option><option value="custom">カスタム</option><option value="minimize">できるだけ省略</option><option value="all">すべて省略</option></select><p class="a10-hyphen-hint"></p></div>';
+  // The 「?」 help speaks of 拍子合わせ and カスタム while the menu shows them;
+  // narrow screens keep the app's own text.
+  const hyphenHelp = $("#help-tip-lyric-hyphens");
+  const originalHyphenHelp = hyphenHelp?.innerHTML || "";
+  const a10HyphenHelp = '<strong class="context-help-title">04. 変換後：歌詞行のハイフン</strong>歌詞行に付いたハイフンの表示方法を選びます。<br>「省略しない」：すべてのハイフンを表示します。<br>「拍子合わせ」：曲の拍子に合わせた長さを省略します（4/4拍子は8と4、6/8拍子は6と3、それ以外はコード直後のハイフン数）。<br>「カスタム」：入力した長さだけ省略します。複数指定はカンマ区切りで入力します（例：4,8）。<br>拍子合わせとカスタムは、小節の中のハイフンが指定した長さでそろっているときだけ省略します。<br>「できるだけ省略」：コードチェンジの位置が必要な箇所を残して省略します。<br>「すべて省略」：タイミング情報も含めて省略します。';
   const hyphenValue = hyphenMenu.querySelector(".a10-hyphen-value");
   const hyphenPanel = hyphenMenu.querySelector(".a10-hyphen-panel");
   const hyphenChoice = hyphenMenu.querySelector(".a10-hyphen-choice");
@@ -139,6 +144,7 @@
       [rebuildButton, historyHelp].filter(Boolean).forEach((node) => updateItems.insertBefore(node, settingsSection));
       [settingsRow, editGuidance].filter(Boolean).forEach((node) => updateItems.append(node));
       if (settingsRow && removalControls) { settingsRow.append(hyphenMenu); hyphenPanel.insertBefore(removalControls, hyphenHint); }
+      if (hyphenHelp) hyphenHelp.innerHTML = a10HyphenHelp;
       showHyphenChoice();
     } else {
       if (outputTitle) outputTitle.innerHTML = originalTitle;
@@ -148,6 +154,7 @@
       [...menuHome].reverse().forEach(({ node, parent, next }) => parent.insertBefore(node, next && next.parentElement === parent ? next : null));
       hyphenMenu.remove();
       updateMenu.remove();
+      if (hyphenHelp) hyphenHelp.innerHTML = originalHyphenHelp;
       if (undoButton) { undoButton.textContent = originalUndoText; undoButton.removeAttribute("aria-label"); }
       if (redoButton) { redoButton.textContent = originalRedoText; redoButton.removeAttribute("aria-label"); }
       actionsHome.parent.insertBefore(historyActions, actionsHome.next);
