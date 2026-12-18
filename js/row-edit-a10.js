@@ -59,6 +59,9 @@
   const actionsHome = { parent: historyActions.parentElement, next: historyActions.nextSibling };
   const originalTitle = outputTitle?.innerHTML || "";
   const originalRebuildText = rebuildButton?.textContent || "";
+  const originalRefreshText = refreshButton?.textContent || "";
+  // Inside 「更新▼」 each action reads as a name and a one-line note.
+  const menuItem = (label, note) => `<span class="a10-item-label">${label}</span><span class="a10-item-note">${note}</span>`;
   const originalUndoText = undoButton?.textContent || "";
   const originalRedoText = redoButton?.textContent || "";
 
@@ -66,7 +69,7 @@
   // shared heading keeps only ↶ ↷, 更新▼, the counts, 表示設定 and copy.
   const updateMenu = document.createElement("details");
   updateMenu.className = "a10-update-menu";
-  updateMenu.innerHTML = '<summary title="この行を更新／変換後から復元">↻ 更新▼</summary><div class="a10-update-items" role="group" aria-label="行修正の更新"></div>';
+  updateMenu.innerHTML = '<summary title="この行だけ読み直す／全部の行を読み直す">↻ 更新▼</summary><div class="a10-update-items" role="group" aria-label="行修正の更新"></div>';
   const updateItems = updateMenu.querySelector(".a10-update-items");
   const menuHome = [refreshButton, rebuildButton, historyHelp].filter(Boolean).map((node) => ({ node, parent: node.parentElement, next: node.nextSibling }));
   updateItems.addEventListener("click", (event) => {
@@ -81,7 +84,8 @@
   function applyPlacement() {
     if (wide.matches) {
       if (outputTitle) outputTitle.textContent = "行修正・変換後";
-      if (rebuildButton) rebuildButton.textContent = "↻ 変換後から復元";
+      if (refreshButton) refreshButton.innerHTML = menuItem("この行だけ読み直す", "今の行の変換後から、修正値を取り直します");
+      if (rebuildButton) rebuildButton.innerHTML = menuItem("全部の行を読み直す", "変換後の全行から修正値を作り直します。今の修正値は置き換わります");
       ["", "修正値", ""].forEach((text, index) => { if (correctionHeadings[index]) correctionHeadings[index].textContent = text; });
       outputHeading.insertBefore(filterGroup, outputTools);
       outputTools.insertBefore(historyActions, outputTools.firstChild);
@@ -92,6 +96,7 @@
     } else {
       if (outputTitle) outputTitle.innerHTML = originalTitle;
       if (rebuildButton) rebuildButton.textContent = originalRebuildText;
+      if (refreshButton) refreshButton.textContent = originalRefreshText;
       correctionHeadings.forEach((span, index) => { span.textContent = originalCorrectionHeadings[index]; });
       [...menuHome].reverse().forEach(({ node, parent, next }) => parent.insertBefore(node, next && next.parentElement === parent ? next : null));
       updateMenu.remove();
