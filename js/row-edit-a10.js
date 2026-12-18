@@ -169,14 +169,14 @@
     if (!workspace || !correctionText) return;
     if (!wide.matches) { workspace.style.removeProperty("--a10-correction-width"); return; }
     const textStyle = getComputedStyle(correctionText);
-    const shellStyle = getComputedStyle(correctionShell);
     for (const key of ["fontFamily", "fontSize", "fontWeight", "fontStyle", "letterSpacing", "fontKerning", "fontVariantLigatures", "tabSize"]) measure.style[key] = textStyle[key];
     measure.textContent = ["4444", ...(correctionText.value.trim() ? [] : correctionText.placeholder.split("\n"))].join("\n");
     if (!measure.isConnected) document.body.append(measure);
     const longest = Math.max(measure.getBoundingClientRect().width, drawnValueWidth());
-    const modeWidth = correctionModes?.getBoundingClientRect().width || parseFloat(shellStyle.fontSize) * 4;
-    const scrollbar = parseFloat(shellStyle.getPropertyValue("--correction-scrollbar-width")) || 16;
-    const width = correctionLines.getBoundingClientRect().width + parseFloat(textStyle.paddingLeft) + longest + 4 + modeWidth + scrollbar + 2;
+    // Grow or shrink 03 by exactly what the value area needs: the room the
+    // textarea has for text now, against the longest value plus a small gap.
+    const room = correctionText.clientWidth - parseFloat(textStyle.paddingLeft) - parseFloat(textStyle.paddingRight);
+    const width = correctionShell.getBoundingClientRect().width + (longest + 4 - room);
     const limit = workspace.clientWidth * 0.45;
     workspace.style.setProperty("--a10-correction-width", `${Math.ceil(Math.min(width, limit))}px`);
   }
