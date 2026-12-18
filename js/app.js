@@ -167,6 +167,11 @@
   let manualOutputLines = new Set();
   let sourceLineIds = [];
   let outputOverrides = {};
+  // ROW-042 (prototype): the A-10 one-table view of 03 and 04, opened with
+  // ?rowEditA10=1. Each row shows whether it follows 自動 or not, and switches
+  // between 自動 and 原文 with one press.
+  const rowEditA10Enabled = new URLSearchParams(globalThis.location?.search || "").get("rowEditA10") === "1";
+  let rowCheckIndices = new Set();
   let lastGeneratedOutput = "";
   let sourceLineIdSequence = 0;
   let lastAppliedCorrectionLines = [];
@@ -940,6 +945,8 @@
     gutterByEditor.forEach((gutter) => {
       gutter.querySelectorAll("span:not(.line-number-spacer)").forEach((line, index) => line.classList.toggle("active-line", index === linkedLineIndex));
     });
+    // ROW-042: the 原文／自動 switch shows on the current row (and on hover).
+    if (rowEditA10Enabled) elements.correctionModes?.querySelectorAll(".correction-mode-row").forEach((row, index) => row.classList.toggle("a10-current", index === linkedLineIndex));
     elements.correctionGrid?.querySelectorAll(".correction-grid-row").forEach((row, index) => {
       row.classList.toggle("active-row", index === linkedLineIndex);
       row.classList.toggle("before-active-row", index + 1 === linkedLineIndex);
@@ -1123,6 +1130,77 @@
   function effectiveRowMode(index) {
     return rowAdoptionModes[index] || correctionDisplayStates[index] || "auto";
   }
+  const ROW_EDIT_A10_TAG_LABELS = { direct: "直接編集", source: "原文", check: "要確認" };
+  // ROW-042: one tag per row. A row whose result the user fixed by hand, or a
+  // source row, does not use its row value, so a count mismatch is not shown.
+  function rowEditA10Tag(index) {
+    const mode = effectiveRowMode(index);
+    // A hand-edited result that no row value can express is kept as "fixed";
+    // it is still the user's direct edit, not a source row.
+    if (((mode === "edit" || mode === "fixed") && manualOutputLines.has(index)) || mode === "recovered") return "direct";
+    if (mode === "source" || mode === "fixed") return "source";
+    return rowCheckIndices.has(index) ? "check" : "";
+  }
+  function rowEditA10Rows() {
+    const count = Math.max(1, lineCount(elements.correction.value));
+    return Array.from({ length: count }, (_, index) => {
+      const switchable = correctionSlotCounts[index] > 0;
+      return { index, switchable, tag: switchable ? rowEditA10Tag(index) : "" };
+    });
+  }
+  // ROW-042: one press switches a row to 原文 (it starts from the source line,
+  // and typing over it makes the row 直接編集) or back to 自動 (the row's own
+  // value and hand edit are dropped, so it follows the settings again). Each
+  // switch is one step in the ↶ ↷ history of 03.
+  function rowEditA10Snapshot(index) {
+    const id = sourceLineIds[index];
+    return {
+      mode: rowAdoptionModes[index] || "",
+      override: id && outputOverrides[id] ? JSON.parse(JSON.stringify(outputOverrides[id])) : null,
+      correction: editorLine(elements.correction, index)
+    };
+  }
+  function replaceRowEditA10Correction(index, value) {
+    const lines = elements.correction.value.split(/\r\n|\r|\n/);
+    if (index >= lines.length || lines[index] === value) return;
+    lines[index] = value;
+    elements.correction.value = lines.join("\n");
+    localStorage.setItem(CORRECTION_STORAGE_KEY, elements.correction.value);
+  }
+  function restoreRowEditA10Snapshot(index, snapshot) {
+    const id = sourceLineIds[index];
+    rowAdoptionModes[index] = snapshot.mode || undefined;
+    if (id) {
+      if (snapshot.override) outputOverrides[id] = JSON.parse(JSON.stringify(snapshot.override));
+      else delete outputOverrides[id];
+    }
+    syncManualOutputLinesFromOverrides();
+    persistOutputLayer();
+    persistRowAdoptionModes();
+    replaceRowEditA10Correction(index, snapshot.correction);
+    updateCorrectionModes();
+    convert({ changedLineIndices: new Set([index]), suppressMeasureCapacityWarning: true });
+    correctionHistoryValue = elements.correction.value;
+  }
+  function switchRowEditA10(index, target) {
+    if (!rowEditA10Enabled || !(correctionSlotCounts[index] > 0)) return;
+    const before = rowEditA10Snapshot(index);
+    if (target === "source") setRowAdoptionMode(index, "source");
+    else {
+      // 自動 ignores the row's own value; show the automatic value instead so
+      // 修正値 matches what the row now follows.
+      setRowAdoptionMode(index, "auto");
+      replaceRowEditA10Correction(index, inferenceFallbackCorrectionLines[index] || "");
+    }
+    const after = rowEditA10Snapshot(index);
+    correctionUndoStack.push({ rowEditA10: true, index, before, after });
+    if (correctionUndoStack.length > 100) correctionUndoStack.shift();
+    correctionRedoStack = [];
+    correctionHistoryValue = elements.correction.value;
+    updateCorrectionHistoryButtons();
+    if (target === "source") focusEditorLine(elements.output, index);
+  }
+  if (rowEditA10Enabled) globalThis.CBFRowEditA10State = { rows: rowEditA10Rows };
   function updateCorrectionModes() {
     if (!elements.correctionModes) return;
     const count = Math.max(1, lineCount(elements.correction.value));
@@ -1136,11 +1214,25 @@
       const label = fixed ? "固定" : ROW_MODE_LABELS[mode] || ROW_MODE_LABELS.auto;
       const next = mode === "auto" ? "修正" : mode === "edit" ? "固定" : mode === "source" ? "自動" : "修正";
       const detail = directlyEdited ? "変換後を直接編集した内容を保持中。行修正を変更すると修正へ切り替わります" : mode === "recovered" ? "復元した行修正値を表示中。変更するまで変換後を保持します" : mode === "fixed" ? "非対応の表記を保持中。行修正では上書きしません" : `${label}を採用中`;
+      if (rowEditA10Enabled) {
+        // The tag shows the row's state; the outlined button next to it is the
+        // switch. A row that follows 自動 offers 原文, every other row 自動.
+        const tag = rowEditA10Tag(index);
+        const tagDetail = tag === "check" ? "要確認：行修正の指定数が合いません。" : "";
+        const target = mode === "auto" || (mode === "edit" && !manualOutputLines.has(index)) ? "source" : "auto";
+        const switchLabel = target === "source" ? "原文" : "自動";
+        const switchTitle = target === "source" ? "原文に切り替えて、変換前の行から直せるようにします" : "自動に切り替えます（この行の行修正値と手直しを外します）";
+        const current = index === linkedLineIndex ? " a10-current" : "";
+        return `<div class="correction-mode-row${current}" data-line="${index}" data-mode="${displayMode}" data-a10-tag="${tag || "auto"}" title="${tagDetail}${detail}">`
+          + (tag ? `<span class="a10-tag">${ROW_EDIT_A10_TAG_LABELS[tag]}</span>` : "")
+          + `<button type="button" class="a10-switch" data-line="${index}" data-a10-switch="${target}" aria-label="${index + 1}行目を${switchLabel}に切り替え" title="${switchTitle}">${switchLabel}</button></div>`;
+      }
       return `<button type="button" class="correction-mode-row" data-line="${index}" data-mode="${displayMode}" aria-label="${index + 1}行目：${detail}。押すと${next}へ切替" title="${detail}（押すと${next}）">${label}</button>`;
     });
     const trailingRows = Array.from({ length: LINE_NUMBER_TRAILING_ROWS }, () => '<span class="correction-mode-row correction-mode-spacer" aria-hidden="true"></span>');
     elements.correctionModes.innerHTML = rows.concat(trailingRows).join("");
     syncCorrectionModeScroll();
+    if (rowEditA10Enabled) document.dispatchEvent(new CustomEvent("cbf:row-states"));
   }
   function setRowAdoptionMode(index, mode) {
     if (!(correctionSlotCounts[index] > 0) || !ROW_MODE_LABELS[mode]) return;
@@ -1152,6 +1244,11 @@
     markActivity();
   }
   elements.correctionModes?.addEventListener("click", (event) => {
+    if (rowEditA10Enabled) {
+      const toggle = event.target.closest("button[data-a10-switch]");
+      if (toggle) switchRowEditA10(Number(toggle.dataset.line), toggle.dataset.a10Switch);
+      return;
+    }
     const button = event.target.closest("button[data-line]");
     if (!button) return;
     const index = Number(button.dataset.line);
@@ -1206,11 +1303,27 @@
   }
   function undoCorrection() {
     if (!correctionUndoStack.length) return;
+    const last = correctionUndoStack[correctionUndoStack.length - 1];
+    if (last?.rowEditA10) {
+      correctionUndoStack.pop();
+      correctionRedoStack.push(last);
+      restoreRowEditA10Snapshot(last.index, last.before);
+      updateCorrectionHistoryButtons();
+      return;
+    }
     correctionRedoStack.push(elements.correction.value);
     applyCorrectionHistory(correctionUndoStack.pop());
   }
   function redoCorrection() {
     if (!correctionRedoStack.length) return;
+    const next = correctionRedoStack[correctionRedoStack.length - 1];
+    if (next?.rowEditA10) {
+      correctionRedoStack.pop();
+      correctionUndoStack.push(next);
+      restoreRowEditA10Snapshot(next.index, next.after);
+      updateCorrectionHistoryButtons();
+      return;
+    }
     correctionUndoStack.push(elements.correction.value);
     applyCorrectionHistory(correctionRedoStack.pop());
   }
@@ -2279,6 +2392,7 @@
       manualOutputLines.clear();
       sourceLineIds = [];
       outputOverrides = {};
+      rowCheckIndices = new Set();
       lastGeneratedOutput = "";
       persistOutputLayer();
       rowAdoptionModes = [];
@@ -2318,6 +2432,7 @@
     const result = CBFConverter.convertChordText(elements.input.value, settings.values, rowCorrections, manualSources, previousCorrections, rowAdoptionModes);
     convertedOutput = result.output;
     correctionDisplayStates = result.correctionStates || [];
+    rowCheckIndices = new Set((result.correctionErrors || []).map(({ line }) => line - 1));
     inferenceFallbackCorrectionLines = String(result.automaticCorrections || result.corrections).split(/\r\n|\r|\n/);
     syncManualOutputLinesFromOverrides();
     if (refreshCorrections || sourceChanged.size) {
@@ -2832,7 +2947,9 @@
       if ((correctionLines[index] || "") !== (lastAppliedCorrectionLines[index] || "")) changedLineIndices.add(index);
     }
     correctionLines.forEach((line, index) => {
-      if (line !== (previousCorrectionLines[index] || "") && correctionSlotCounts[index] > 0) rowAdoptionModes[index] = "edit";
+      if (line !== (previousCorrectionLines[index] || "") && correctionSlotCounts[index] > 0) {
+        rowAdoptionModes[index] = "edit";
+      }
     });
     persistRowAdoptionModes();
     updateCorrectionModes();
@@ -3967,7 +4084,7 @@
     const displayHeight = Number.parseFloat(elements.displaySettingsShell.style.height);
     const settingsHeight = Number.parseFloat(elements.settingsShell.style.height);
     const layout = {
-      leftWidth: elements.correctionCard.getBoundingClientRect().width,
+      leftWidth: leftColumnWidth(),
       topHeight: elements.inputShell.getBoundingClientRect().height,
       resultHeight: elements.outputShell.getBoundingClientRect().height,
       finalHeight: elements.finalOutputShell.getBoundingClientRect().height,
@@ -4069,6 +4186,11 @@
       });
     });
   }
+  // ROW-042 (prototype): with ?rowEditA10=1 the 03 table is narrower than the
+  // left column on PC widths, so the column width is read from 02 instead.
+  function leftColumnWidth() {
+    return (rowEditA10Enabled ? elements.settingsPanel : elements.correctionCard).getBoundingClientRect().width;
+  }
   function setLeftColumnWidth(width) {
     const resizeScrollPositions = columnResizeScrollPositions || captureResizeScrollPositions();
     const workspaceWidth = elements.workspace.getBoundingClientRect().width;
@@ -4087,7 +4209,7 @@
     edge.addEventListener("pointerdown", (event) => {
       beginColumnResize(event);
       dragStartX = event.clientX;
-      dragStartWidth = elements.correctionCard.getBoundingClientRect().width;
+      dragStartWidth = leftColumnWidth();
       edge.classList.add("dragging");
       edge.setPointerCapture(event.pointerId);
     });
@@ -4107,7 +4229,7 @@
       if (!["ArrowLeft", "ArrowRight"].includes(event.key)) return;
       event.preventDefault();
       const direction = edge.dataset.column === "inverse" ? -1 : 1;
-      setLeftColumnWidth(elements.correctionCard.getBoundingClientRect().width + (event.key === "ArrowLeft" ? -10 : 10) * direction);
+      setLeftColumnWidth(leftColumnWidth() + (event.key === "ArrowLeft" ? -10 : 10) * direction);
     });
   });
   function setRowHeight(row, height) {
@@ -4157,7 +4279,7 @@
       beginColumnResize(event);
       startX = event.clientX;
       startY = event.clientY;
-      startWidth = elements.correctionCard.getBoundingClientRect().width;
+      startWidth = leftColumnWidth();
       startHeight = verticalTarget.getBoundingClientRect().height;
       handle.classList.add("dragging");
       handle.setPointerCapture(event.pointerId);
@@ -4183,7 +4305,7 @@
       if (["ArrowLeft", "ArrowRight"].includes(event.key) && columnMode !== "none" && !window.matchMedia("(max-width: 699px)").matches) {
         let delta = event.key === "ArrowLeft" ? -10 : 10;
         if (columnMode === "inverse") delta *= -1;
-        setLeftColumnWidth(elements.correctionCard.getBoundingClientRect().width + delta);
+        setLeftColumnWidth(leftColumnWidth() + delta);
       }
       if (["ArrowUp", "ArrowDown"].includes(event.key)) {
         const height = verticalTarget.getBoundingClientRect().height + (event.key === "ArrowUp" ? -10 : 10);

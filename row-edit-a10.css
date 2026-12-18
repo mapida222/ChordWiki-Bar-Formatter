@@ -1,0 +1,164 @@
+/* ROW-042 prototype (A-10): 03 and 04 as one table on PC widths.
+   Applies only with ?rowEditA10=1 (html.row-edit-a10). Narrow screens keep
+   the regular layout. */
+html.row-edit-a10 { --a10-check: #d5912c; --a10-check-text: #8a5a00; --a10-check-bg: #fbf0d0; --a10-tag-text: var(--muted); --a10-tag-bg: color-mix(in srgb, var(--panel) 62%, var(--line)); }
+html.row-edit-a10[data-theme="dark"] { --a10-check-text: #f2c66d; --a10-check-bg: #3a2e12; }
+
+@media (min-width: 700px) {
+  /* One frame: 03 keeps only its table, 04 carries the shared heading. */
+  html.row-edit-a10 .correction-card > .editor-heading,
+  html.row-edit-a10 .correction-card > .correction-context-bar,
+  html.row-edit-a10 .correction-card::after { display: none; }
+  /* 03 only needs room for short values: row-edit-a10.js sets the width to
+     the longest value plus the tag column (this is the starting value), and
+     the 04 text starts right after it. 04 spans both columns, but its heading
+     and settings stay in the right column, so the space above 03 stays free
+     for 02 when 02 opens downward. */
+  html.row-edit-a10 .workspace { --a10-correction-width: calc(var(--editor-font-size) * 17); }
+  html.row-edit-a10 .correction-card { justify-self: start; width: var(--a10-correction-width); }
+  /* Same two columns as the page. */
+  html.row-edit-a10 .output-card { grid-column: 1 / -1; display: grid; grid-template-columns: var(--left-column-width) minmax(0, 1fr); column-gap: 10px; align-content: start; }
+  html.row-edit-a10 .output-card > * { grid-column: 2; min-width: 0; }
+  html.row-edit-a10 .output-card > .editor-shell { grid-column: 1 / -1; width: auto; margin-left: var(--a10-correction-width); }
+  /* 04's settings line wraps by its own width (the right column), not by the
+     whole 04 card, which now spans both columns. */
+  html.row-edit-a10 .output-card { container-type: normal; }
+  html.row-edit-a10 .output-card > .output-settings-mobile { container-type: inline-size; }
+  html.row-edit-a10 .output-card::after { left: calc((100% + var(--a10-correction-width)) / 2); }
+  /* The 03 width is fixed here, so the edges between 03 and 04 are not shown. */
+  html.row-edit-a10 .correction-card > .column-resize-edge,
+  html.row-edit-a10 .output-card > .editor-column-resize-edge { display: none; }
+  html.row-edit-a10 .correction-card .editor-shell {
+    /* Room for one tag (the switch takes the tag's place on the current row).
+       Written in the editor font size, not em, so the textarea padding that
+       uses it gets the same width as the column. */
+    --correction-mode-width: calc(var(--editor-font-size) * 2.45 + 6px);
+    grid-template-columns: max-content minmax(0, 1fr) var(--correction-mode-width) var(--correction-scrollbar-width);
+    border-color: var(--line); border-right: 1px solid var(--line); border-radius: 8px 0 0 8px;
+  }
+  html.row-edit-a10 .output-card .editor-shell { position: relative; border-color: var(--line); border-left: 0; border-radius: 0 8px 8px 0; }
+  html.row-edit-a10 .correction-card .editor-shell > .line-numbers { grid-column: 1; min-width: 2em; padding-inline: 4px 6px; border-right: 0; background: transparent; text-align: right; }
+  html.row-edit-a10 .correction-card .editor-text-layer { grid-column: 2 / -1; }
+  /* The value starts close to the row number and needs room on the right
+     only for the tag column; the textarea's own scrollbar is the last column. */
+  html.row-edit-a10 .correction-card .editor-text-layer textarea,
+  html.row-edit-a10 .correction-card .editor-highlight { padding-left: 8px; padding-right: calc(var(--correction-mode-width) + 4px); }
+  html.row-edit-a10 .correction-modes { grid-column: 3; background: transparent; }
+  /* Column headings: a filled band with plain dark text, so the table reads
+     as one frame with clear headings. */
+  html.row-edit-a10 .correction-column-headings,
+  html.row-edit-a10 .output-column-headings { color: var(--text); background: color-mix(in srgb, var(--panel) 78%, var(--focus)); border-bottom-color: color-mix(in srgb, var(--line) 60%, var(--focus)); font-weight: 800; letter-spacing: .04em; }
+  html.row-edit-a10 .correction-column-headings span:first-child { grid-column: 1; }
+  html.row-edit-a10 .correction-column-headings span:nth-child(2) { grid-column: 2; justify-items: start; padding-left: 8px; border-left: 0; }
+  html.row-edit-a10 .correction-column-headings span:last-child { grid-column: 3 / -1; }
+  /* 04 shares the row numbers of 03. */
+  html.row-edit-a10 #output-lines,
+  html.row-edit-a10 .output-column-headings span:first-child { display: none; }
+  html.row-edit-a10 .output-column-headings span:last-child { grid-column: 1 / -1; border-left: 0; }
+  html.row-edit-a10 .output-card .editor-shell > .editor-text-layer { grid-column: 1 / -1; }
+  /* Both editors always keep a horizontal scrollbar, so their scroll ranges
+     match and the existing scroll link moves them row for row. */
+  html.row-edit-a10 #correction-text,
+  html.row-edit-a10 #output-text { overflow-x: scroll; }
+  html.row-edit-a10 #correction-text { color: color-mix(in srgb, var(--text) 70%, var(--correction-line)); }
+  html.row-edit-a10 #correction-text,
+  html.row-edit-a10 #correction-highlight { font-family: var(--mono); }
+
+  /* Each row: only a row that does not follow 自動 shows a small tag
+     (要確認 in yellow). The 原文／自動 switch shows only on the current row
+     and on hover, so the column stays quiet. */
+  /* Tags sit at the right edge of 03 and share one width (that of 直接編集).
+     On the current row and on hover the switch takes the tag's place. */
+  html.row-edit-a10 .correction-modes > div.correction-mode-row { display: flex; align-items: center; justify-content: flex-end; gap: 6px; padding-right: 2px; background: transparent; font-size: .8em; line-height: 1; }
+  html.row-edit-a10 .a10-tag { order: 1; box-sizing: border-box; display: inline-block; width: 4.6em; padding: 3px 0; text-align: center; border-radius: 4px; color: var(--a10-tag-text); background: var(--a10-tag-bg); font-weight: 500; letter-spacing: .02em; white-space: nowrap; }
+  html.row-edit-a10 .correction-mode-row[data-a10-tag="check"] .a10-tag { color: var(--a10-check-text); background: var(--a10-check-bg); }
+  html.row-edit-a10 .a10-switch { display: none; box-sizing: border-box; width: 4.6em; padding: 2px 0; border: 1px solid color-mix(in srgb, var(--line) 70%, var(--muted)); border-radius: 999px; color: var(--muted); background: var(--panel); cursor: pointer; font: 500 1em/1.1 var(--sans); white-space: nowrap; }
+  html.row-edit-a10 .correction-mode-row:hover .a10-switch,
+  html.row-edit-a10 .correction-mode-row.a10-current .a10-switch,
+  html.row-edit-a10 .a10-switch:focus-visible { display: inline-block; }
+  html.row-edit-a10 .correction-mode-row:hover .a10-tag,
+  html.row-edit-a10 .correction-mode-row.a10-current .a10-tag,
+  html.row-edit-a10 .correction-mode-row:focus-within .a10-tag { display: none; }
+  html.row-edit-a10 .a10-switch:hover { border-color: var(--focus); color: var(--text); }
+  html.row-edit-a10 .a10-switch:focus-visible { outline: 2px solid var(--focus); outline-offset: 1px; }
+
+  /* Filter (全部／原文・直接編集／要確認): rows outside the filter fade out. */
+  html.row-edit-a10 .correction-grid-row.a10-dim { background: color-mix(in srgb, var(--panel) 72%, transparent); }
+  html.row-edit-a10 .a10-output-rows { position: absolute; z-index: 3; top: calc(1.45em + 14px); right: 0; bottom: 0; left: 0; overflow: hidden; pointer-events: none; --a10-output-scroll-top: 0px; }
+  html.row-edit-a10 .a10-output-rows > span { display: block; height: calc(var(--editor-font-size) * 1.65); transform: translateY(calc(-1 * var(--a10-output-scroll-top))); }
+  html.row-edit-a10 .a10-output-rows > span.a10-dim { background: color-mix(in srgb, var(--panel) 72%, transparent); }
+
+  /* Shared heading: title, filter, actions and copy on one line. */
+  html.row-edit-a10 .output-card > .editor-heading { display: flex; align-items: center; justify-content: flex-start; gap: 10px; flex-wrap: wrap; min-height: 38px; padding-top: 8px; }
+  html.row-edit-a10 .output-card > .editor-heading > .compact-editor-title { flex: 0 1 auto; }
+  html.row-edit-a10 .output-card > .editor-heading .compact-editor-title label span { margin-left: 4px; color: var(--muted); font-size: .7em; font-weight: 500; letter-spacing: .04em; }
+  html.row-edit-a10 .output-card > .editor-heading > .editor-tools { margin-left: auto; gap: 6px; }
+  /* Filter: plain words; a kind with no rows is not shown, and the whole
+     filter is hidden while every row follows 自動. */
+  html.row-edit-a10 .a10-filter { display: inline-flex; align-items: center; gap: 2px; }
+  html.row-edit-a10 .a10-filter[hidden],
+  html.row-edit-a10 .a10-filter button[hidden] { display: none; }
+  html.row-edit-a10 .a10-filter button b { margin-left: 2px; font-weight: 700; }
+  html.row-edit-a10 .a10-filter button { min-height: 24px; padding: 2px 8px; border: 0; border-radius: 999px; color: var(--muted); background: transparent; cursor: pointer; font: 500 .72rem/1 var(--sans); }
+  html.row-edit-a10 .a10-filter button:hover { color: var(--text); }
+  html.row-edit-a10 .a10-filter button[aria-pressed="true"] { color: var(--text); background: var(--a10-tag-bg); }
+  html.row-edit-a10 .a10-filter button:focus-visible { outline: 2px solid var(--focus); outline-offset: -2px; }
+  html.row-edit-a10 .output-card .correction-history-actions { display: flex; flex-wrap: wrap; gap: 6px; }
+  html.row-edit-a10 .output-card .correction-history-actions button { width: auto; min-height: 28px; padding: 3px 10px; border-color: var(--line); border-radius: 7px; font-weight: 500; font-size: .7rem; }
+  html.row-edit-a10 .output-card .correction-history-actions .correction-rebuild-button { grid-column: auto; }
+  html.row-edit-a10 #correction-undo,
+  html.row-edit-a10 #correction-redo { min-width: 32px; padding-inline: 6px; font-size: .9rem; }
+  /* その他▼: 変換後から行修正を復元 and the 04 display settings in one menu;
+     この行を更新 stays outside as a plain button. */
+  html.row-edit-a10 .a10-update-menu { position: relative; }
+  html.row-edit-a10 .a10-update-menu > summary { display: inline-flex; align-items: center; min-height: 28px; padding: 3px 10px; border: 1px solid var(--line); border-radius: 7px; background: var(--panel); cursor: pointer; font-weight: 500; font-size: .7rem; list-style: none; white-space: nowrap; }
+  html.row-edit-a10 .a10-update-menu > summary::-webkit-details-marker { display: none; }
+  html.row-edit-a10 .a10-update-menu > summary:focus-visible { outline: 2px solid var(--focus); outline-offset: 1px; }
+  /* The open menu is a short plain list, as in the chosen sample: 復元 as one
+     line (its ? help is not needed; the button keeps its title), then the
+     display settings. The hyphen setting shows its current choice on one
+     line and opens the full controls (mode, count, 初期設定値を使う, ?). */
+  html.row-edit-a10 .a10-update-items { position: absolute; z-index: 20; top: calc(100% + 4px); right: 0; display: grid; gap: 0; width: 19em; padding: 6px; border: 1px solid var(--line); border-radius: 10px; background: var(--panel); box-shadow: 0 6px 18px rgb(0 0 0 / .14); font-size: .8rem; }
+  html.row-edit-a10 .a10-update-items > .context-help { display: none; }
+  html.row-edit-a10 .a10-update-items button:not(.context-help-button) { width: 100%; min-height: 0; padding: 8px 10px; border: 0; border-radius: 6px; color: var(--text); background: transparent; text-align: left; white-space: nowrap; cursor: pointer; font-weight: 400; font-size: .8rem; }
+  html.row-edit-a10 .a10-update-items button:not(.context-help-button):hover,
+  html.row-edit-a10 .a10-update-items button:not(.context-help-button):focus-visible,
+  html.row-edit-a10 .a10-update-items .output-quick-settings > label:hover,
+  html.row-edit-a10 .a10-hyphen-menu > summary:hover { background: color-mix(in srgb, var(--focus) 14%, var(--panel)); }
+  html.row-edit-a10 .a10-menu-section { margin: 4px 0 0; padding: 10px 10px 4px; border-top: 1px solid color-mix(in srgb, var(--line) 70%, transparent); color: var(--muted); font-weight: 700; font-size: .7rem; }
+  html.row-edit-a10 .a10-update-items .output-settings-row { display: grid; grid-template-columns: minmax(0, 1fr); gap: 0; padding: 0; }
+  html.row-edit-a10 .a10-update-items .output-quick-settings { display: grid; grid-template-columns: max-content max-content; align-items: center; gap: 0 10px; font-size: .8rem; }
+  html.row-edit-a10 .a10-update-items .output-quick-settings > label { display: flex; align-items: center; gap: 6px; padding: 7px 10px; border: 0; border-radius: 6px; background: transparent; color: var(--text); font-weight: 400; cursor: pointer; }
+  html.row-edit-a10 .a10-update-items .output-quick-settings > .output-bar-setting { grid-column: 1 / -1; grid-row: 2; }
+  html.row-edit-a10 .a10-update-items .output-quick-settings > .diff-legend { grid-column: 2; grid-row: 1; font-size: .68rem; }
+  html.row-edit-a10 .a10-update-items .output-quick-settings input { width: 14px; height: 14px; margin: 0; }
+  html.row-edit-a10 .a10-hyphen-menu > summary { display: flex; align-items: center; gap: 0; padding: 7px 10px; border-radius: 6px; color: var(--text); list-style: none; cursor: pointer; white-space: nowrap; }
+  html.row-edit-a10 .a10-hyphen-menu > summary::-webkit-details-marker { display: none; }
+  html.row-edit-a10 .a10-hyphen-menu > summary::after { content: "▸"; margin-left: auto; color: var(--muted); font-size: .7rem; }
+  html.row-edit-a10 .a10-hyphen-menu[open] > summary::after { content: "▾"; }
+  /* The opened panel: the A-10 choice list and ? on one row; under it the
+     count box (カスタム only) or a one-line hint (拍子合わせ). The app's own
+     mode select and 初期設定値を使う stay in the page but are not shown. */
+  html.row-edit-a10 .a10-hyphen-panel { display: grid; grid-template-columns: minmax(0, 1fr) max-content; align-items: center; gap: 6px; margin: 0 4px 6px 22px; padding: 8px; border: 1px solid color-mix(in srgb, var(--line) 70%, transparent); border-radius: 6px; background: color-mix(in srgb, var(--panel) 94%, var(--line)); font-size: .72rem; }
+  html.row-edit-a10 .a10-hyphen-choice { grid-column: 1; grid-row: 1; width: 100%; height: 27px; padding: 2px 6px; border: 1px solid var(--line); border-radius: 3px; color: var(--text); background: var(--panel); font: 700 .72rem var(--sans); }
+  html.row-edit-a10 .a10-hyphen-panel .removal-controls { display: contents; }
+  html.row-edit-a10 .a10-hyphen-panel .removal-controls > select,
+  html.row-edit-a10 .a10-hyphen-panel .removal-controls > .removal-linked-setting,
+  html.row-edit-a10 .a10-hyphen-panel .removal-label-with-help > label { display: none; }
+  html.row-edit-a10 .a10-hyphen-panel .removal-controls > .removal-label-with-help { grid-column: 2; grid-row: 1; }
+  /* The 「?」 sits at the menu's right edge, so its help opens to the left and wraps. */
+  html.row-edit-a10 .a10-hyphen-panel .context-help-popover { right: 0; left: auto; width: 25em; max-width: calc(100vw - 32px); word-break: normal; overflow-wrap: anywhere; }
+  html.row-edit-a10 .a10-hyphen-panel .removal-controls > input[type="text"] { grid-column: 1 / -1; grid-row: 2; width: 8em; }
+  html.row-edit-a10 .a10-hyphen-menu:not([data-choice="custom"]) .removal-controls > input[type="text"] { display: none; }
+  html.row-edit-a10 .a10-hyphen-hint { grid-column: 1 / -1; grid-row: 3; margin: 0; color: var(--muted); font-size: .68rem; line-height: 1.45; }
+  html.row-edit-a10 .a10-hyphen-hint:empty { display: none; }
+  html.row-edit-a10 .a10-update-items .output-edit-guidance { margin: 4px 0 0; padding: 8px 10px 4px; border-top: 1px solid color-mix(in srgb, var(--line) 70%, transparent); font-size: .66rem; line-height: 1.5; }
+  /* The settings live in その他▼ here, so the 04 toggle and its empty box hide. */
+  html.row-edit-a10 #output-settings-toggle,
+  html.row-edit-a10 .output-card > .output-settings-mobile { display: none; }
+  /* Settings as small rounded tags on one line (narrow layout keeps them). */
+  html.row-edit-a10 .output-settings-mobile { margin: 0 0 6px; padding: 0; border: 0; background: transparent; }
+  html.row-edit-a10 .output-quick-settings > label,
+  html.row-edit-a10 .removal-controls { padding: 2px 10px; border: 1px solid var(--line); border-radius: 999px; background: color-mix(in srgb, var(--panel) 96%, var(--line)); }
+
+}
