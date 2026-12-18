@@ -945,6 +945,8 @@
     gutterByEditor.forEach((gutter) => {
       gutter.querySelectorAll("span:not(.line-number-spacer)").forEach((line, index) => line.classList.toggle("active-line", index === linkedLineIndex));
     });
+    // ROW-042: the 原文／自動 switch shows on the current row (and on hover).
+    if (rowEditA10Enabled) elements.correctionModes?.querySelectorAll(".correction-mode-row").forEach((row, index) => row.classList.toggle("a10-current", index === linkedLineIndex));
     elements.correctionGrid?.querySelectorAll(".correction-grid-row").forEach((row, index) => {
       row.classList.toggle("active-row", index === linkedLineIndex);
       row.classList.toggle("before-active-row", index + 1 === linkedLineIndex);
@@ -1220,7 +1222,8 @@
         const target = mode === "auto" || (mode === "edit" && !manualOutputLines.has(index)) ? "source" : "auto";
         const switchLabel = target === "source" ? "原文" : "自動";
         const switchTitle = target === "source" ? "原文に切り替えて、変換前の行から直せるようにします" : "自動に切り替えます（この行の行修正値と手直しを外します）";
-        return `<div class="correction-mode-row" data-line="${index}" data-mode="${displayMode}" data-a10-tag="${tag || "auto"}" title="${tagDetail}${detail}">`
+        const current = index === linkedLineIndex ? " a10-current" : "";
+        return `<div class="correction-mode-row${current}" data-line="${index}" data-mode="${displayMode}" data-a10-tag="${tag || "auto"}" title="${tagDetail}${detail}">`
           + (tag ? `<span class="a10-tag">${ROW_EDIT_A10_TAG_LABELS[tag]}</span>` : "")
           + `<button type="button" class="a10-switch" data-line="${index}" data-a10-switch="${target}" aria-label="${index + 1}行目を${switchLabel}に切り替え" title="${switchTitle}">${switchLabel}</button></div>`;
       }

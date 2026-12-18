@@ -38,7 +38,7 @@
   filterGroup.className = "a10-filter";
   filterGroup.setAttribute("role", "group");
   filterGroup.setAttribute("aria-label", "表示する行");
-  filterGroup.innerHTML = '<span class="a10-filter-label" aria-hidden="true">表示</span>' + FILTERS
+  filterGroup.innerHTML = FILTERS
     .map(({ key, label, title }) => `<button type="button" data-a10-filter="${key}" aria-pressed="${key === filter}" title="${title}">${label} <b>0</b></button>`)
     .join("");
 
@@ -57,7 +57,7 @@
 
   function applyPlacement() {
     if (wide.matches) {
-      if (outputTitle) outputTitle.innerHTML = '行修正・変換後 <span>03＋04</span>';
+      if (outputTitle) outputTitle.textContent = "行修正・変換後";
       if (rebuildButton) rebuildButton.textContent = "↻ 変換後から復元";
       ["", "修正値", ""].forEach((text, index) => { if (correctionHeadings[index]) correctionHeadings[index].textContent = text; });
       outputHeading.insertBefore(filterGroup, outputTools);
@@ -96,17 +96,21 @@
       const kind = category(row);
       if (kind === "own" || kind === "check") counts[kind] += 1;
     });
+    // A kind with no rows is not offered; with none at all the filter hides.
+    if (filter !== "all" && !counts[filter]) filter = "all";
+    filterGroup.hidden = !counts.own && !counts.check;
     filterGroup.querySelectorAll("button[data-a10-filter]").forEach((button) => {
+      button.hidden = button.dataset.a10Filter !== "all" && !counts[button.dataset.a10Filter];
       button.querySelector("b").textContent = String(counts[button.dataset.a10Filter]);
       button.setAttribute("aria-pressed", String(button.dataset.a10Filter === filter));
     });
   }
   function render() {
     rows = state.rows();
+    renderCounts();
     markRows(correctionLines, ":scope > span:not(.line-number-spacer)");
     markRows(correctionGrid, ":scope > .correction-grid-row:not(.correction-grid-spacer)");
     renderOutputRows();
-    renderCounts();
   }
   function syncOutputScroll() {
     outputShell.style.setProperty("--a10-output-scroll-top", `${output.scrollTop}px`);
@@ -133,6 +137,9 @@
   }).observe(correctionLines, { childList: true });
 
   applyPlacement();
+  // The 04 settings start closed on PC here; 表示設定▼ opens them.
+  const settingsToggle = $("#output-settings-toggle");
+  if (wide.matches && $("#output-settings-mobile")?.open) settingsToggle?.click();
   render();
   window.dispatchEvent(new Event("resize"));
 })();
