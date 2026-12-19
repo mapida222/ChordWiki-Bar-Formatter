@@ -60,6 +60,7 @@ assert(css.includes("html.row-edit-a10 .output-card > .editor-shell { grid-colum
 // their first frame starting at the 03 table frame; corners on the divider narrow the side column.
 assert(css.includes("grid-template-columns: minmax(0, 1fr) var(--left-column-width);") && css.includes("html.row-edit-a10 .settings-panel { left: auto; right: 0; }"), "the side column is on the right");
 assert(css.includes("html.row-edit-a10 .left-lower-stack { grid-column: 2; grid-row: 2 / 4; margin-top: var(--a10-side-offset, 0px); }") && script.includes("function alignSideStack()"), "the side frames start where the 03 table frame starts");
+assert(css.includes("transform: translateY(var(--a10-input-shift, 0px))") && script.includes('"--a10-input-shift"'), "01 starts at the same height as 02");
 assert(script.includes('corner.dataset.column = "inverse"') && app.includes("const columnModeOf = () => handle.dataset.column"), "corners on the divider resize in the drag direction");
 assert(script.includes('outputTitle.innerHTML = "03. 行修正・変換後 <span>/ ROW EDIT</span>"'), "the joined frame is numbered 03 like the other frames");
 assert(css.includes("html.row-edit-a10 .output-card > .output-settings-mobile { container-type: inline-size; }"), "04 settings wrap by the right column width, not the whole card");

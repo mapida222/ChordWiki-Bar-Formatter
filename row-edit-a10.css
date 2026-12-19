@@ -16,7 +16,7 @@ html.row-edit-a10[data-theme="dark"] { --a10-check-text: #f2c66d; --a10-check-bg
      columns runs straight down the page. */
   html.row-edit-a10 .workspace { --a10-correction-width: calc(var(--editor-font-size) * 17); grid-template-columns: minmax(0, 1fr) var(--left-column-width); }
   html.row-edit-a10 .settings-panel { left: auto; right: 0; }
-  html.row-edit-a10 .input-card { grid-column: 1; }
+  html.row-edit-a10 .input-card { grid-column: 1; transform: translateY(var(--a10-input-shift, 0px)); }
   html.row-edit-a10 .right-lower-stack { grid-column: 1; }
   /* The side column starts where the 03 table frame starts, so the tops of
      the frames line up across the page (row-edit-a10.js sets the offset). */
