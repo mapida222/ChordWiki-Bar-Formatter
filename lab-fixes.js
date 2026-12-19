@@ -59,6 +59,13 @@ function tidySection2(w) {
     advanced.addEventListener('toggle', sync);
     sync();
   }
+  // 項目名を短くして、閉じている間は見出し・設定・ボタンが1行に収まるようにする（詳しい意味は「?」と、項目名へのマウスオーバーで見える）
+  const shortNames = { '1小節の合計ハイフン数': '1小節の合計', 'コード直後のハイフン数': 'コード直後', 'ハイフンを空白で区切る間隔': '空白の区切り間隔' };
+  section.querySelectorAll('.setting-core>label').forEach((label) => {
+    const text = [...label.childNodes].find((n) => n.nodeType === 3 && n.textContent.trim());
+    const short = text && shortNames[text.textContent.trim()];
+    if (short) { label.title = text.textContent.trim(); text.textContent = short; }
+  });
   // 開閉ボタンの文字は全案で「詳細設定▼」「詳細設定▲」にそろえる（元の処理が書き換えても戻す）
   const wantLabel = () => (advanced.open ? '詳細設定▲' : '詳細設定▼');
   const fixLabel = () => { if (toggle.textContent !== wantLabel()) toggle.textContent = wantLabel(); toggle.setAttribute('aria-expanded', String(advanced.open)); };
@@ -103,14 +110,14 @@ function tidySection2(w) {
     .ui-settings.s2-tidy .setting-core>.setting-help{grid-column:2!important;grid-row:2!important}
     .ui-settings.s2-tidy .setting-value-stepper select,.ui-settings.s2-tidy .setting-core>select{height:36px!important;min-height:36px!important;box-sizing:border-box;width:100%!important;padding:2px 24px 2px 8px!important;font-size:14px!important}
     /* 項目名が折り返さない幅を確保するため、設定の欄が狭くなる画面では、見出しの下の段いっぱいに広げる（閉じている間は1行、開くと2行） */
-    @media(max-width:1399px){
+    @media(max-width:1179px){
       .ui-settings.s2-tidy>.ui-row{grid-template-columns:auto auto minmax(0,1fr) auto}
       .ui-settings.s2-tidy #settings-panel{grid-column:1/-1!important;grid-row:2!important}
       .ui-settings.s2-tidy>.ui-row>.s2-reset{grid-column:4;grid-row:1}
       .ui-settings.s2-tidy>.ui-row>.s2-toggle{grid-column:2}
     }
     @media(max-width:959px){
-      .ui-settings.s2-tidy #settings-grid,.ui-settings.s2-tidy #settings-advanced-grid{grid-template-columns:repeat(auto-fill,minmax(var(--s2-col,236px),1fr))!important}
+      .ui-settings.s2-tidy #settings-grid,.ui-settings.s2-tidy #settings-advanced-grid{grid-template-columns:repeat(auto-fill,minmax(var(--s2-col,190px),1fr))!important}
     }
     @media(max-width:560px){
       .ui-settings.s2-tidy>.ui-row{grid-template-columns:minmax(0,1fr) auto}
