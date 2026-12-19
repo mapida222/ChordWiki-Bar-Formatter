@@ -243,6 +243,27 @@
   function scheduleFit() {
     if (!fitFrame) fitFrame = requestAnimationFrame(fitCorrectionWidth);
   }
+  // 案3 layout: the side column (02, symbol guide, support, related tools)
+  // is on the right, so its first frame starts where the 03 table frame
+  // starts. The corners of 01, 03 and 05 now sit on the divider, so dragging
+  // them right narrows the side column.
+  const sideStack = $(".left-lower-stack");
+  [".input-card", ".output-card", ".final-card"].forEach((selector) => {
+    const corner = $(`${selector} > .frame-resize-corner[data-column="direct"]`);
+    if (corner) corner.dataset.column = "inverse";
+  });
+  let alignFrame = 0;
+  function alignSideStack() {
+    alignFrame = 0;
+    if (!workspace || !sideStack || !outputShell) return;
+    if (!wide.matches) { workspace.style.removeProperty("--a10-side-offset"); return; }
+    const current = parseFloat(workspace.style.getPropertyValue("--a10-side-offset")) || 0;
+    const offset = Math.max(0, Math.round(outputShell.getBoundingClientRect().top - (sideStack.getBoundingClientRect().top - current)));
+    if (Math.abs(offset - current) >= 1 || !workspace.style.getPropertyValue("--a10-side-offset")) workspace.style.setProperty("--a10-side-offset", `${offset}px`);
+  }
+  function scheduleAlign() {
+    if (!alignFrame) alignFrame = requestAnimationFrame(alignSideStack);
+  }
   function syncOutputScroll() {
     outputShell.style.setProperty("--a10-output-scroll-top", `${output.scrollTop}px`);
   }
@@ -256,6 +277,8 @@
   output.addEventListener("scroll", syncOutputScroll, { passive: true });
   correctionText?.addEventListener("input", scheduleFit);
   window.addEventListener("resize", scheduleFit);
+  window.addEventListener("resize", scheduleAlign);
+  if (outputCard && "ResizeObserver" in window) new ResizeObserver(scheduleAlign).observe(outputCard);
   document.addEventListener("cbf:row-states", render);
   wide.addEventListener?.("change", () => {
     applyPlacement();
@@ -273,4 +296,5 @@
   applyPlacement();
   render();
   window.dispatchEvent(new Event("resize"));
+  scheduleAlign();
 })();
