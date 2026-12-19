@@ -42,7 +42,8 @@ for (const [name, css] of Object.entries(CSS)) for (const [vw, vh] of [[890, 112
   await page.evaluate(() => window.dispatchEvent(new Event("resize")));
   await page.waitForTimeout(800);
   await page.evaluate(() => { const s = document.querySelector(".left-lower-stack"); const o = document.querySelector("#output-shell") || document.querySelector(".output-card .editor-shell"); document.querySelector(".workspace").style.setProperty("--mock-stack-offset", `${Math.round(o.getBoundingClientRect().top - s.getBoundingClientRect().top)}px`); });
-  await page.waitForTimeout(400);
+  await page.evaluate(() => { const t = document.querySelector(".output-card .compact-editor-title label"); if (t) t.innerHTML = "03. 行修正・変換後 <span>/ ROW EDIT</span>"; document.querySelectorAll("textarea, .editor-shell, .chordwiki-preview, .final-card *").forEach((e) => { if (e.scrollTop) e.scrollTop = 0; }); window.scrollTo(0, 0); });
+  await page.waitForTimeout(500);
   await page.mouse.move(2, 2);
   const info = await page.evaluate(() => {
     const r = (s) => { const e = document.querySelector(s); if (!e) return null; const b = e.getBoundingClientRect(); return [Math.round(b.left), Math.round(b.top), Math.round(b.right), Math.round(b.bottom)]; };
