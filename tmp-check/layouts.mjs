@@ -23,7 +23,7 @@ const CSS = {
   "2-table-right": `html.row-edit-a10 .output-card { grid-column: 2; grid-template-columns: minmax(0, 1fr); }
     html.row-edit-a10 .output-card > * { grid-column: 1; }
     html.row-edit-a10 .correction-card { grid-column: 2; grid-row: 2; }
-    .left-lower-stack { grid-row: 2; margin-top: 0; }
+    .left-lower-stack { grid-row: 2 / 4; margin-top: 0; }
     .right-lower-stack { grid-column: 2; grid-row: 3; }`,
   "3-mirror": `.workspace { grid-template-columns: minmax(0, 1fr) var(--left-column-width); }
     .settings-panel { left: auto !important; right: 0; }
@@ -31,7 +31,7 @@ const CSS = {
     html.row-edit-a10 .output-card { grid-column: 1; grid-template-columns: minmax(0, 1fr); }
     html.row-edit-a10 .output-card > * { grid-column: 1; }
     html.row-edit-a10 .correction-card { grid-column: 1; grid-row: 2; }
-    .left-lower-stack { grid-column: 2; grid-row: 2; margin-top: 0; }
+    .left-lower-stack { grid-column: 2; grid-row: 2 / 4; margin-top: 0; }
     .right-lower-stack { grid-column: 1; grid-row: 3; }`,
   "4-one-column": `.workspace { grid-template-columns: minmax(0, 1fr); gap: 10px; }
     .settings-panel { position: relative !important; grid-column: 1; grid-row: 1; width: auto !important; }
