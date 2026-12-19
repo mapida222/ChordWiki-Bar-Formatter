@@ -59,9 +59,13 @@ function tidySection2(w) {
   row.insertBefore(toggle, panel);
   row.append(reset);
   section.classList.add('s2-tidy');
+  // 左の太い縦線（アクセントのボーダー）は消し、ほかの3辺と同じ細い線にそろえる
+  const topBorder = w.getComputedStyle(section);
+  const sideBorder = `${topBorder.borderTopWidth} solid ${topBorder.borderTopColor}`;
   const style = d.createElement('style');
   style.id = 'lab-section2-style';
   style.textContent = `
+    .workspace>.ui.ui-settings.s2-tidy{border-left:${sideBorder}!important}
     .ui-settings.s2-tidy #settings-advanced>summary{display:none!important}
     .ui-settings.s2-tidy #settings-advanced:not([open]){display:none!important}
     .ui-settings.s2-tidy>.ui-row{display:grid!important;grid-template-columns:auto auto minmax(0,1fr) auto;gap:8px 16px;align-items:start}
