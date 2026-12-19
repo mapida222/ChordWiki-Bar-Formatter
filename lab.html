@@ -15,6 +15,7 @@
 <script src="lab-gpt.js"></script>
 <script src="lab-kai.js"></script>
 <script src="lab-gpt2.js"></script>
+<script src="lab-fixes.js"></script>
 <script>
 const names = ['現在(#129)', '案1 3列コックピット', '案2 1列＋記号引き出し', '案3 左右見くらべ', '案4 工程タブ', '案5 下部ドック', '案6 2列＋引き出し', '案7 入力たたみ', '案8 右欄切替', '案9 プレビュー開閉', '案10 記号帯', '案11 自動たたみ', '案12 譜面を直接直す', '案13 行の連動', '案14 1行ずつ', '案15 全部入り', '案16 修正値＋プレビュー切替', '案17 全幅（05なし）', '案18 初心者向け整理', '案19 指定の並び', '案20 上部は現在のまま', '案21 タブ式', '案22 その他なし', '案23 整理', '案24 枠と設定', '案25 ②の開く', 'GPT案', '案25改', '案24改', '案23改', 'GPT改', 'GPT案2'];
 // 画面に出すのは上位4案と改良版だけ（ほかは ?v= で開ける）
@@ -30,7 +31,7 @@ shown.forEach((i) => {
   nav.append(b);
 });
 const frame = document.getElementById('app');
-frame.onload = () => { if (v) setTimeout(() => apply(frame.contentWindow, v), 500); };
+frame.onload = () => { if (v) setTimeout(() => { apply(frame.contentWindow, v); if (frame.contentWindow.innerWidth >= 700 && v >= 19) window.labFixes(frame.contentWindow); }, 500); };
 frame.src = 'index.html?rowEditA10=1';
 
 const BASE = `
