@@ -110,14 +110,17 @@ function tidySection2(w) {
     .ui-settings.s2-tidy .setting-core>select,.ui-settings.s2-tidy .setting-core>.setting-value-stepper{grid-column:1!important;grid-row:2!important;width:100%!important;min-width:0!important}
     .ui-settings.s2-tidy .setting-core>.setting-help{grid-column:2!important;grid-row:2!important}
     .ui-settings.s2-tidy .setting-value-stepper select,.ui-settings.s2-tidy .setting-core>select{height:36px!important;min-height:36px!important;box-sizing:border-box;width:100%!important;padding:2px 24px 2px 8px!important;font-size:14px!important}
-    /* 項目名が折り返さない幅を確保するため、設定の欄が狭くなる画面では、見出しの下の段いっぱいに広げる（閉じている間は1行、開くと2行） */
+    /* 閉じている間は、幅780pxくらいまで見出し・設定3つ・ボタンを1行に保つ。開いたときだけ、幅が足りない画面（1180px未満）で設定の欄を下の段に回す */
     @media(max-width:1179px){
-      .ui-settings.s2-tidy>.ui-row{grid-template-columns:auto auto minmax(0,1fr) auto}
+      .ui-settings.s2-tidy:has(#settings-advanced[open]) #settings-panel{grid-column:1/-1!important;grid-row:2!important}
+    }
+    @media(max-width:779px){
       .ui-settings.s2-tidy #settings-panel{grid-column:1/-1!important;grid-row:2!important}
-      .ui-settings.s2-tidy>.ui-row>.s2-reset{grid-column:4;grid-row:1}
-      .ui-settings.s2-tidy>.ui-row>.s2-toggle{grid-column:2}
     }
     @media(max-width:820px){
+      .ui-settings.s2-tidy:has(#settings-advanced[open]) #settings-body{grid-template-columns:repeat(2,max-content)}
+    }
+    @media(max-width:779px){
       .ui-settings.s2-tidy #settings-body{grid-template-columns:repeat(2,max-content)}
     }
     @media(max-width:560px){
