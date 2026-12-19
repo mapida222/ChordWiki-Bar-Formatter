@@ -1,0 +1,1189 @@
+<!doctype html>
+<html lang="ja">
+<meta charset="utf-8">
+<title>コバッター レイアウト案（試作・未コミット）</title>
+<style>
+  html,body{margin:0;height:100%;font-family:system-ui,sans-serif}
+  body{display:flex;flex-direction:column}
+  nav{display:flex;gap:6px;padding:6px 10px;background:#17324d;flex-wrap:wrap}
+  nav button{border:0;border-radius:6px;padding:6px 12px;cursor:pointer;background:#e8eef5}
+  nav button[aria-pressed=true]{background:#ffd54a;font-weight:700}
+  iframe{flex:1;border:0;width:100%}
+</style>
+<nav id="nav"></nav>
+<iframe id="app"></iframe>
+<script src="lab-gpt.js"></script>
+<script>
+const names = ['現在(#129)', '案1 3列コックピット', '案2 1列＋記号引き出し', '案3 左右見くらべ', '案4 工程タブ', '案5 下部ドック', '案6 2列＋引き出し', '案7 入力たたみ', '案8 右欄切替', '案9 プレビュー開閉', '案10 記号帯', '案11 自動たたみ', '案12 譜面を直接直す', '案13 行の連動', '案14 1行ずつ', '案15 全部入り', '案16 修正値＋プレビュー切替', '案17 全幅（05なし）', '案18 初心者向け整理', '案19 指定の並び', '案20 上部は現在のまま', '案21 タブ式', '案22 その他なし', '案23 整理', '案24 枠と設定', '案25 ②の開く', 'GPT案'];
+const v = Number(new URLSearchParams(location.search).get('v') || 0);
+const nav = document.getElementById('nav');
+names.forEach((n, i) => {
+  const b = document.createElement('button');
+  b.textContent = n;
+  b.setAttribute('aria-pressed', String(i === v));
+  b.onclick = () => { location.search = '?v=' + i; };
+  nav.append(b);
+});
+const frame = document.getElementById('app');
+frame.onload = () => { if (v) setTimeout(() => apply(frame.contentWindow, v), 500); };
+frame.src = 'index.html?rowEditA10=1';
+
+const BASE = `
+  .app-header{padding-block:0!important;min-height:0!important}
+  .app-header .eyebrow{display:none!important}
+  .app-logo img{height:34px!important;width:auto!important}
+  main,.workspace{max-width:none!important;width:auto!important}
+  .workspace{display:grid!important;gap:12px!important;align-content:start!important;min-height:0!important;grid-template-rows:none!important;align-items:start!important;position:static!important;grid-template-areas:none!important}
+  .left-lower-stack,.right-lower-stack{display:contents!important}
+  .lab-col{display:flex;flex-direction:column;gap:12px;min-width:0}
+  .lab-m{position:relative!important;inset:auto!important;width:auto!important;margin:0!important;min-width:0!important;transform:none!important;grid-area:auto!important}
+  .frame-resize-edge,.frame-resize-corner,.column-resize-edge{display:none!important}
+  .lab-col>*{flex-shrink:0;max-width:none!important;align-self:stretch!important;justify-self:stretch!important}
+  #settings-panel{height:auto!important;min-height:0!important}
+  .input-card{left:0!important;width:100%!important;box-sizing:border-box}
+  .lab-pair{position:relative;min-width:0}
+  .lab-pair .correction-card{position:absolute!important;left:0!important;top:39px!important;width:196px!important;height:var(--h-out)!important;margin:0!important;transform:none!important;z-index:3}
+  .lab-pair .correction-card #correction-shell{height:100%!important;min-height:0!important}
+  .lab-pair .output-card{height:auto!important}
+  #output-shell{height:var(--h-out)!important;min-height:0!important}
+  #input-shell{height:var(--h-in)!important;min-height:0!important}
+  #final-output-shell{height:var(--h-fin)!important;min-height:0!important;overflow:auto}
+  .lab-wide #settings-grid{grid-template-columns:repeat(3,minmax(0,1fr))!important}
+`;
+
+const CSS = {
+  1: `.workspace{grid-template-columns:260px minmax(0,1fr) minmax(0,400px)!important}
+      .workspace{--h-in:190px;--h-out:max(320px,calc(100vh - 370px));--h-fin:calc(100vh - 150px)}
+      .lab-rail{max-height:calc(100vh - 100px);overflow:auto}
+      .lab-rail #settings-grid{grid-template-columns:1fr!important}`,
+  2: `.workspace{grid-template-columns:minmax(0,940px)!important;justify-content:center;--h-in:260px;--h-out:560px;--h-fin:520px}
+      .lab-drawer{position:fixed;top:0;right:0;bottom:0;width:340px;overflow:auto;background:#fff;box-shadow:-8px 0 24px #0003;z-index:50;padding:10px;transform:translateX(105%);transition:transform .2s}
+      .lab-drawer.open{transform:none}
+      .lab-fab{position:fixed;right:14px;bottom:14px;z-index:60;border:0;border-radius:24px;padding:12px 18px;background:#17324d;color:#fff;cursor:pointer}`,
+  3: `.workspace{grid-template-columns:repeat(2,minmax(0,1fr))!important;--h-in:max(380px,calc(100vh - 290px));--h-out:var(--h-in);--h-fin:460px}
+      .lab-full{grid-column:1/-1}
+      #input-shell{margin-top:5px}`,
+  4: `.workspace{grid-template-columns:280px minmax(0,1fr)!important;--h-in:calc(100vh - 200px);--h-out:calc(100vh - 205px);--h-fin:calc(100vh - 200px)}
+      .lab-rail{max-height:calc(100vh - 90px);overflow:auto}
+      .lab-rail #settings-grid{grid-template-columns:1fr!important}
+      .lab-tabs{display:flex;gap:4px}
+      .lab-tabs button{flex:1;border:0;border-bottom:4px solid #cfd8e3;background:none;padding:8px;font-weight:700;cursor:pointer}
+      .lab-tabs button[aria-pressed=true]{border-color:#2f6fb0;color:#2f6fb0}
+      .lab-hide{display:none!important}`,
+  5: `.workspace{grid-template-columns:minmax(0,1fr)!important;--h-out:calc(100vh - 440px);--h-in:215px;--h-fin:215px}
+      .lab-dock{position:fixed;left:0;right:0;bottom:0;height:310px;background:#fff;border-top:3px solid #17324d;z-index:40;padding:6px 14px;overflow:auto}
+      .lab-tabs{display:flex;gap:4px;margin-bottom:6px}
+      .lab-tabs button{border:0;border-radius:6px;padding:5px 18px;background:#e8eef5;cursor:pointer}
+      .lab-tabs button[aria-pressed=true]{background:#17324d;color:#fff}
+      .lab-hide{display:none!important}
+      main{padding-bottom:320px!important}`,
+};
+
+
+const PLUS = `
+  .workspace{--h-in:200px;--h-out:max(340px,calc(100vh - 215px));--h-fin:calc(100vh - 215px)}
+  .lab-full{grid-column:1/-1}
+  .lab-bar #settings-panel{padding:4px 8px!important}
+  .lab-bar .settings-panel-heading,.lab-bar .settings-footer-actions,.lab-bar #settings-example-toggle{display:none!important}
+  .lab-bar #settings-shell{display:block!important}
+  .lab-bar .settings-primary-actions{display:none!important}
+  .lab-bar #settings-body{display:block!important}
+  .lab-bar #settings-shell{height:auto!important;min-height:0!important}
+  .lab-bar #settings-body{flex:1;min-width:280px}
+  .lab-bar #settings-grid{display:flex!important;flex-wrap:wrap;gap:4px 18px}
+  .lab-bar #settings-advanced{margin:0!important}
+  .lab-tools{display:flex;gap:6px;flex-wrap:wrap;margin-top:6px}
+  .lab-tools button,.lab-fab{border:0;border-radius:6px;padding:6px 14px;background:#17324d;color:#fff;cursor:pointer}
+  .lab-tabs{display:flex;gap:4px}
+  .lab-tabs button{flex:1;border:0;border-bottom:4px solid #cfd8e3;background:none;padding:6px;font-weight:700;cursor:pointer}
+  .lab-tabs button[aria-pressed=true]{border-color:#2f6fb0;color:#2f6fb0}
+  .lab-hide{display:none!important}
+  .lab-drawer{position:fixed;top:0;right:0;bottom:0;width:340px;overflow:auto;background:#fff;box-shadow:-8px 0 24px #0003;z-index:50;padding:10px;transform:translateX(105%);transition:transform .2s}
+  .lab-drawer.open{transform:none}
+  .lab-fab{position:fixed;right:14px;bottom:14px;z-index:60;border-radius:24px;padding:12px 18px}
+  .lab-chips .guide-quick-list{display:flex!important;flex-wrap:wrap;gap:4px}
+  .lab-chips .guide-panel-heading{display:none!important}
+  .lab-chips details[open]{max-width:320px}
+`;
+const RESP = `
+  @media (max-width:1100px){
+    .workspace{grid-template-columns:minmax(0,1fr)!important;--h-out:520px;--h-fin:460px}
+    .lab-side{position:static!important;width:auto!important;box-shadow:none!important;height:auto!important}
+    main{padding-right:0!important}
+  }
+`;
+Object.assign(CSS, {
+  6: PLUS + `.workspace{grid-template-columns:minmax(0,1fr) minmax(0,430px)!important;--h-in:170px;--h-out:max(340px,calc(100vh - 425px))}` + RESP,
+  7: PLUS + `.workspace{grid-template-columns:repeat(2,minmax(0,1fr))!important}
+      .workspace{--h-out:max(340px,calc(100vh - 250px));--h-fin:calc(100vh - 250px)}` + RESP,
+  8: PLUS + `.workspace{grid-template-columns:minmax(0,3fr) minmax(0,2fr)!important;--h-in:calc(100vh - 255px);--h-fin:calc(100vh - 255px)}
+      .workspace{--h-out:max(340px,calc(100vh - 215px))}` + RESP,
+  9: PLUS + `.workspace{grid-template-columns:minmax(0,1fr)!important;--h-out:max(340px,calc(100vh - 250px));--h-fin:calc(100vh - 140px)}
+      .lab-side{position:fixed;top:0;right:0;bottom:0;width:430px;overflow:auto;background:#fff;box-shadow:-8px 0 24px #0003;z-index:45;padding:8px}
+      main{padding-right:440px!important}
+      main.lab-noside{padding-right:0!important}
+      .lab-fab{left:14px;right:auto}` + RESP,
+  10: PLUS + `.workspace{grid-template-columns:minmax(0,1fr) minmax(0,430px)!important;--h-out:max(340px,calc(100vh - 290px));--h-fin:calc(100vh - 290px)}` + RESP,
+});
+
+function plus(d, w, v, ws, m, pair, fin, extra, el, tabs) {
+  const button = (label, fn) => { const b = d.createElement('button'); b.type = 'button'; b.textContent = label; b.onclick = () => { fn(); w.dispatchEvent(new w.Event('resize')); }; return b; };
+  const tools = el('lab-tools');
+  const bar = el('lab-full lab-bar', m.settings, tools);
+  const drawer = () => { const box = el('lab-drawer', m.guide, extra); d.body.append(box, Object.assign(button('記号・サポート', () => box.classList.toggle('open')), { className: 'lab-fab' })); };
+  const collapsible = () => { m.input.classList.add('lab-hide'); tools.append(button('01 変換前を開く／閉じる', () => m.input.classList.toggle('lab-hide'))); };
+  if (v === 6) { ws.replaceChildren(bar, el('lab-col', m.input, pair), fin); drawer(); }
+  if (v === 7) { collapsible(); ws.replaceChildren(bar, el('lab-full', m.input), pair, fin); drawer(); }
+  if (v === 8) {
+    const panes = [['仕上がり', fin], ['入力', m.input], ['記号', m.guide], ['サポート', extra]];
+    const t = tabs(panes, () => w.dispatchEvent(new w.Event('resize')));
+    ws.replaceChildren(bar, pair, el('lab-col', t.bar, ...panes.map(([, n]) => n)));
+    t.pick(0);
+  }
+  if (v === 9) {
+    collapsible();
+    const side = el('lab-side', fin);
+    tools.append(button('譜面プレビューを開く／閉じる', () => { const off = side.classList.toggle('lab-hide'); d.querySelector('main').classList.toggle('lab-noside', off); }));
+    ws.replaceChildren(bar, el('lab-full', m.input), pair, side);
+    drawer();
+  }
+  if (v === 10) {
+    collapsible();
+    const chips = el('lab-full lab-chips', m.guide);
+    ws.replaceChildren(bar, chips, el('lab-full', m.input), pair, fin, el('lab-full', extra));
+  }
+}
+
+
+const PRO = `
+  .workspace{--h-in:220px;--h-out:max(340px,calc(100vh - 215px));--h-fin:calc(100vh - 215px);--lw:60%;grid-template-columns:minmax(0,var(--lw)) 8px minmax(0,1fr)!important;column-gap:6px!important}
+  .lab-full{grid-column:1/-1}
+  .lab-summary{display:flex;gap:10px;align-items:center;flex-wrap:wrap;border:1px solid #cfd8e3;border-radius:8px;padding:6px 10px;background:#f7f9fc}
+  .lab-summary b{margin-right:auto}
+  .lab-summary button,.lab-tools button{border:0;border-radius:6px;padding:5px 12px;background:#17324d;color:#fff;cursor:pointer}
+  .lab-hide{display:none!important}
+  .lab-split{cursor:col-resize;background:#cfd8e3;border-radius:4px;align-self:stretch;min-height:200px;touch-action:none}
+  .lab-fit #final-score-preview{zoom:.72}
+  .lab-line-on{background:#fff1a8!important;outline:2px solid #e0a800}
+  #final-score-preview .cw-code-token.lab-editable{cursor:pointer;border-bottom:2px dotted #2f6fb0}
+  .lab-pop{position:fixed;z-index:80;background:#fff;border:2px solid #17324d;border-radius:10px;padding:8px;box-shadow:0 8px 24px #0004;width:270px}
+  .lab-pop div{display:flex;flex-wrap:wrap;gap:4px;margin-top:4px}
+  .lab-pop button{min-width:34px;padding:6px 8px;border:1px solid #9fb0c3;border-radius:6px;background:#f2f5f9;cursor:pointer}
+  .lab-pop button.on{background:#2f6fb0;color:#fff}
+  .lab-one{border:2px solid #2f6fb0;border-radius:10px;padding:14px;display:flex;flex-direction:column;gap:10px}
+  .lab-one .lab-view{font-size:26px;min-height:90px;overflow-x:auto}
+  .lab-one input{font:28px monospace;padding:8px;width:100%;box-sizing:border-box}
+  .lab-one .lab-nav{display:flex;gap:8px;align-items:center}
+  .lab-one .lab-nav button{padding:8px 22px;cursor:pointer}
+  .lab-switch{display:none!important}
+  @media (max-width:1100px){
+    .workspace{grid-template-columns:minmax(0,1fr)!important;--h-out:560px;--h-fin:520px}
+    .lab-split{display:none}
+    .lab-switch{display:flex!important;gap:6px}
+    .lab-narrow-off{display:none!important}
+    .lab-pop{left:0!important;right:0;top:auto!important;bottom:0;width:auto}
+  }
+`;
+Object.assign(CSS, {
+  11: PRO, 13: PRO, 15: PRO,
+  12: PRO + `.workspace{--lw:58%}`,
+  14: PRO + `.workspace{--h-out:360px;--h-fin:calc(100vh - 215px)}`,
+});
+
+const TOKEN = /[0-9a-i][^0-9a-i]*/g;
+
+function pro(d, w, v, ws, m, pair, fin, el) {
+  const button = (label, fn) => { const b = d.createElement('button'); b.type = 'button'; b.textContent = label; b.onclick = fn; return b; };
+  const resize = () => w.dispatchEvent(new w.Event('resize'));
+  const ta = pair.querySelector('#correction-text');
+  const outTa = pair.querySelector('#output-shell textarea');
+  const inTa = m.input.querySelector('#input-shell textarea');
+  const preview = fin.querySelector('#final-score-preview');
+  const selects = () => [...m.settings.querySelectorAll('#settings-grid select')].slice(0, 3).map((x) => x.value);
+
+  // 設定は要約を出し、「設定▼」で元のパネルをそのまま開く
+  const sum = d.createElement('b');
+  const inInfo = d.createElement('span');
+  const refresh = () => {
+    const [a, b, c] = selects();
+    sum.textContent = `設定　1小節 ${a} ／ コード直後 ${b} ／ 区切り ${c}`;
+    inInfo.textContent = inTa.value ? `01 変換前：${inTa.value.split('\n').length}行` : '01 変換前：未入力';
+  };
+  m.settings.classList.add('lab-hide');
+  m.input.classList.toggle('lab-hide', !!inTa.value);
+  const bar = el('lab-full lab-summary', sum, inInfo,
+    button('01 開く／閉じる', () => { m.input.classList.toggle('lab-hide'); resize(); }),
+    button('設定▼', () => { m.settings.classList.toggle('lab-hide'); resize(); }),
+    button('譜面の文字を縮める／戻す', () => fin.classList.toggle('lab-fit')),
+    button('記号▼', () => m.guide.classList.toggle('lab-hide')));
+  inTa.addEventListener('paste', () => setTimeout(() => { m.input.classList.add('lab-hide'); refresh(); resize(); }, 300));
+  inTa.addEventListener('input', refresh);
+  m.settings.querySelector('#settings-grid').addEventListener('change', refresh);
+  refresh();
+  m.guide.classList.add('lab-hide');
+
+  const split = el('lab-split');
+  split.title = 'ドラッグで幅を変える';
+  split.onpointerdown = (e) => {
+    split.setPointerCapture(e.pointerId);
+    split.onpointermove = (ev) => {
+      const r = ws.getBoundingClientRect();
+      ws.style.setProperty('--lw', Math.min(75, Math.max(35, ((ev.clientX - r.left) / r.width) * 100)) + '%');
+    };
+    split.onpointerup = () => { split.onpointermove = null; resize(); };
+  };
+
+  // 狭い画面では「直す」と「譜面」を切り替える
+  const show = (which) => { pair.classList.toggle('lab-narrow-off', which === 1); fin.classList.toggle('lab-narrow-off', which === 0); resize(); };
+  const sw = el('lab-full lab-switch lab-tools', button('直す', () => show(0)), button('譜面', () => show(1)));
+  fin.classList.add('lab-narrow-off');
+
+  const head = [bar, el('lab-full', m.settings), el('lab-full', m.guide), el('lab-full', m.input), sw];
+  if (v === 12) ws.replaceChildren(...head, fin, split, pair);
+  else ws.replaceChildren(...head, pair, split, fin);
+
+  // 行の番号は、修正値・変換後テキスト・譜面で共通
+  let current = 5;
+  const lineAt = (t) => t.value.slice(0, t.selectionStart).split('\n').length - 1;
+  const lineEl = (i) => preview.children[i];
+  const chordsOf = (node) => [...node.querySelectorAll('.cw-code-token[data-token-type="chord"]')];
+  const link = [13, 15, 14].includes(v);
+  const edit = [12, 14, 15].includes(v);
+
+  const mark = (scroll) => {
+    [...preview.children].forEach((c, i) => c.classList.toggle('lab-line-on', link && i === current));
+    const node = lineEl(current);
+    if (!scroll || !node) return;
+    let box = node.parentElement;
+    while (box && box !== d.body && !(box.scrollHeight > box.clientHeight + 4 && /auto|scroll/.test(w.getComputedStyle(box).overflowY))) box = box.parentElement;
+    if (box && box !== d.body) box.scrollTop += node.getBoundingClientRect().top - box.getBoundingClientRect().top - box.clientHeight / 2;
+  };
+  if (link) for (const t of [ta, outTa]) for (const ev of ['click', 'keyup']) t.addEventListener(ev, () => { current = lineAt(t); mark(true); one?.draw(); });
+
+  const rowValue = (i) => ta.value.split('\n')[i] || '';
+  const setRow = (i, value) => {
+    const rows = ta.value.split('\n');
+    while (rows.length <= i) rows.push('');
+    rows[i] = value;
+    ta.value = rows.join('\n');
+    ta.dispatchEvent(new w.Event('input', { bubbles: true }));
+  };
+  // k番目のコード ↔ 修正値のk番目の「数字＋記号」
+  const tokens = (i, count) => {
+    const raw = rowValue(i);
+    const found = raw.match(TOKEN) || [];
+    const prefix = raw.slice(0, raw.search(/[0-9a-i]|$/));
+    while (found.length < count) found.push(selects()[1] || '4');
+    return { prefix, found };
+  };
+
+  let pop = null;
+  const close = () => { pop?.remove(); pop = null; };
+  const openPop = (i, k, count, anchor) => {
+    close();
+    const t = tokens(i, count);
+    const tok = t.found[k];
+    const write = (next) => { t.found[k] = next; setRow(i, t.prefix + t.found.join('')); setTimeout(() => { mark(false); one?.draw(); }, 350); close(); };
+    const lengths = el('', ...['1', '2', '3', '4', '6', '8', 'a', 'c'].map((n) => {
+      const b = button(n === 'a' ? '10' : n === 'c' ? '12' : n, () => write(n + tok.slice(1)));
+      b.className = tok[0] === n ? 'on' : '';
+      return b;
+    }));
+    const marks = el('', ...[['>アクセント', '^'], ['○白玉', '@'], ['半分 =', '*']].map(([label, ch]) => {
+      const b = button(label, () => write(tok.includes(ch) ? tok.replace(ch, '') : tok + ch));
+      b.className = tok.includes(ch) ? 'on' : '';
+      return b;
+    }), button('閉じる', close));
+    pop = el('lab-pop', d.createTextNode(`${i + 1}行目・${k + 1}番目のコードの長さ`), lengths, marks);
+    const r = anchor.getBoundingClientRect();
+    pop.style.left = Math.min(r.left, w.innerWidth - 290) + 'px';
+    pop.style.top = Math.min(r.bottom + 6, w.innerHeight - 160) + 'px';
+    d.body.append(pop);
+  };
+  const decorate = () => { if (edit) preview.querySelectorAll('.cw-code-token[data-token-type="chord"]').forEach((c) => c.classList.add('lab-editable')); };
+  if (edit) preview.addEventListener('click', (e) => {
+    const chord = e.target.closest('.cw-code-token[data-token-type="chord"]');
+    if (!chord) return;
+    const node = [...preview.children].find((c) => c.contains(chord));
+    const i = [...preview.children].indexOf(node);
+    current = i; mark(false); one?.draw();
+    openPop(i, chordsOf(node).indexOf(chord), chordsOf(node).length, chord);
+  });
+
+  let one = null;
+  if (v === 14) {
+    const title = d.createElement('b');
+    const view = el('lab-view');
+    const input = d.createElement('input');
+    input.setAttribute('aria-label', 'この行の修正値');
+    input.oninput = () => { setRow(current, input.value); setTimeout(() => { one.draw(); mark(false); }, 350); };
+    const move = (step) => {
+      for (let i = current + step; i >= 0 && i < preview.children.length; i += step) {
+        if (chordsOf(preview.children[i]).length) { current = i; break; }
+      }
+      close(); one.draw(); mark(true);
+    };
+    one = { draw: () => {
+      const node = lineEl(current);
+      if (!node) return;
+      title.textContent = `${current + 1}行目`;
+      const copy = node.cloneNode(true);
+      copy.classList.remove('lab-line-on');
+      view.replaceChildren(copy);
+      chordsOf(copy).forEach((c, k, all) => { c.classList.add('lab-editable'); c.onclick = () => openPop(current, k, all.length, c); });
+      if (d.activeElement !== input) input.value = rowValue(current);
+    } };
+    const box = el('lab-one', el('lab-nav', button('◀ 前の行', () => move(-1)), title, button('次の行 ▶', () => move(1))), view, input);
+    preview.classList.add('cw-lab');
+    const wrap = el("lab-col"); pair.replaceWith(wrap); wrap.append(box, pair);
+    one.draw();
+  }
+  new w.MutationObserver(() => { decorate(); mark(false); }).observe(preview, { childList: true });
+  decorate();
+  mark(false);
+}
+
+
+// 切替：修正値の列と行の位置は元のまま、右の「変換後テキスト」の中身だけをプレビューに入れ替える
+function switchFrame(w) {
+  const d = w.document;
+  const card = d.querySelector('.output-card');
+  const out = d.querySelector('#output-text');
+  const corr = d.querySelector('#correction-text');
+  const preview = d.querySelector('#final-score-preview');
+  const ROW = 44;
+  const style = d.createElement('style');
+  style.textContent = `
+    #correction-text,#correction-highlight,#correction-lines,#correction-lines>span,#correction-modes,#output-text,#output-highlight,#output-lines,#output-lines>span{line-height:${ROW}px!important}
+    #correction-modes>.correction-mode-row,#correction-grid>.correction-grid-row,.a10-output-rows>span,#correction-lines>span,#output-lines>span{height:${ROW}px!important}
+    .lab-rows{position:absolute;z-index:30;overflow:auto;background:#fff;box-sizing:border-box;padding-top:14px}
+    .lab-rows.lab-hide{display:none}
+    .lab-body{height:${ROW}px!important;min-height:0!important;max-height:none!important;overflow:visible!important;white-space:nowrap;width:max-content;min-width:100%;box-sizing:border-box;padding:0 10px!important;border:0!important;background:transparent!important;border-bottom:1px solid #edf1f6!important;display:flex;flex-direction:column;justify-content:flex-end}
+    .lab-body.lab-current{background:#fff6c2!important}
+    .lab-body>*{margin:0!important}
+    .lab-switch-button{border:0;border-radius:6px;padding:5px 0;width:190px;background:#17324d;color:#fff;cursor:pointer;white-space:nowrap}
+  `;
+  d.head.append(style);
+  const list = d.createElement('div');
+  list.className = 'lab-rows';
+  const tail = d.createElement('div');
+  card.append(list);
+  let current = -1;
+  const place = () => {
+    const c = card.getBoundingClientRect();
+    const r = out.getBoundingClientRect();
+    Object.assign(list.style, { left: `${r.left - c.left - card.clientLeft}px`, top: `${r.top - c.top - card.clientTop}px`, width: `${r.width}px`, height: `${r.height}px` });
+    // テキスト側と同じ量までスクロールできるようにする
+    tail.style.height = `${Math.max(0, out.scrollHeight - 14 - preview.children.length * ROW)}px`;
+    if (Math.abs(list.scrollTop - out.scrollTop) > 1) list.scrollTop = out.scrollTop;
+  };
+  const draw = () => {
+    const lines = [...preview.children].map((line, i) => {
+      const row = d.createElement('div');
+      row.className = 'lab-body chordwiki-preview' + (i === current ? ' lab-current' : '');
+      row.append(line.cloneNode(true));
+      return row;
+    });
+    list.replaceChildren(...lines, tail);
+    place();
+  };
+  const follow = () => { if (Math.abs(list.scrollTop - out.scrollTop) > 1) list.scrollTop = out.scrollTop; };
+  out.addEventListener('scroll', follow);
+  corr.addEventListener('scroll', () => w.requestAnimationFrame(follow));
+  list.addEventListener('scroll', () => {
+    if (Math.abs(out.scrollTop - list.scrollTop) <= 1) return;
+    out.scrollTop = list.scrollTop;
+    out.dispatchEvent(new w.Event('scroll'));
+  });
+  const mark = () => {
+    current = corr.value.slice(0, corr.selectionStart).split('\n').length - 1;
+    [...list.children].forEach((row, i) => row.classList.toggle('lab-current', i === current));
+  };
+  for (const ev of ['click', 'keyup', 'input']) corr.addEventListener(ev, mark);
+  const button = d.createElement('button');
+  button.type = 'button';
+  button.className = 'lab-switch-button';
+  const label = () => { button.textContent = list.classList.contains('lab-hide') ? 'プレビュー表示に切替' : 'テキスト表示に切替'; };
+  button.onclick = () => { list.classList.toggle('lab-hide'); label(); draw(); };
+  (card.querySelector('.editor-heading .editor-tools') || card.querySelector('.editor-heading')).prepend(button);
+  new w.MutationObserver(draw).observe(preview, { childList: true });
+  w.addEventListener('resize', () => w.requestAnimationFrame(place));
+  new w.ResizeObserver(place).observe(card);
+  label();
+  w.dispatchEvent(new w.Event('resize'));
+  w.requestAnimationFrame(draw);
+}
+
+// 案17：05をなくして03を全幅に。設定は上の帯、記号は右の引き出し、05の操作は03の上へ移す
+function fullWidth(w, d, ws, m, pair, extra, el) {
+  const style = d.createElement('style');
+  style.textContent = BASE + PLUS + `
+    .workspace{grid-template-columns:minmax(0,1fr)!important;--h-in:180px;--h-out:max(420px,calc(100vh - 200px));--h-fin:300px}
+    .lab-toolbar{display:flex;gap:8px 14px;align-items:center;flex-wrap:wrap}
+    .lab-toolbar .preview-controls{display:flex!important;flex-wrap:wrap;gap:8px 14px;align-items:center;margin:0!important}
+    .lab-toolbar>button{border:0;border-radius:6px;padding:6px 14px;background:#17324d;color:#fff;cursor:pointer}
+    .lab-toolbar>#copy-final-output{background:#fff;border:1px solid #9fb0c3;color:#17324d;margin-left:auto;width:auto!important;height:auto!important;white-space:nowrap}
+  `;
+  d.head.append(style);
+  const button = (label, fn) => { const b = d.createElement('button'); b.type = 'button'; b.textContent = label; b.onclick = () => { fn(); w.dispatchEvent(new w.Event('resize')); }; return b; };
+  const drawer = el('lab-drawer', m.guide, extra);
+  const controls = m.final.querySelector('.preview-controls');
+  const copy = m.final.querySelector('#copy-final-output');
+  const toolbar = el('lab-toolbar',
+    button('01 変換前を開く／閉じる', () => m.input.classList.toggle('lab-hide')),
+    button('記号・サポート', () => drawer.classList.toggle('open')));
+  if (controls) toolbar.append(controls);
+  if (copy) { copy.textContent = '譜面テキストをコピー'; toolbar.append(copy); }
+  m.final.classList.add('lab-hide');
+  ws.replaceChildren(el('lab-bar', m.settings), m.input, toolbar, pair, m.transition, m.final);
+  d.body.append(drawer);
+  const close = button('閉じる', () => drawer.classList.remove('open'));
+  drawer.prepend(close);
+  switchFrame(w);
+}
+
+
+// 案18：案17を土台に、機能を「貼り付ける・直す・仕上げる」と「履歴・その他」に分け、ボタンの見た目をそろえる
+function polish(w, d) {
+  const q = (x) => d.querySelector(x);
+  const make = (tag, cls, ...kids) => { const e = d.createElement(tag); e.className = cls; e.append(...kids); return e; };
+  const style = d.createElement('style');
+  style.textContent = `
+    :root{--ui-line:#e4e4e7;--ui-ink:#18181b;--ui-sub:#71717a;--ui-soft:#f4f4f5}
+    .app-header button,.app-header summary.help-open-button,.ui-step button,.ui-step summary,.ui-step a.realtime-editor-open,.ui-step select,.lab-drawer>button{
+      height:36px!important;min-height:36px!important;box-sizing:border-box;border:1px solid var(--ui-line)!important;border-radius:6px!important;background:#fff!important;color:var(--ui-ink)!important;
+      font:500 14px/1 system-ui,sans-serif!important;padding:0 12px!important;box-shadow:0 1px 2px #0000000d!important;display:inline-flex;align-items:center;justify-content:center;gap:6px;white-space:nowrap;cursor:pointer;width:auto!important}
+    .app-header button:hover,.app-header summary.help-open-button:hover,.ui-step button:hover,.ui-step summary:hover{background:var(--ui-soft)!important}
+    .app-header button:focus-visible,.ui-step button:focus-visible,.ui-step select:focus-visible{outline:2px solid #a1a1aa!important;outline-offset:2px}
+    .ui-step button:disabled{opacity:.45;cursor:default}
+    .ui-step .context-help-button{width:24px!important;height:24px!important;min-height:24px!important;border-radius:50%!important;padding:0!important}
+    .ui-step .ui-primary{background:var(--ui-ink)!important;border-color:var(--ui-ink)!important;color:#fff!important}
+    .ui-step{border:1px solid var(--ui-line);border-radius:10px;background:#fff;padding:10px;display:flex;flex-direction:column;gap:8px;min-width:0}
+    .ui-head{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+    .ui-head h2{margin:0;font:700 16px system-ui,sans-serif;color:var(--ui-ink)}
+    .ui-head h2 i{display:inline-flex;width:24px;height:24px;border-radius:50%;background:var(--ui-ink);color:#fff;font-style:normal;font-size:13px;align-items:center;justify-content:center;margin-right:8px}
+    .ui-head p{margin:0;color:var(--ui-sub);font:13px system-ui,sans-serif;margin-right:auto}
+    .ui-tabs{display:inline-flex;background:var(--ui-soft);border-radius:8px;padding:3px;gap:2px}
+    .ui-step .ui-tabs button{height:30px!important;min-height:30px!important;border:0!important;background:transparent!important;box-shadow:none!important;color:var(--ui-sub)!important}
+    .ui-step .ui-tabs button[aria-pressed=true]{background:#fff!important;color:var(--ui-ink)!important;box-shadow:0 1px 3px #0002!important}
+    .lab-switch-button{display:none!important}
+    #paste-input::after{content:'貼り付け'}
+    #copy-output::after{content:'移調前をコピー'}
+    .ui-step .compact-editor-title{display:none!important}
+    .ui-step .editor-heading .editor-tools{margin-left:auto}
+    .ui-finish{position:sticky;bottom:0;z-index:40;box-shadow:0 -4px 16px #0001}
+    @media (max-width:1100px){.ui-finish{position:static}}
+    .ui-finish .preview-controls{display:flex!important;flex-wrap:wrap;gap:8px 14px;align-items:center;margin:0!important}
+    .ui-finish .preview-key-settings,.ui-finish #preview-key-settings{display:none!important}
+    .app-header .header-actions{display:flex!important;flex-direction:row!important;gap:18px;align-items:flex-end;justify-content:flex-end;flex-wrap:wrap}
+    .ui-group{display:flex;flex-direction:column;gap:3px}
+    .ui-group>small{color:var(--ui-sub);font:600 11px system-ui,sans-serif}
+    .ui-group>div{display:flex;gap:6px;align-items:center}
+    .workspace .lab-bar{border:0}
+    .ui-step #settings-panel{border:0!important;box-shadow:none!important;background:var(--ui-soft)!important;border-radius:8px}
+  `;
+  d.head.append(style);
+
+  // ヘッダー：用途ごとにまとめる
+  const actions = q('.header-actions');
+  const group = (title, ...nodes) => make('div', 'ui-group', Object.assign(d.createElement('small'), { textContent: title }), make('div', '', ...nodes.filter(Boolean)));
+  const notice = q('.header-notice');
+  const convert = q('#conversion-menu');
+  const realtime = q('#header-realtime-editor');
+  const groups = [group('ほかの方法で作る', convert), group('履歴', q('#history-save'), q('#history-open')), group('見た目・困ったとき', q('#display-settings-toggle'), q('#help-open'))];
+  const panel = q('.font-panel');
+  actions.replaceChildren(...[notice && group('お知らせ', notice), ...groups, panel].filter(Boolean));
+  if (realtime) realtime.remove();
+
+  const head = (no, title, hint, ...nodes) => make('div', 'ui-head', Object.assign(d.createElement('h2'), { innerHTML: `<i>${no}</i>${title}` }), Object.assign(d.createElement('p'), { textContent: hint }), ...nodes.filter(Boolean));
+  const ws = q('.workspace');
+  const toolbar = q('.lab-toolbar');
+  const [openInput, openGuide] = toolbar.querySelectorAll(':scope > button');
+  openInput.textContent = '入力欄を開く／閉じる';
+  openGuide.textContent = '使える記号を見る';
+
+  // 1 貼り付ける（設定を含む）
+  const step1 = make('section', 'ui-step', head(1, '貼り付ける', 'コード入りの歌詞を貼り付けます。数字の設定はそのままでも使えます。', openInput), q('.lab-bar'), q('.input-card'));
+
+  // 2 直す
+  const tabs = make('div', 'ui-tabs');
+  const hidden = q('.lab-switch-button');
+  const list = q('.lab-rows');
+  const sync = () => [...tabs.children].forEach((b, i) => b.setAttribute('aria-pressed', String(i === (list.classList.contains('lab-hide') ? 1 : 0))));
+  ['プレビュー', 'テキスト'].forEach((label, i) => {
+    const b = Object.assign(d.createElement('button'), { type: 'button', textContent: label });
+    b.onclick = () => { if (list.classList.contains('lab-hide') !== (i === 1)) hidden.click(); sync(); };
+    tabs.append(b);
+  });
+  sync();
+  const step2 = make('section', 'ui-step', head(2, '直す', '左の「修正値」に、コードの長さを数字で入れます（例 4444）。', tabs, openGuide), q('.lab-pair'));
+
+  // 3 仕上げる
+  const copy = q('#copy-final-output');
+  copy.textContent = '完成テキストをコピー';
+  copy.classList.add('ui-primary');
+  const open = q('#open-realtime-editor');
+  const step3 = make('section', 'ui-step ui-finish', head(3, '仕上げる', 'キーを合わせて、コピーします。', toolbar.querySelector('.preview-controls'), copy, open));
+  q('.realtime-editor-transition')?.classList.add('lab-hide');
+  toolbar.remove();
+  ws.replaceChildren(step1, step2, step3, q('.final-card'));
+    // 余白を詰める：見出しの行とボタンの行を1本にまとめる
+  const tight = d.createElement('style');
+  tight.textContent = `
+    .app-header{gap:8px 12px!important;align-items:center!important;margin-bottom:0!important;flex-wrap:wrap!important;height:auto!important}
+    .app-header>div:first-child{flex:none!important;min-width:max-content}
+    .app-header .header-actions{flex:1 1 auto!important;margin-left:auto}
+    .app-header .header-actions{gap:10px!important;align-items:center!important;flex-wrap:wrap!important;width:auto!important}
+    .ui-group>small{display:none}
+    .ui-group+.ui-group{border-left:1px solid var(--ui-line);padding-left:10px}
+    .header-notice{width:250px!important}
+    .workspace{gap:8px!important;padding-block:6px!important;margin-top:0!important}
+    .ui-step{padding:8px!important;gap:6px!important}
+    .ui-head{gap:8px}
+    .ui-head .editor-tools{margin:0!important;display:flex!important;gap:6px;align-items:center}
+    .ui-head .a10-filter{margin:0!important}
+    .ui-step .input-card>.editor-heading,.ui-step .output-card>.editor-heading{display:none!important}
+    .ui-step .lab-pair .correction-card{top:0!important}
+    .input-card::before,.input-card::after,.output-card::before,.output-card::after{display:none!important}
+    .ui-step .lab-bar,.ui-step #settings-panel{margin:0!important;min-height:0!important}
+    .ui-step .correction-history-actions{display:flex!important;gap:4px!important;width:auto!important}
+    .ui-step #settings-shell{display:flex!important;flex-direction:row!important;justify-content:flex-start!important;flex-wrap:wrap;align-items:center;gap:6px 18px;margin:0!important;padding:0!important}
+    .ui-step #settings-body{display:contents!important}
+    .ui-step #settings-grid{flex:0 1 auto!important;width:auto!important}
+    .ui-step #correction-undo,.ui-step #correction-redo{flex:none!important;width:36px!important;min-width:36px!important;padding:0!important}
+    .ui-step #settings-panel{padding:4px 8px!important}
+    .ui-head .editor-tools{flex-wrap:wrap!important;max-width:100%;min-width:0;height:auto!important}
+    .ui-head .editor-tools>*{position:static;flex:none!important}
+    .ui-head .correction-history-actions{flex-wrap:wrap!important;max-width:100%}
+    .ui-head .correction-history-actions>button,.ui-head .correction-history-actions>details{flex:none!important}
+    .ui-head>*{max-width:100%}
+    .ui-step #settings-advanced{border:0!important;padding:0!important}
+    .ui-step #settings-advanced[open]{flex-basis:100%}
+    .lab-bar #settings-panel>:not(#settings-shell){display:none!important}
+    .ui-step button.ui-toggle{min-width:190px!important}
+    .ui-pop-anchor{position:relative}
+    .lab-drawer.ui-pop{position:absolute!important;top:calc(100% + 6px)!important;right:0;bottom:auto!important;width:340px;max-height:60vh;border:1px solid var(--ui-line);border-radius:10px;transform:none!important;display:none}
+    .lab-drawer.ui-pop.open{display:block}
+    @media (max-width:1100px){.app-header .header-actions{flex-wrap:wrap!important}}
+  `;
+  d.head.append(tight);
+
+  const h1 = step1.querySelector('.ui-head');
+  const inputTools = q('.input-card .editor-heading .editor-tools');
+  if (inputTools) h1.insertBefore(inputTools, openInput);
+  openInput.classList.add('ui-toggle');
+  openInput.onclick = () => { const hide = q('.input-card').classList.toggle('lab-hide'); openInput.textContent = hide ? '入力欄を開く ▼' : '入力欄を閉じる ▲'; if (inputTools) inputTools.style.visibility = hide ? 'hidden' : ''; w.dispatchEvent(new w.Event('resize')); };
+  openInput.textContent = '入力欄を閉じる ▲';
+
+  const h2 = step2.querySelector('.ui-head');
+  [q('.output-card .editor-heading .a10-filter'), q('.output-card .editor-heading .editor-tools')].forEach((n) => n && h2.insertBefore(n, tabs));
+
+  // 記号はボタンの真下に出し、同じボタンをもう一度押すと閉じる
+  const drawer = q('.lab-drawer');
+  drawer.querySelector(':scope > button')?.remove();
+  drawer.classList.add('ui-pop');
+  const anchor = make('span', 'ui-pop-anchor');
+  openGuide.replaceWith(anchor);
+  anchor.append(openGuide, drawer);
+  openGuide.classList.add('ui-toggle');
+  openGuide.textContent = '使える記号を見る ▼';
+  openGuide.onclick = () => { openGuide.textContent = drawer.classList.toggle('open') ? '使える記号を閉じる ▲' : '使える記号を見る ▼'; };
+  w.dispatchEvent(new w.Event('resize'));
+}
+
+
+// 案19：①貼り付け → ②設定 → ③リズムを直す → 記号・ガイド・関連ツール
+function layout19(w, keepHeader = false) {
+  const d = w.document;
+  const q = (x) => d.querySelector(x);
+  const make = (tag, cls, ...kids) => { const e = d.createElement(tag); e.className = cls; e.append(...kids.filter(Boolean)); return e; };
+  const text = (tag, t, cls = '') => Object.assign(d.createElement(tag), { textContent: t, className: cls });
+  const button = (label, fn, cls = '') => Object.assign(d.createElement('button'), { type: 'button', textContent: label, onclick: fn, className: cls });
+  const resize = () => w.dispatchEvent(new w.Event('resize'));
+  const style = d.createElement('style');
+  style.textContent = BASE + `
+    :root{--ui-line:#e4e4e7;--ui-ink:#18181b;--ui-sub:#71717a;--ui-soft:#f4f4f5}
+    .app-header{flex-wrap:wrap!important;gap:8px 12px!important;height:auto!important;align-items:center!important}
+    .app-header .header-actions{display:flex!important;flex-direction:row!important;flex-wrap:wrap!important;gap:8px!important;justify-content:flex-end;width:auto!important;flex:1 1 320px!important;margin-left:auto}
+    .header-notice{width:250px!important;max-width:100%}
+    .workspace{grid-template-columns:minmax(0,1fr)!important;gap:10px!important;--h-in:170px;--h-out:max(380px,calc(100vh - 330px))}
+    .app-header button,.app-header summary.help-open-button,.ui button,.ui summary,.ui select,.ui a.realtime-editor-open{
+      height:36px!important;min-height:36px!important;box-sizing:border-box;border:1px solid var(--ui-line)!important;border-radius:6px!important;background:#fff!important;color:var(--ui-ink)!important;font:500 14px/1 system-ui,sans-serif!important;padding:0 12px!important;width:auto!important;display:inline-flex;align-items:center;justify-content:center;white-space:nowrap;cursor:pointer;flex:none}
+    .ui button:hover,.ui summary:hover{background:var(--ui-soft)!important}
+    .ui button:focus-visible,.ui select:focus-visible{outline:2px solid #a1a1aa!important;outline-offset:2px}
+    .ui{border:1px solid var(--ui-line);border-radius:10px;background:#fff;padding:8px 10px;display:flex;flex-direction:column;gap:8px;min-width:0;position:relative}
+    .ui-row{display:flex;flex-wrap:wrap;align-items:center;gap:8px;min-width:0}
+    .ui-row h2{margin:0;font:700 16px system-ui,sans-serif;color:var(--ui-ink);min-width:9.5em}
+    .ui-right{margin-left:auto!important}
+    .ui button.ui-fixed{min-width:150px!important}
+    .ui button.ui-primary{background:var(--ui-ink)!important;color:#fff!important}
+    .ui .context-help-button{width:24px!important;height:24px!important;min-height:24px!important;border-radius:50%!important;padding:0!important}
+    .ui .input-card>.editor-heading,.ui .output-card>.editor-heading,.ui #settings-panel>:not(#settings-shell),.ui-off{display:none!important}
+    .ui .input-card::before,.ui .input-card::after,.ui .output-card::before,.ui .output-card::after{display:none!important}
+    .ui .lab-pair .correction-card{top:0!important}
+    .ui .preview-controls{display:flex!important;flex-wrap:wrap;align-items:center;gap:8px 12px;margin:0!important}
+    .ui #preview-key-settings{display:none!important}
+    .ui-settings #settings-panel{flex:1 1 420px;border:0!important;box-shadow:none!important;background:transparent!important;padding:0!important;margin:0!important;min-height:0!important;height:auto!important}
+    .ui-settings #settings-shell{display:flex!important;flex-direction:row!important;flex-wrap:wrap;align-items:center;gap:6px 16px;margin:0!important;padding:0!important;height:auto!important;max-height:none!important}
+    .ui-settings #settings-advanced-grid{display:grid!important;grid-template-columns:repeat(auto-fit,minmax(min(250px,100%),1fr))!important;gap:6px 16px!important;width:100%}
+    .ui-settings #settings-panel{max-height:none!important}
+    .ui-settings #settings-shell>:not(#settings-body){display:none!important}
+    .ui-settings #settings-body,.ui-settings #settings-body>div{display:contents!important}
+    .ui-settings #settings-grid{display:flex!important;flex-wrap:wrap;gap:4px 16px;width:auto!important}
+    .ui-settings #settings-advanced{border:0!important;padding:0!important;margin:0!important}
+    .ui-settings #settings-advanced[open]{display:contents!important}
+    .ui-settings #settings-advanced[open]::details-content{display:contents}
+    .ui-settings #settings-advanced-grid{flex:0 0 100%}
+    .ui-tabs{display:inline-flex;background:var(--ui-soft);border-radius:10px;padding:4px;gap:4px}
+    .ui .ui-tabs button{height:44px!important;min-width:150px!important;font-size:16px!important;font-weight:700!important;border:0!important;background:transparent!important;color:var(--ui-sub)!important}
+    .ui .ui-tabs button[aria-pressed=true]{background:#fff!important;color:var(--ui-ink)!important;box-shadow:0 1px 4px #0003!important}
+    .ui .correction-history-actions{display:flex!important;flex-wrap:wrap;gap:6px!important;width:auto!important;position:static!important}
+    .lab-switch-button{display:none!important}
+    .ui-over{position:absolute;left:0;right:0;z-index:70;background:#fff;border:1px solid var(--ui-line);border-radius:10px;box-shadow:0 12px 32px #0003;padding:14px;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(240px,100%),1fr));gap:12px;max-height:65vh;overflow:auto}
+    .ui-over section{border:1px solid var(--ui-line);border-radius:8px;padding:10px;display:flex;flex-direction:column;gap:8px;align-items:flex-start;min-width:0}
+    .ui-over h3{margin:0;font:700 14px system-ui,sans-serif}
+    .ui-over p{margin:0;font:12px system-ui,sans-serif;color:var(--ui-sub)}
+    .ui-over details{width:100%;position:static!important}
+    .ui-over section>details>summary{display:none!important}
+    .ui-over section>details>*{position:static!important;width:auto!important;box-shadow:none!important;border:0!important;padding:0!important}
+    .ui-over .a10-filter{display:flex!important;flex-wrap:wrap;gap:6px;position:static!important}
+    #copy-output::after{content:'移調前をコピー';margin-left:6px}
+    #paste-input::after{content:'貼り付け';margin-left:6px}
+    .ui-bottom{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(300px,100%),1fr));gap:10px;align-items:start}
+    .ui-bottom .guide-quick-list{max-height:none!important}
+    .ui-bottom .guide-item>summary{width:100%!important;height:auto!important;min-height:32px!important;justify-content:flex-start;gap:8px;white-space:normal}
+  `;
+  // 案20：上部は現在のまま（見出しと2段のボタン）。ロゴだけ少し小さくする
+  if (keepHeader) {
+    style.textContent = style.textContent
+      .replace('.app-header button,.app-header summary.help-open-button,', '')
+      .replace(/^ *\.(app-header|app-logo|header-notice)\b.*\n/gm, '')
+      .replace('calc(100vh - 330px)', 'calc(100vh - 380px)')
+      + '.app-logo{width:min(360px,42vw)!important}.app-header .eyebrow{font-size:clamp(.78rem,1.15vw,1.08rem)!important;white-space:normal!important}';
+  }
+  d.head.append(style);
+
+  const input = q('.input-card');
+  const panel = q('#settings-panel');
+  const output = q('.output-card');
+  const correction = q('.correction-card');
+  const final = q('.final-card');
+  const guide = q('.correction-input-guide');
+  const support = q('.status-support-panel');
+  const community = q('.community-panel');
+  [input, panel, output, correction, final, guide, support, community].forEach((e) => e.classList.add('lab-m'));
+  const pair = make('div', 'lab-pair', output, correction);
+  const ws = q('.workspace');
+
+  // ① 貼り付け
+  const inputTools = input.querySelector('.editor-heading .editor-tools');
+  const toggle = button('入力を閉じる ▲', () => {
+    const off = input.classList.toggle('ui-off');
+    toggle.textContent = off ? '入力を開く ▼' : '入力を閉じる ▲';
+    inputTools.classList.toggle('ui-off', off);
+    resize();
+  }, 'ui-fixed');
+  inputTools.classList.add('ui-row', 'ui-right');
+  const s1 = make('section', 'ui', make('div', 'ui-row', text('h2', '① 貼り付け'), toggle, inputTools), input);
+
+  // ② 設定
+  const s2 = make('section', 'ui ui-settings', make('div', 'ui-row', text('h2', '② 設定'), panel));
+
+  // ③ リズムを直す
+  const controls = final.querySelector('.preview-controls');
+  const copy = final.querySelector('#copy-final-output');
+  copy.textContent = '完成テキストをコピー';
+  copy.classList.add('ui-primary', 'ui-right');
+  const open = q('#open-realtime-editor');
+  const headRow = make('div', 'ui-row', text('h2', '③ リズムを直す'), controls, copy, open);
+  const tabs = make('div', 'ui-tabs');
+  const toolRow = make('div', 'ui-row', tabs);
+  const s3 = make('section', 'ui', headRow, toolRow, pair);
+
+  const bottom = make('div', 'ui-bottom', ...[guide, support, community].map((e) => make('section', 'ui', e)));
+  final.classList.add('ui-off');
+  ws.replaceChildren(s1, s2, s3, bottom, final);
+  q('.lab-drawer')?.remove();
+
+  switchFrame(w);
+  const hidden = q('.lab-switch-button');
+  const list = q('.lab-rows');
+  hidden.remove();
+  const sync = () => [...tabs.children].forEach((b, i) => b.setAttribute('aria-pressed', String(i === (list.classList.contains('lab-hide') ? 1 : 0))));
+  ['プレビュー', 'テキスト'].forEach((label, i) => tabs.append(button(label, () => { if (list.classList.contains('lab-hide') !== (i === 1)) hidden.onclick(); sync(); })));
+  sync();
+
+  // プレビューだけを別のウィンドウに出す。修正値を直すと別窓も書き換わる
+  const preview = final.querySelector('#final-score-preview');
+  let popup = null;
+  const paint = () => {
+    if (!popup || popup.closed) return;
+    const y = popup.scrollY;
+    popup.document.body.replaceChildren(popup.document.importNode(preview, true));
+    popup.scrollTo(0, y);
+  };
+  const popButton = button('別窓で表示 ⧉', () => {
+    popup = w.open('', 'cbf-preview', 'width=760,height=900');
+    if (!popup) { popButton.textContent = '別窓が開けませんでした'; return; }
+    const pd = popup.document;
+    pd.title = '譜面プレビュー';
+    pd.documentElement.lang = 'ja';
+    pd.head.replaceChildren(...[...d.querySelectorAll('link[rel="stylesheet"],style')].filter((n) => n !== style).map((n) => {
+      const copy = pd.importNode(n, true);
+      if (n.href) copy.href = n.href;
+      return copy;
+    }));
+    const own = pd.createElement('style');
+    own.textContent = 'html,body{height:auto!important;overflow:auto!important;background:#fff!important;margin:0}body{padding:16px!important}#final-score-preview{display:block!important;height:auto!important;max-height:none!important;overflow:visible!important;border:0!important}';
+    pd.head.append(own);
+    paint();
+    popup.focus();
+  });
+  new w.MutationObserver(paint).observe(preview, { childList: true });
+  toolRow.append(popButton);
+
+  // この行を更新・戻る・進むはタブの行へ
+  const history = d.querySelector('.correction-history-actions') || d.querySelector('#correction-undo')?.parentElement;
+  const more = history?.querySelector('details') || output.querySelector('.editor-heading .editor-tools details');
+  if (history) toolRow.append(history);
+  else ['#correction-undo', '#correction-redo', '#correction-refresh-line'].forEach((id) => q(id) && toolRow.append(q(id)));
+
+  // 「その他」は残りの機能を一覧で出す
+  const over = make('div', 'ui-over ui-off');
+  const card = (title, note, ...nodes) => make('section', '', text('h3', title), text('p', note), ...nodes);
+  const reset = panel.querySelector('#settings-reset');
+  if (reset) { reset.hidden = false; reset.style.display = 'inline-flex'; }
+  if (more) more.open = true;
+  over.append(...[
+    more && card('行修正の詳しい操作', '変換後の文章から行修正を作り直す、歌詞行のハイフンの扱いを変える', more),
+    card('コピー', '移調する前の変換結果をコピーします', q('#copy-output')),
+    q('.a10-filter') && card('表示の絞り込み', '全部の行か、直接直した行・確認が必要な行だけを見る', q('.a10-filter')),
+    reset && card('設定', '②の数字を最初の値に戻します', reset),
+    card('使い方', '画面の説明を開きます', button('ヘルプ・使い方を開く', () => q('#help-open').click())),
+  ].filter(Boolean));
+  const moreButton = button('その他 ▼', () => {
+    const off = over.classList.toggle('ui-off');
+    moreButton.textContent = off ? 'その他 ▼' : 'その他を閉じる ▲';
+    if (more) more.open = true;
+    over.style.top = `${toolRow.offsetTop + toolRow.offsetHeight + 4}px`;
+    if (more) w.setTimeout(() => { more.open = true; }, 0);
+  }, 'ui-fixed ui-right');
+  toolRow.append(moreButton);
+  s3.append(over);
+  d.addEventListener('keydown', (e) => { if (e.key === 'Escape' && !over.classList.contains('ui-off')) moreButton.click(); });
+  resize();
+}
+
+// 案21：見出しは上ぞろえ、③は指定の2段、切り替えは下の枠につながるタブ、別窓は画面に出ていない側
+function layout21(w) {
+  layout19(w, true);
+  const d = w.document;
+  const q = (x) => d.querySelector(x);
+  const style = d.createElement('style');
+  style.textContent = `
+    .app-header .eyebrow{padding-left:0!important}
+    .ui-row h2{align-self:flex-start;line-height:36px}
+    .ui-settings>.ui-row{flex-wrap:nowrap;align-items:flex-start}
+    .ui .lab-top{align-items:center}
+    .lab-group{display:flex;flex-wrap:wrap;justify-content:flex-end;gap:8px}
+    .ui .lab-bar{flex-wrap:wrap-reverse;gap:0 8px;align-items:flex-start;margin-bottom:-8px;position:relative;z-index:40}
+    .ui .lab-bar>*{margin-bottom:6px}
+    .ui button.lab-refresh{width:196px!important;margin-right:-8px}
+    .ui .lab-bar .ui-tabs{margin-bottom:0;background:none;padding:0;border-radius:0;gap:2px}
+    .ui .lab-bar .ui-tabs button{height:44px!important;border:1px solid var(--line-strong,#c8d3df)!important;border-bottom:0!important;border-radius:10px 10px 0 0!important;background:var(--ui-soft)!important;box-shadow:none!important}
+    .ui .lab-bar .ui-tabs button[aria-pressed=true]{background:var(--lab-head)!important;color:var(--ui-ink)!important}
+    .ui button.lab-pop{min-width:190px!important}
+    .app-header .header-actions{position:relative}
+    .app-header .header-actions>.font-panel{top:calc(100% + 6px)!important;right:0!important;z-index:80}
+    .app-header .header-actions>.font-panel button{height:30px!important;min-height:30px!important}
+    #display-settings-toggle::before{content:'全体の'}
+    .lab-score{position:relative;display:inline-flex}
+    .lab-score-panel{position:absolute;top:calc(100% + 6px);right:0;z-index:80;width:320px;max-width:90vw;background:#fff;border:1px solid var(--ui-line);border-radius:10px;box-shadow:0 12px 32px #0003;padding:12px;display:flex;flex-direction:column;gap:10px;align-items:flex-start}
+    .lab-score-panel[hidden]{display:none}
+    .ui .lab-score-panel label,.ui .lab-score-panel .diff-legend{display:flex;align-items:center;gap:8px;margin:0;font:14px system-ui,sans-serif}
+    .ui .lab-score-panel .a10-hyphen-menu{width:100%;position:static}
+    .ui .lab-score-panel .a10-hyphen-menu>summary{width:100%!important;justify-content:flex-start}
+    .ui .lab-score-panel .a10-hyphen-panel{position:static!important;width:auto!important;box-shadow:none!important;border:0!important;padding:8px 0 0!important}
+    .ui #preview-key-settings{display:inline-flex!important}
+  `;
+  d.head.append(style);
+
+  const s3 = q('#correction-undo').closest('section.ui');
+  const [top, bar] = s3.querySelectorAll(':scope > .ui-row');
+  top.classList.add('lab-top');
+  bar.classList.add('lab-bar');
+  const tabs = bar.querySelector('.ui-tabs');
+  const buttons = [...bar.querySelectorAll('button')];
+  const more = buttons.find((b) => b.textContent.startsWith('その他'));
+  buttons.find((b) => b.textContent.startsWith('別窓')).remove();
+
+  // 上の段：移調・貫通 … その他・譜面の表示設定・リアルタイムエディター
+  // 全体の表示設定は右上に残し、譜面の表示設定（差分背景・小節線のカッコ・自動追加・歌詞行のハイフン）は③にまとめる
+  const copy = q('#copy-final-output');
+  const open = q('#open-realtime-editor');
+  q('.header-actions').append(q('.font-panel'));
+  const score = d.createElement('span');
+  score.className = 'lab-score';
+  const scorePanel = d.createElement('div');
+  scorePanel.className = 'lab-score-panel';
+  scorePanel.hidden = true;
+  scorePanel.append(...['.output-diff-setting', '.output-bar-setting', '.diff-legend', '.a10-hyphen-menu'].map(q).filter(Boolean));
+  const legend = scorePanel.querySelector('.diff-legend');
+  if (legend) legend.hidden = false;
+  d.querySelector('.a10-update-items .a10-menu-section')?.remove();
+  const rebuild = [...d.querySelectorAll('.ui-over section')].find((x) => x.querySelector('.a10-update-menu'));
+  if (rebuild) rebuild.querySelector('p').textContent = '変換後の文章から行修正を作り直す';
+  // 製品側は外をクリックするとこのメニューを閉じるので、一覧の中では開いたままにする
+  const menu = d.querySelector('.ui-over .a10-update-menu');
+  menu?.addEventListener('toggle', () => { if (!menu.open) menu.open = true; });
+  const keys = d.createElement('section');
+  keys.append(Object.assign(d.createElement('h3'), { textContent: 'キー' }), Object.assign(d.createElement('p'), { textContent: '移調で使う音名を細かく決めます' }), q('#preview-key-settings'));
+  q('.ui-over').append(keys);
+  const scoreButton = Object.assign(d.createElement('button'), { type: 'button', textContent: '譜面の表示設定▼' });
+  const setScore = (on) => { scorePanel.hidden = !on; scoreButton.textContent = `譜面の表示設定${on ? '▲' : '▼'}`; scoreButton.setAttribute('aria-expanded', String(on)); };
+  setScore(false);
+  scoreButton.onclick = () => setScore(scorePanel.hidden);
+  d.addEventListener('click', (e) => { if (!score.contains(e.target)) setScore(false); });
+  d.addEventListener('keydown', (e) => { if (e.key === 'Escape') setScore(false); });
+  score.append(scoreButton, scorePanel);
+  more.classList.remove('ui-right');
+  const group = d.createElement('span');
+  group.className = 'lab-group ui-right';
+  group.append(more, score, open);
+  top.append(group);
+
+  // 下の段：この行を更新｜タブ｜戻る・進む … 別窓・コピー
+  const refresh = q('#correction-refresh-line');
+  refresh.classList.add('lab-refresh');
+  copy.classList.remove('ui-right');
+  copy.title = '完成テキストをコピー';
+  copy.textContent = 'コピー';
+
+  const list = q('.lab-rows');
+  const preview = q('#final-score-preview');
+  const code = q('#output-highlight');
+  const headLabel = q('.output-column-headings span:last-child');
+  s3.style.setProperty('--lab-head', w.getComputedStyle(headLabel.parentElement).backgroundColor);
+  const textShown = () => list.classList.contains('lab-hide');
+
+  let popup = null;
+  let kind = '';
+  const paint = () => {
+    if (!popup || popup.closed) return;
+    const pd = popup.document;
+    const y = popup.scrollY;
+    if (kind === 'preview') pd.body.replaceChildren(pd.importNode(preview, true));
+    else {
+      const pre = pd.createElement('pre');
+      pre.className = 'editor-highlight lab-code';
+      if (code.textContent) pre.innerHTML = code.innerHTML;
+      else pre.textContent = q('#output-text').value;
+      pd.body.replaceChildren(pre);
+    }
+    popup.scrollTo(0, y);
+  };
+  const pop = Object.assign(d.createElement('button'), { type: 'button', className: 'lab-pop ui-right' });
+  pop.onclick = () => {
+    kind = textShown() ? 'preview' : 'text';
+    popup = w.open('', 'cbf-other', 'width=760,height=900');
+    if (!popup) { pop.textContent = '別窓が開けませんでした'; return; }
+    const pd = popup.document;
+    pd.documentElement.lang = 'ja';
+    pd.documentElement.className = d.documentElement.className;
+    pd.head.replaceChildren(...[...d.querySelectorAll('link[rel="stylesheet"]')].map((n) => Object.assign(pd.createElement('link'), { rel: 'stylesheet', href: n.href })));
+    const own = pd.createElement('style');
+    own.textContent = 'html,body{height:auto!important;overflow:auto!important;background:#fff!important;margin:0}body{padding:16px!important}#final-score-preview{display:block!important;height:auto!important;max-height:none!important;overflow:visible!important;border:0!important}pre.lab-code{position:static!important;display:block!important;visibility:visible!important;width:auto!important;height:auto!important;overflow:visible!important;margin:0;padding:0!important;line-height:1.9!important;font-size:14px}';
+    pd.head.append(own);
+    pd.title = kind === 'preview' ? '譜面プレビュー' : '変換後テキスト';
+    paint();
+    popup.focus();
+  };
+  const label = () => {
+    pop.textContent = textShown() ? 'プレビューを別窓 ⧉' : 'テキストを別窓 ⧉';
+    headLabel.textContent = textShown() ? '変換後テキスト' : '変換後プレビュー';
+  };
+  new w.MutationObserver(label).observe(list, { attributes: true, attributeFilter: ['class'] });
+  new w.MutationObserver(paint).observe(preview, { childList: true });
+  new w.MutationObserver(paint).observe(code, { childList: true, subtree: true });
+  label();
+
+  const history = bar.querySelector('.correction-history-actions');
+  bar.replaceChildren(refresh, tabs, history, pop, copy);
+
+  // 詳細設定の長い項目名は短くする（全文はマウスを乗せると出る）
+  const short = { '端数があるときの歌詞位置': '端数の歌詞', '長い拍の歌詞配置': '長い拍の歌詞' };
+  d.querySelectorAll('#settings-advanced-grid label').forEach((l) => {
+    const t = l.lastChild;
+    const full = t.textContent.trim();
+    const next = short[full] || (full.startsWith('コードなし小節') ? '無コード小節' : full.startsWith('1文字小節') ? '1文字小節' : '');
+    if (!next) return;
+    l.title = `${full}：${l.title}`;
+    t.textContent = next;
+  });
+  w.dispatchEvent(new w.Event('resize'));
+}
+
+// 案22：「その他」をやめて、中身を③の見出しから枠までの間に役割ごとに並べる
+function layout22(w) {
+  layout21(w);
+  const d = w.document;
+  const q = (x) => d.querySelector(x);
+  const style = d.createElement('style');
+  style.textContent = `
+    .ui .lab-tools{padding-left:196px}
+    .ui .lab-tools>b{font:600 13px system-ui,sans-serif;color:var(--ui-sub)}
+    .ui .lab-tools .a10-filter{display:flex!important;gap:6px;position:static!important;margin:0!important}
+    .ui .a10-filter button[aria-pressed=true]{border-color:var(--ui-ink)!important;background:var(--ui-soft)!important}
+    .ui #copy-output .copy-icon{display:none}
+    .ui #copy-output::after{margin:0}
+    @media (max-width:899px){.ui .lab-tools{padding-left:0}}
+  `;
+  d.head.append(style);
+
+  const s3 = q('.lab-bar').closest('section');
+  const bar = q('.lab-bar');
+  const pop = q('.lab-pop');
+
+  // 行を直す操作は「この行を更新」の段へ
+  const rebuild = q('.correction-rebuild-button');
+  rebuild.title = q('.output-edit-guidance')?.textContent.trim() || '';
+  bar.insertBefore(rebuild, pop);
+  // コピーは右端にまとめる
+  bar.insertBefore(q('#copy-output'), q('#copy-final-output'));
+  // キー詳細は移調・音名の隣
+  const controls = q('.preview-controls');
+  controls.insertBefore(q('#preview-key-settings'), controls.querySelector('.final-bar-setting'));
+
+  const reset = q('#settings-reset');
+  reset.textContent = '②を初期値に戻す';
+  reset.classList.add('ui-right');
+  const help = Object.assign(d.createElement('button'), { type: 'button', textContent: 'ヘルプ・使い方', onclick: (e) => { e.stopPropagation(); q('#help-open').click(); } });
+  const tools = d.createElement('div');
+  tools.className = 'ui-row lab-tools';
+  tools.append(Object.assign(d.createElement('b'), { textContent: '表示する行' }), q('.a10-filter'), reset, help);
+  s3.insertBefore(tools, bar);
+
+  [...s3.querySelectorAll('.lab-group button')].find((b) => b.textContent.startsWith('その他')).remove();
+  q('.ui-over').remove();
+  addIcons(w, pop);
+  w.dispatchEvent(new w.Event('resize'));
+}
+
+// shadcn/ui と同じ lucide の線アイコン。CSSで描くので、製品側が文字を書き換えても消えない
+function addIcons(w, pop) {
+  const d = w.document;
+  const icons = {
+    '#correction-refresh-line': '<path d="M3 12a9 9 0 0 1 15-6.7L21 8"/><path d="M21 3v5h-5"/><path d="M21 12a9 9 0 0 1-15 6.7L3 16"/><path d="M8 16H3v5"/>',
+    '.correction-rebuild-button': '<path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.7 2.7L3 8"/><path d="M3 3v5h5"/><path d="M12 7v5l4 2"/>',
+    '#correction-undo': '<path d="M9 14 4 9l5-5"/><path d="M4 9h10.5a5.5 5.5 0 0 1 0 11H11"/>',
+    '#correction-redo': '<path d="m15 14 5-5-5-5"/><path d="M20 9H9.500a5.5 5.5 0 0 0 0 11H13"/>',
+    '.lab-pop': '<path d="M15 3h6v6"/><path d="M10 14 21 3"/><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/>',
+    '#copy-output': '<rect x="8" y="8" width="14" height="14" rx="2"/><path d="M4 16c-1.100 0-2-.9-2-2V4c0-1.100.9-2 2-2h10c1.100 0 2 .9 2 2"/>',
+    '#copy-final-output': '<rect x="8" y="8" width="14" height="14" rx="2"/><path d="M4 16c-1.100 0-2-.9-2-2V4c0-1.100.9-2 2-2h10c1.100 0 2 .9 2 2"/>',
+    '#paste-input': '<rect x="8" y="2" width="8" height="4" rx="1"/><path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2"/>',
+    '#preview-key-settings': '<circle cx="8" cy="18" r="4"/><path d="M12 18V2l7 4"/>',
+    '.lab-score>button': '<path d="M21 4h-7M10 4H3M21 12h-9M8 12H3M21 20h-5M12 20H3M14 2v4M8 10v4M16 18v4"/>',
+    '#settings-reset': '<path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.7 2.7L3 8"/><path d="M3 3v5h5"/>',
+    '.lab-tools>button:last-child': '<circle cx="12" cy="12" r="10"/><path d="M9.100 9a3 3 0 0 1 5.8 1c0 2-3 3-3 3"/><path d="M12 17h.01"/>',
+    '#open-realtime-editor': '<path d="M12 20h9"/><path d="M16.500 3.500a2.100 2.100 0 0 1 3 3L7 19l-4 1 1-4Z"/>',
+  };
+  const url = (p) => `url("data:image/svg+xml,${encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="black" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${p}</svg>`)}")`;
+  const style = d.createElement('style');
+  style.textContent = Object.entries(icons).map(([sel, p]) => `.ui ${sel}::before{content:''!important;display:inline-block!important;position:static!important;flex:none;width:16px!important;height:16px!important;margin:0 6px 0 0;border:0!important;background:currentColor!important;-webkit-mask:${url(p)} center/contain no-repeat;mask:${url(p)} center/contain no-repeat}`).join('')
+    + '.ui #correction-undo,.ui #correction-redo{font-size:0!important;min-width:40px!important}.ui #correction-undo::before,.ui #correction-redo::before{margin:0}'
+    + '.ui #copy-output .copy-icon,.ui #copy-final-output .copy-icon,.ui #paste-input span,.ui #paste-input svg{display:none!important}.ui #paste-input::after{margin:0!important}';
+  d.head.append(style);
+  // 文字の記号（↻や⧉）はアイコンと重なるので取る
+  const strip = (e) => {
+    if (!e) return;
+    const clean = () => { const t = e.textContent.replace(/^[↻↶↷]\s*|\s*⧉$/g, ''); if (t !== e.textContent) e.textContent = t; };
+    clean();
+    new w.MutationObserver(clean).observe(e, { childList: true, characterData: true, subtree: true });
+  };
+  ['#correction-refresh-line', '.correction-rebuild-button'].forEach((x) => strip(d.querySelector(x)));
+  strip(pop);
+}
+
+// 案23：初期値に戻すは②へ。絞り込みと重複ヘルプは外し、大事な2つは③の枠の下に左右で置く
+function layout23(w) {
+  layout22(w);
+  const d = w.document;
+  const q = (x) => d.querySelector(x);
+  const style = d.createElement('style');
+  style.textContent = `
+    .lab-under{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:8px}
+    .lab-under.ui{border:0;background:none;padding:0;flex-direction:row}
+    .ui.lab-under button,.ui.lab-under a.realtime-editor-open{height:44px!important;min-height:44px!important;font-size:15px!important;font-weight:700!important;padding:0 18px!important}
+    .ui-settings #settings-reset{align-self:flex-start;margin-left:auto}
+  `;
+  d.head.append(style);
+
+  const s3 = q('.lab-bar').closest('section');
+  const reset = q('#settings-reset');
+  reset.textContent = '初期値に戻す';
+  reset.classList.remove('ui-right');
+  q('.ui-settings>.ui-row').append(reset);
+
+  const rebuild = q('.correction-rebuild-button');
+  rebuild.textContent = '全行の修正値を作り直す';
+  rebuild.title = '変換後テキストを読み取って、全部の行の修正値を作り直します';
+  const under = d.createElement('div');
+  under.className = 'ui lab-under';
+  under.append(rebuild, q('#open-realtime-editor'));
+  s3.after(under);
+  q('.lab-tools').remove();
+  w.dispatchEvent(new w.Event('resize'));
+}
+
+// 案24：②は項目名を上に置いた4列の表、各段の枠をはっきり、下の3つは見出し付きの1つの枠
+function layout24(w) {
+  layout23(w);
+  const d = w.document;
+  const q = (x) => d.querySelector(x);
+  const style = d.createElement('style');
+  style.textContent = `
+    .workspace{gap:22px!important}
+    .workspace>.ui{border:2px solid #a9b4c4;border-radius:12px}
+    .workspace>.lab-under{margin-top:-14px;border:0}
+    .ui-row h2{font-size:18px!important}
+    .ui-settings>.ui-row{flex-wrap:nowrap!important}
+    .ui-settings #settings-panel{flex:1 1 0!important;min-width:0}
+    .ui-settings #settings-panel::before,.ui-settings #settings-panel::after,.ui-settings #settings-shell::before,.ui-settings #settings-shell::after{display:none!important}
+    .ui-settings #settings-shell{display:grid!important;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px 24px!important;align-items:end;border:0!important;background:none!important;box-shadow:none!important}
+    .ui-settings #settings-grid,.ui-settings #settings-advanced-grid{display:contents!important}
+    .ui-settings #settings-advanced:not([open]){display:block!important;align-self:end}
+    .ui-settings #settings-advanced>summary{width:100%!important}
+    .ui-settings .setting-field{border:0!important;margin:0!important;padding:0!important;min-width:0;background:none!important}
+    .ui-settings .setting-core{display:grid!important;grid-template-columns:minmax(0,1fr) auto;gap:4px 8px!important;align-items:center}
+    .ui-settings .setting-core>label{grid-column:1/-1;justify-self:start;white-space:nowrap}
+    .ui-settings .setting-core>select,.ui-settings .setting-value-stepper{grid-column:1;width:100%!important;min-width:0;margin:0!important}
+    .ui-settings .setting-value-stepper select,.ui-settings .setting-core>select{width:100%!important;max-width:none!important}
+    .ui-settings .setting-core>.context-help{grid-column:2;margin:0!important}
+    .ui-settings .setting-field{display:block!important;height:auto!important;width:auto!important}
+    .ui-settings .setting-core{grid-template-rows:auto auto!important;width:100%!important;height:auto!important}
+    .ui-settings .setting-core>*{position:static!important;grid-area:auto}
+    .ui-settings .setting-core>label{grid-area:1/1/2/3!important;width:auto!important;line-height:1.6}
+    .ui-settings .setting-core>select,.ui-settings .setting-core>.setting-value-stepper{grid-area:2/1/3/2!important}
+    .ui-settings .setting-core>.context-help{grid-area:2/2/3/3!important;position:relative!important}
+    @media (max-width:999px){.ui-settings #settings-shell{grid-template-columns:repeat(2,minmax(0,1fr))}}
+    .ui-help>.ui-bottom{margin:0}
+    .ui-help .ui-bottom>.ui{border:0;padding:0}
+  `;
+  d.head.append(style);
+  const bottom = q('.ui-bottom');
+  const help = d.createElement('section');
+  help.className = 'ui ui-help';
+  const head = d.createElement('div');
+  head.className = 'ui-row';
+  head.append(Object.assign(d.createElement('h2'), { textContent: 'お役立ち情報' }));
+  bottom.before(help);
+  help.append(head, bottom);
+  w.dispatchEvent(new w.Event('resize'));
+}
+
+// 案25：詳細設定の開閉は「② 設定」の右の「開く▼」。①の開閉ボタンと同じ横位置
+function layout25(w) {
+  layout24(w);
+  const d = w.document;
+  const q = (x) => d.querySelector(x);
+  const style = d.createElement('style');
+  style.textContent = `
+    .ui-settings #settings-advanced>summary{display:none!important}
+    .ui-settings #settings-advanced:not([open]){display:none!important}
+    .ui-settings #settings-shell{grid-template-columns:repeat(4,minmax(0,1fr));align-items:start}
+    .ui-settings #settings-advanced-grid>:first-child{grid-column-start:1}
+    .ui-settings #settings-shell select{height:36px!important;min-height:36px!important;box-sizing:border-box}
+    @media (max-width:999px){.ui-settings #settings-shell{grid-template-columns:repeat(2,minmax(0,1fr))}.ui-settings #settings-advanced-grid>:first-child{grid-column-start:auto}}
+  `;
+  d.head.append(style);
+  const advanced = q('#settings-advanced');
+  const section = q('.ui-settings');
+  const toggle = Object.assign(d.createElement('button'), { type: 'button', className: 'ui-fixed', onclick: () => { advanced.open = !advanced.open; } });
+  toggle.setAttribute('aria-controls', 'settings-advanced-grid');
+  const sync = () => {
+    section.classList.toggle('lab-open', advanced.open);
+    toggle.textContent = advanced.open ? '閉じる ▲' : '開く ▼';
+    toggle.setAttribute('aria-expanded', String(advanced.open));
+  };
+  advanced.addEventListener('toggle', sync);
+  sync();
+  section.querySelector('.ui-row h2').after(toggle);
+  w.dispatchEvent(new w.Event('resize'));
+}
+
+function apply(w, v) {
+  if (v === 26) { if (w.innerWidth >= 700) window.layoutGPT(w); return; }
+  if (v === 25) { if (w.innerWidth >= 700) layout25(w); return; }
+  if (v === 24) { if (w.innerWidth >= 700) layout24(w); return; }
+  if (v === 23) { if (w.innerWidth >= 700) layout23(w); return; }
+  if (v === 22) { if (w.innerWidth >= 700) layout22(w); return; }
+  if (v === 21) { if (w.innerWidth >= 700) layout21(w); return; }
+  if (v === 19 || v === 20) { if (w.innerWidth >= 700) layout19(w, v === 20); return; }
+  // 700px未満は製品のスマホ表示をそのまま使う（#129の試作と同じ扱い）
+  if (v === 18 && w.innerWidth < 700) return;
+  if (v === 16) return switchFrame(w);
+  const d = w.document;
+  const q = (s) => d.querySelector(s);
+  const el = (cls, ...kids) => { const e = d.createElement('div'); e.className = cls; e.append(...kids); return e; };
+  const ws = q('.workspace');
+  const m = {
+    input: q('.input-card'), settings: q('#settings-panel'), output: q('.output-card'), correction: q('.correction-card'),
+    guide: q('.correction-input-guide'), support: q('.status-support-panel'), community: q('.community-panel'),
+    final: q('.final-card'), transition: q('.realtime-editor-transition'),
+  };
+  Object.values(m).forEach((e) => e && e.classList.add('lab-m'));
+  const pair = el('lab-pair', m.output, m.correction);
+  const fin = el('lab-col', m.final, m.transition);
+  const extra = el('lab-col', m.support, m.community);
+  if (v >= 17) { fullWidth(w, d, ws, m, pair, extra, el); if (v === 18) polish(w, d); return; }
+  const style = d.createElement('style');
+  style.textContent = BASE + CSS[v];
+  d.head.append(style);
+
+  const tabs = (items, onPick) => {
+    const bar = el('lab-tabs');
+    items.forEach(([label], i) => {
+      const b = d.createElement('button');
+      b.type = 'button';
+      b.textContent = label;
+      b.onclick = () => pick(i);
+      bar.append(b);
+    });
+    const pick = (i) => {
+      items.forEach(([, node], j) => node.classList.toggle('lab-hide', i !== j));
+      [...bar.children].forEach((b, j) => b.setAttribute('aria-pressed', String(i === j)));
+      onPick?.();
+    };
+    return { bar, pick };
+  };
+
+  if (v >= 11) pro(d, w, v, ws, m, pair, fin, el);
+  else if (v >= 6) plus(d, w, v, ws, m, pair, fin, extra, el, tabs);
+  if (v === 1) ws.replaceChildren(el('lab-col lab-rail', m.settings, m.guide, extra), el('lab-col', m.input, pair), fin);
+  if (v === 2) {
+    const drawer = el('lab-drawer', m.guide, extra);
+    const fab = d.createElement('button');
+    fab.className = 'lab-fab';
+    fab.textContent = '記号・サポート';
+    fab.onclick = () => drawer.classList.toggle('open');
+    ws.replaceChildren(el('lab-col lab-wide', m.settings, m.input, pair, fin));
+    d.body.append(drawer, fab);
+  }
+  if (v === 3) ws.replaceChildren(el('lab-full lab-wide', m.settings), el('lab-col', m.input), pair, fin, el('lab-col', m.guide, extra));
+  if (v === 4) {
+    const steps = [['① 貼り付ける', m.input], ['② 直す', pair], ['③ 仕上げる', fin]];
+    const t = tabs(steps, () => w.dispatchEvent(new w.Event('resize')));
+    ws.replaceChildren(el('lab-col lab-rail', m.settings, m.guide, extra), el('lab-col', t.bar, m.input, pair, fin));
+    t.pick(1);
+  }
+  if (v === 5) {
+    const panes = [['入力', m.input], ['仕上がり', fin], ['設定', el('lab-wide', m.settings)], ['記号', m.guide], ['サポート', extra]];
+    const t = tabs(panes, () => w.dispatchEvent(new w.Event('resize')));
+    ws.replaceChildren(el('lab-col', pair));
+    d.body.append(el('lab-dock', t.bar, ...panes.map(([, n]) => n)));
+    t.pick(0);
+  }
+  w.dispatchEvent(new w.Event('resize'));
+}
+</script>
+</html>
