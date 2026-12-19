@@ -114,8 +114,13 @@ function tidySection2(w) {
     .ui-settings.s2-tidy .setting-core>.setting-help{grid-column:2!important;grid-row:2!important}
     .ui-settings.s2-tidy .setting-value-stepper select,.ui-settings.s2-tidy .setting-core>select{height:36px!important;min-height:36px!important;box-sizing:border-box;width:100%!important;padding:2px 24px 2px 8px!important;font-size:14px!important}
     /* 閉じている間は、幅780pxくらいまで見出し・設定3つ・ボタンを1行に保つ。開いたときだけ、幅が足りない画面（1180px未満）で設定の欄を下の段に回す */
-    @media(max-width:1179px){
+    /* 開いたときは2行：1〜3番は見出しの横のまま、4〜7番だけを段の左端から全幅に並べる */
+    @media(max-width:820px){
       .ui-settings.s2-tidy:has(#settings-advanced[open]) #settings-panel{grid-column:1/-1!important;grid-row:2!important}
+    }
+    @media(min-width:821px) and (max-width:1179px){
+      .ui-settings.s2-tidy:has(#settings-advanced[open]) :is(#settings-panel,#settings-shell,#settings-body,#settings-advanced){overflow:visible!important;contain:none!important;clip-path:none!important}
+      .ui-settings.s2-tidy #settings-advanced[open] #settings-advanced-grid{display:flex!important;flex-wrap:wrap;gap:10px 16px;grid-column:1/-1!important;justify-self:start;margin-left:calc(-1 * var(--s2-shift,0px))!important;width:var(--s2-full,100%)!important;min-width:0}
     }
     @media(max-width:779px){
       .ui-settings.s2-tidy #settings-panel{grid-column:1/-1!important;grid-row:2!important}
@@ -137,20 +142,49 @@ function tidySection2(w) {
   `;
   d.head.append(style);
 
-  // 開いても1〜3番の位置が動かないように、「開いたときの列幅」を測って、閉じている間も確保する
+  // 理想の形：4〜7番は1〜3番の真下の列にそろえ、「初期値に戻す」は4列目（7番の列）の上に置く。
+  // 4列が段の中に入る幅ではこの形にし、入らない幅では上の狭い幅向けの並びのままにする。
+  // 開閉で1〜3番とボタンが動かないように、開いたときの列幅と4列目の位置を測って閉じている間も使う。
+  d.head.append(Object.assign(d.createElement('style'), { textContent: `
+    html body .ui-settings.s2-tidy.s2-aligned>.ui-row #settings-panel{grid-column:3/-1!important;grid-row:1!important}
+    html body .ui-settings.s2-tidy.s2-aligned #settings-body{grid-template-columns:minmax(var(--s2-c1,0px),max-content) minmax(var(--s2-c2,0px),max-content) minmax(var(--s2-c3,0px),max-content) max-content!important}
+    html body .ui-settings.s2-tidy.s2-aligned #settings-advanced[open] #settings-advanced-grid{display:contents!important}
+    html body .ui-settings.s2-tidy.s2-aligned>.ui-row>.s2-reset{grid-column:3/-1!important;grid-row:1!important;justify-self:start;margin-left:var(--s2-x4,0px)!important;position:relative;z-index:2}
+    /* 狭い幅（829px以下）：詳細設定を見出しの下に重ねて幅を空け、同じ4列を詰めて並べる */
+    @media(max-width:829px){
+      html body .ui-settings.s2-tidy.s2-aligned:has(#settings-advanced)>.ui-row{grid-template-columns:auto minmax(0,1fr)!important;column-gap:10px!important}
+      html body .ui-settings.s2-tidy.s2-aligned:has(#settings-advanced)>.ui-row>.s2-toggle{grid-column:1!important;grid-row:1!important;margin-top:42px!important}
+      html body .ui-settings.s2-tidy.s2-aligned:has(#settings-advanced)>.ui-row #settings-panel{grid-column:2/-1!important;grid-row:1!important}
+      html body .ui-settings.s2-tidy.s2-aligned:has(#settings-advanced)>.ui-row>.s2-reset{grid-column:2/-1!important}
+      html body .ui-settings.s2-tidy.s2-aligned:has(#settings-advanced) #settings-body{grid-template-columns:repeat(4,minmax(0,1fr))!important;justify-content:stretch!important;width:100%!important;gap:10px 8px!important}
+      html body .ui-settings.s2-tidy.s2-aligned:has(#settings-advanced) #settings-body .setting-core{grid-template-columns:minmax(0,1fr) 20px!important;column-gap:2px!important}
+      html body .ui-settings.s2-tidy.s2-aligned:has(#settings-advanced) #settings-body .setting-core>label{font-size:12px!important}
+      html body .ui-settings.s2-tidy.s2-aligned:has(#settings-advanced) #settings-body .setting-core select{font-size:12px!important;padding:2px 14px 2px 4px!important}
+      html body .ui-settings.s2-tidy.s2-aligned:has(#settings-advanced) #settings-body .setting-help{width:20px!important;min-width:0!important;padding:0!important}
+      html body .ui-settings.s2-tidy.s2-aligned:has(#settings-advanced) #settings-body .setting-core>.setting-help{grid-column:2!important;grid-row:1!important;height:18px!important;min-height:0!important}
+      html body .ui-settings.s2-tidy.s2-aligned:has(#settings-advanced) #settings-body .setting-core>:is(select,.setting-value-stepper){grid-column:1/-1!important}
+      html body .ui-settings.s2-tidy.s2-aligned:has(#settings-advanced) #settings-body .setting-core>label{grid-column:1!important;font-size:11px!important;min-width:0;overflow:hidden;text-overflow:ellipsis}
+    }
+  ` }));
   const body = q('#settings-body');
   const reserve = () => {
     const wasOpen = advanced.open;
-    ['1', '2', '3'].forEach((n) => body.style.removeProperty('--s2-c' + n));
+    ['c1', 'c2', 'c3', 'x4'].forEach((n) => body.style.removeProperty('--s2-' + n));
+    reset.style.removeProperty('--s2-x4');
+    section.classList.add('s2-aligned');
     advanced.open = true;
-    const fields = [...body.querySelectorAll('.setting-field')];
-    const widths = fields.slice(0, 3).map((f) => Math.ceil(f.getBoundingClientRect().width));
+    const rects = [...body.querySelectorAll('.setting-field')].map((f) => f.getBoundingClientRect());
+    const fits = rects.length >= 7 && rects[6].width > 0 && rects[6].right <= row.getBoundingClientRect().right + 0.5;
+    if (fits) {
+      [0, 1, 2].forEach((i) => body.style.setProperty('--s2-c' + (i + 1), Math.ceil(rects[i].width) + 'px'));
+      reset.style.setProperty('--s2-x4', (rects[6].left - panel.getBoundingClientRect().left) + 'px');
+    }
     advanced.open = wasOpen;
-    if (fields.length >= 7 && widths.every((x) => x > 0)) widths.forEach((x, i) => body.style.setProperty('--s2-c' + (i + 1), x + 'px'));
+    section.classList.toggle('s2-aligned', fits);
   };
   reserve();
-  w.addEventListener('resize', () => { if (!advanced.open) reserve(); });
-  if (w.document.fonts && w.document.fonts.ready) w.document.fonts.ready.then(() => { if (!advanced.open) reserve(); });
+  w.addEventListener('resize', reserve);
+  if (w.document.fonts && w.document.fonts.ready) w.document.fonts.ready.then(reserve);
 }
 
 // ③ リズムを直す（案33）：「プレビュー／テキスト」タブの左端を、下の「変換後プレビュー」列の左端にそろえ、
