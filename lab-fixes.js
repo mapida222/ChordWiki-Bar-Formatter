@@ -25,7 +25,7 @@ window.labFixes = function labFixes(w, v) {
     }
   `;
   d.head.append(style);
-  if (v >= 27 && v <= 30) { tidySection2(w); tidySection3(w); tidySupportRow(w); }
+  if (v >= 27 && v <= 30) { tidySection2(w); tidySection3(w); tidySupportRow(w); tidyHyphenSetting(w); }
   if (v >= 27 && v <= 30) {
     const hs = d.createElement('style');
     hs.id = 'lab-heading-style';
@@ -138,42 +138,70 @@ function tidySection3(w) {
   d.head.append(style);
 }
 
-// 「記号一覧 ▼」を「ひとことサポート」の左隣へまとめる（案27〜30）。
-// ボタンは作り直さず移すだけ。案27〜29は開いた一覧の箱もボタンのすぐ下へ移す（離れた場所で開かないように）。
+// 「記号一覧」を、「ひとことサポート」と同じ常時表示のパネルにして、その左隣（ページ下段の左）に置く（案27〜30）。
+// 開閉ボタンは使わない（元のボタンは隠すだけで、作り直さない）。
 function tidySupportRow(w) {
   const d = w.document;
   const panel = d.querySelector('aside.status-support-panel');
   const btn = d.querySelector('button.kai-guide-button') || d.querySelector('details.gpt-guide');
-  if (!panel || !btn) return;
+  const box = d.querySelector('.kai-guide');
+  if (!panel || !btn || !box) return;
   const row = d.createElement('div');
   row.className = 's4-support-row';
   panel.before(row);
-  row.append(btn, panel);
-  const box = d.querySelector('.kai-guide');
+  box.hidden = false;
+  btn.hidden = true;
+  row.append(box, panel);
   const wrap = d.querySelector('.gpt-editor-help');
   const bottom = d.querySelector('.ui-bottom');
+  // 下段は「左：記号一覧＋ひとことサポート（広く）／右：関連ツール（狭く）」にする
+  if (bottom) bottom.classList.add('s4-bottom-2col');
   if (btn.tagName === 'DETAILS' && bottom && wrap) {
     // 案30（GPT改）：③の上の1行から、案27〜29と同じ「ページ下段の左」へ移す
     const card = d.createElement('section');
     card.className = 'ui s4-support-card';
     card.append(row);
-    if (box) card.append(box);
     bottom.prepend(card);
-    bottom.classList.add('s4-bottom-2col');
     if (!wrap.children.length) wrap.remove();
-  } else if (box && btn.tagName === 'BUTTON') {
-    row.after(box);
   }
   const style = d.createElement('style');
   style.id = 'lab-support-row-style';
   style.textContent = `
-    html body .s4-support-row{display:flex;flex-wrap:wrap;align-items:flex-start;gap:8px 10px;width:100%;box-sizing:border-box}
-    html body .s4-support-row>button.kai-guide-button,html body .s4-support-row>details.gpt-guide{flex:none;margin:0!important;white-space:nowrap}
+    html body .kai-guide-button[hidden],html body details.gpt-guide[hidden]{display:none!important}
+    html body .s4-support-row{display:flex;flex-wrap:wrap;align-items:flex-start;gap:10px;width:100%;box-sizing:border-box}
+    html body .s4-support-row>.kai-guide{flex:1.2 1 320px;min-width:0;margin:0!important}
     html body .s4-support-row>.status-support-panel{flex:1 1 260px;min-width:0;margin:0!important}
-    html body .s4-support-row+.kai-guide,html body .s4-support-card>.kai-guide{margin-top:8px}
     html body .s4-support-card #status-detail{max-height:none!important}
     html body .s4-support-card .status-support-panel .auxiliary-panel-heading{margin:0!important}
-    @media(min-width:1000px){html body .ui-bottom.s4-bottom-2col{display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:10px!important;align-items:start}}
+    @media(min-width:1000px){html body .ui-bottom.s4-bottom-2col{display:grid!important;grid-template-columns:minmax(0,1fr) minmax(280px,360px)!important;gap:10px!important;align-items:start}}
+  `;
+  d.head.append(style);
+  w.dispatchEvent(new w.Event('resize'));
+}
+
+// 「歌詞行のハイフン」（譜面の表示設定の中）：折りたたみの灰色の帯をやめ、ほかの選択欄と同じ「ラベル＋選択欄＋?」にそろえる。
+// あわせて、見出し・ラベル・「?」はクリックや二重クリックで文字が選択されないようにする。
+function tidyHyphenSetting(w) {
+  const d = w.document;
+  const menu = d.querySelector('.lab-score-panel .a10-hyphen-menu');
+  if (!menu) return;
+  menu.open = true;
+  menu.addEventListener('toggle', () => { if (!menu.open) menu.open = true; });
+  if (!menu.querySelector('.s6-hyphen-label')) {
+    const label = d.createElement('div');
+    label.className = 's6-hyphen-label';
+    label.textContent = '歌詞行のハイフン';
+    menu.prepend(label);
+  }
+  const style = d.createElement('style');
+  style.id = 'lab-hyphen-style';
+  style.textContent = `
+    html body .lab-score-panel .a10-hyphen-menu{margin:8px 0 0!important;padding:0!important;border:0!important;background:none!important;box-shadow:none!important}
+    html body .lab-score-panel .a10-hyphen-menu>summary{display:none!important}
+    html body .lab-score-panel .s6-hyphen-label{font-weight:700;font-size:13px;margin:0 0 4px;white-space:nowrap}
+    html body .lab-score-panel .a10-hyphen-panel{display:grid!important;grid-template-columns:minmax(0,1fr) 24px!important;align-items:center;gap:4px 6px!important;margin:0!important;padding:0!important;border:0!important;background:none!important;box-shadow:none!important}
+    html body .lab-score-panel .a10-hyphen-choice{height:36px!important;font:400 14px system-ui,sans-serif!important;padding:2px 24px 2px 8px!important;border:1px solid var(--line,#ccc)!important;border-radius:4px!important;box-sizing:border-box}
+    html body .lab-score-panel summary,html body .lab-score-panel label,html body .lab-score-panel .s6-hyphen-label,html body .lab-score-panel .a10-hyphen-hint,html body .lab-score-panel .context-help-button{-webkit-user-select:none!important;user-select:none!important}
   `;
   d.head.append(style);
 }
