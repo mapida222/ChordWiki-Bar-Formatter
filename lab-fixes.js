@@ -25,7 +25,7 @@ window.labFixes = function labFixes(w, v) {
     }
   `;
   d.head.append(style);
-  if (v >= 27 && v <= 30) tidySection2(w);
+  if (v >= 27 && v <= 30) { tidySection2(w); tidySection3(w); }
   w.dispatchEvent(new w.Event('resize'));
 };
 
@@ -100,6 +100,26 @@ function tidySection2(w) {
       .ui-settings.s2-tidy #settings-panel{grid-row:3}
       .ui-settings.s2-tidy #settings-grid,.ui-settings.s2-tidy #settings-advanced-grid{grid-template-columns:minmax(0,1fr)!important}
     }
+  `;
+  d.head.append(style);
+}
+
+// ③ リズムを直す（案27〜30）：「プレビュー／テキスト」タブの左端を、下の「変換後プレビュー」列の左端にそろえ、
+// 「この行を更新」は下の「修正値」列と同じ幅の中で文字を中央にそろえる。
+// 修正値列の幅（--a10-correction-width）に追従するので、修正値が長くなっても崩れない。
+function tidySection3(w) {
+  const d = w.document;
+  if (!d.querySelector('.lab-bar button.lab-refresh')) return;
+  const col = 'calc(var(--a10-correction-width,199px) - 3px)';
+  const style = d.createElement('style');
+  style.id = 'lab-section3-style';
+  style.textContent = `
+    html body .ui .lab-bar{--s3g:8px;column-gap:var(--s3g)!important}
+    html body .ui .lab-bar button.lab-refresh{
+      flex:0 0 ${col}!important;width:${col}!important;min-width:0!important;max-width:none!important;
+      margin:0 calc(3px - var(--s3g)) 0 0!important;padding-left:0!important;padding-right:0!important;
+      display:inline-flex!important;align-items:center;justify-content:center;text-align:center;box-sizing:border-box}
+    html body .ui .lab-bar .ui-tabs{margin-left:0!important}
   `;
   d.head.append(style);
 }
