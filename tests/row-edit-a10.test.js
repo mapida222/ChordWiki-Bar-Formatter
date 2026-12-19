@@ -55,8 +55,13 @@ assert(css.includes("overflow-x: scroll"), "both editors keep matching scroll ra
 
 // Width (2026-12-16): 03 is narrow and 04 text starts right after it; 04 heading stays in the right column.
 assert(css.includes("--a10-correction-width:") && css.includes("width: var(--a10-correction-width)"), "03 keeps a narrow fixed width");
-assert(css.includes("html.row-edit-a10 .output-card > .editor-shell { grid-column: 1 / -1;"), "04 text starts right after 03");
-assert(css.includes("html.row-edit-a10 .output-card > * { grid-column: 2;"), "04 heading stays clear of the space 02 opens into");
+assert(css.includes("html.row-edit-a10 .output-card > .editor-shell { grid-column: 1; width: auto; margin-left: var(--a10-correction-width); }"), "04 text starts right after 03");
+// Page layout (2026-12-19, 案3): 01, 03 and 05 in the wide left column; 02 and the guides on the right,
+// their first frame starting at the 03 table frame; corners on the divider narrow the side column.
+assert(css.includes("grid-template-columns: minmax(0, 1fr) var(--left-column-width);") && css.includes("html.row-edit-a10 .settings-panel { left: auto; right: 0; }"), "the side column is on the right");
+assert(css.includes("html.row-edit-a10 .left-lower-stack { grid-column: 2; grid-row: 2 / 4; margin-top: var(--a10-side-offset, 0px); }") && script.includes("function alignSideStack()"), "the side frames start where the 03 table frame starts");
+assert(script.includes('corner.dataset.column = "inverse"') && app.includes("const columnModeOf = () => handle.dataset.column"), "corners on the divider resize in the drag direction");
+assert(script.includes('outputTitle.innerHTML = "03. 行修正・変換後 <span>/ ROW EDIT</span>"'), "the joined frame is numbered 03 like the other frames");
 assert(css.includes("html.row-edit-a10 .output-card > .output-settings-mobile { container-type: inline-size; }"), "04 settings wrap by the right column width, not the whole card");
 assert(app.includes("function leftColumnWidth()") && !app.includes("elements.correctionCard.getBoundingClientRect().width"), "the page column width is read from 02, not from the narrow 03");
 
