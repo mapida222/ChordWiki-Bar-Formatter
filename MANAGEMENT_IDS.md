@@ -73,6 +73,7 @@
 | `SETTINGS-005` | 表示フォント切替時に日本語・記号のフォールバックを統一し、ブラウザ標準・MS Gothic等で文字欠けを防止 | 有効 | `js/app.js`、`js/preview-window.js`、`style.css`、`tests/setting-processing.test.js` |
 | `SETTINGS-006` | 表示設定の「太字コード」を変換前・変換後・譜面プレビューのコード表示へ反映 | 有効 | `style.css`、`tests/setting-processing.test.js` |
 | `SETTINGS-007` | 色付けをOFFにしたとき全エディターの構文色を通常色へ戻し、`{key:}`を赤系の専用色で表示 | 有効 | `style.css`、`js/app.js`、`tests/setting-processing.test.js` |
+| `SETTINGS-008` | 表示文字サイズの初期値を画面幅で切り替え（幅699px以下は12px、それ以外は14px）。利用者が変えたサイズだけを保存し、「レイアウトを初期化」で端末に合った初期値へ戻す。幅520px以下でも変換前・変換後の文字は表示設定のサイズに従う | 有効 | `js/app.js`、`style.css`、`tests/header-controls.test.js` |
 | `CONVERT-011` | 演奏記号行の`(Key)`などの英字ラベルと単独の`～`を歌詞と誤認せず、手入力のリズム表記を保持。単独の`～`は白玉相当、語中の`～`は歌詞として扱う | 有効 | `js/converter.js`、`tests/arrangement-notation-preservation.test.js` |
 | `CONVERT-012` | 行頭の小節線で区切られた歌詞小節と手入力リズム小節の混在行では、歌詞側のみ`[|]`へ変換し、後半のリズム表記はコンパクト表記のまま保持 | 有効 | `js/converter.js`、`tests/arrangement-notation-preservation.test.js` |
 | `CONVERT-013` | 変換後の`[|]`直後が歌詞文字なら、重なり防止の全角空白を自動挿入。コード`[`・小節線`|`・注記の括弧の前には挿入しない | 有効 | `js/converter.js`、`tests/arrangement-notation-preservation.test.js` |
@@ -126,6 +127,7 @@
 | `LAYOUT-036` | 390px以下でもヘッダー・編集見出し・テキスト枠の文字を読みやすく保ち、操作群を潰さず折り返す | 有効 | `index.html`、`style.css`、`tests/header-controls.test.js` |
 | `LAYOUT-037` | リアルタイムエディターの現在行の行番号欄を強調し、本文の下端に細い横線を表示する | 有効 | `js/committed-preview-window.js`、`style.css`、`tests/committed-preview-window.test.js` |
 | `LAYOUT-038` | スマホの行修正入力中は選択行の変換結果・既存入力欄・記号バーを表示領域内に固定し、完了で通常表示へ戻す | 有効 | `js/mobile-correction-focus.js`、`js/app.js`、`js/entries/main.js`、`index.html`、`style.css`、`tests/mobile-correction-focus.test.js` |
+| `LAYOUT-039` | 01変換前の「入力サンプル」と「貼り付け」を別アイコンにし、スマホでも「サンプル」「貼り付け」の短い文字を表示して区別する。サンプルの確認文に初期設定も戻ることを明記 | 有効 | `index.html`、`style.css`、`js/app.js`、`tests/header-controls.test.js` |
 | `PREVIEW-001` | 譜面プレビューのベスト条件 | 基準 | `LAYOUT_REFERENCE.md`、`layout-snapshots/2026-07-22-good/`、Gitタグ `preview-layout-best-2026-07-22` |
 | `PREVIEW-002` | 拍記号に挟まれた縦小節線が直後の拍記号と重ならないよう補正 | 有効 | `js/chordwiki-preview.js`、`style.css`、`tests/preview-layout.test.js` |
 | `PREVIEW-003` | 譜面プレビューの移調では`{key:...}`だけを移調し、`{ci:...}`・`{title:...}`・`{subtitle:...}`などコメント系ディレクティブ内部のコード風文字列は保持 | 有効 | `js/transposer.js`、`tests/transposer.test.js` |
@@ -134,6 +136,7 @@
 | `HISTORY-003` | 使用履歴から保存時の作業状態を一括復元し、リアルタイムエディターでは選んだ版の本文をその場で復元。履歴の曲・譜面プレビュー／編集テキスト切替時はプレビューの縦横スクロール位置を保持 | 有効 | `js/app.js`、`index.html`、`js/committed-preview-window.js`、`tests/history-restore.test.js`、`tests/committed-preview-window.test.js` |
 | `HISTORY-004` | 不具合報告用テキストのコピーとバックアップJSONのインポート・エクスポート | 有効 | `js/app.js`、`js/backup-data.js`、`js/issue-report.js`、`index.html`、`style.css`、`tests/history-files.test.js` |
 | `HISTORY-005` | 変換前・変換後・確定譜面の「元に戻す／やり直し」。日本語入力は確定1回を1操作とし、変換途中の文字を履歴へ残さない | 有効 | `js/app.js`、`tests/editor-undo-composition.test.js` |
+| `HISTORY-006` | 使用履歴の譜面プレビューだけ、コード行と歌詞行の間隔を広げる。幅820px以下ではプレビューを内容の高さに合わせて縦の二重スクロールをなくし、横スクロールできる側に影を表示 | 有効 | `style.css`、`tests/header-controls.test.js` |
 | `TEST-001` | プロジェクト全体の回帰テスト | 有効 | `tests/*.test.js` |
 | `PROJECT-001` | チャット間で共有する管理ID台帳 | 有効 | `AGENTS.md`、`MANAGEMENT_IDS.md` |
 | `PROJECT-002` | 大規模コード整理と責務分離 | 有効 | `docs/REFACTORING.md`、`js/entries/`、`vite.config.js`、`package.json` |

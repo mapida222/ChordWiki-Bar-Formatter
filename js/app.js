@@ -189,7 +189,12 @@
   let historyPreviewMode = "score";
   let keySectionSettings = [];
   const FONT_STORAGE_KEY = "chordWikiBarFormatter.editorFont.v1";
-  const FONT_SIZE_STORAGE_KEY = "chordWikiBarFormatter.editorFontSize.v1";
+  // v1 was written on every page load, so its value cannot tell a chosen size from the old default 14.
+  // v2 is written only when the user changes the size; v1 is still honoured when it differs from 14.
+  const FONT_SIZE_STORAGE_KEY = "chordWikiBarFormatter.editorFontSize.v2";
+  const LEGACY_FONT_SIZE_STORAGE_KEY = "chordWikiBarFormatter.editorFontSize.v1";
+  const DEFAULT_EDITOR_FONT_SIZE = 14;
+  const PHONE_DEFAULT_EDITOR_FONT_SIZE = 12;
   const SCROLL_SYNC_STORAGE_KEY = "chordWikiBarFormatter.scrollSync.v1";
   const TEXT_COLORING_STORAGE_KEY = "chordWikiBarFormatter.textColoring.v1";
   const BOLD_CODE_STORAGE_KEY = "chordWikiBarFormatter.boldCode.v1";
@@ -370,11 +375,22 @@
     document.documentElement.style.setProperty("--editor-font", font.stack);
     localStorage.setItem(FONT_STORAGE_KEY, font.value);
   }
-  function applyEditorFontSize(value) {
-    const size = Math.max(10, Math.min(24, Number(value) || 14));
+  function defaultEditorFontSize() {
+    return typeof window.matchMedia === "function" && window.matchMedia("(max-width: 699px)").matches
+      ? PHONE_DEFAULT_EDITOR_FONT_SIZE
+      : DEFAULT_EDITOR_FONT_SIZE;
+  }
+  function savedEditorFontSize() {
+    const saved = localStorage.getItem(FONT_SIZE_STORAGE_KEY);
+    if (saved !== null) return saved;
+    const legacy = localStorage.getItem(LEGACY_FONT_SIZE_STORAGE_KEY);
+    return legacy !== null && Number(legacy) !== DEFAULT_EDITOR_FONT_SIZE ? legacy : null;
+  }
+  function applyEditorFontSize(value, { persist = true } = {}) {
+    const size = Math.max(10, Math.min(24, Number(value) || defaultEditorFontSize()));
     document.documentElement.style.setProperty("--editor-font-size", `${size}px`);
     elements.fontSizeValue.value = String(size);
-    localStorage.setItem(FONT_SIZE_STORAGE_KEY, String(size));
+    if (persist) localStorage.setItem(FONT_SIZE_STORAGE_KEY, String(size));
   }
   function cycleEditorFont(direction) {
     const lastIndex = elements.fontSelect.options.length - 1;
@@ -2786,7 +2802,7 @@
     notify("使用履歴を削除しました。");
   });
   $("#insert-input-sample").addEventListener("click", () => {
-    if (elements.input.value.trim() && !window.confirm("入力中の内容をサンプルで上書きします。よろしいですか？")) return;
+    if (elements.input.value.trim() && !window.confirm("入力中の内容をサンプルで上書きします。初期設定も4/4の推奨値に戻ります。よろしいですか？")) return;
     clearPendingConversion();
     CBFSettings.setActiveProfile("fourFour");
     CBFSettings.save(INITIAL_SETTINGS, "fourFour");
@@ -4105,7 +4121,9 @@
     applyTheme("light");
     elements.fontSelect.value = "meiryo";
     applyEditorFont("meiryo");
-    applyEditorFontSize(14);
+    localStorage.removeItem(FONT_SIZE_STORAGE_KEY);
+    localStorage.removeItem(LEGACY_FONT_SIZE_STORAGE_KEY);
+    applyEditorFontSize(defaultEditorFontSize(), { persist: false });
     updateFontCycleButtons();
     elements.scrollSync.checked = true;
     scrollSyncEnabled = true;
@@ -4410,7 +4428,8 @@
   elements.fontSelect.value = editorFonts.some((font) => font.value === savedFont) ? savedFont : "meiryo";
   applyEditorFont(elements.fontSelect.value);
   updateFontCycleButtons();
-  applyEditorFontSize(localStorage.getItem(FONT_SIZE_STORAGE_KEY) || 14);
+  const initialEditorFontSize = savedEditorFontSize();
+  applyEditorFontSize(initialEditorFontSize ?? defaultEditorFontSize(), { persist: initialEditorFontSize !== null });
   scrollSyncEnabled = localStorage.getItem(SCROLL_SYNC_STORAGE_KEY) !== "false";
   elements.scrollSync.checked = scrollSyncEnabled;
   elements.textColoring.checked = localStorage.getItem(TEXT_COLORING_STORAGE_KEY) !== "false";
