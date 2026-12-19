@@ -99,6 +99,9 @@ function tidySection2(w) {
     .ui-settings.s2-tidy>.ui-row>.s2-reset{grid-column:4;grid-row:1;width:auto!important;min-width:0!important;max-width:none!important;margin:0!important;white-space:nowrap;align-self:start}
     .ui-settings.s2-tidy #settings-shell{display:block!important;grid-template-columns:none!important}
     .ui-settings.s2-tidy #settings-body{display:grid!important;grid-template-columns:repeat(4,max-content);justify-content:start;gap:10px 24px;align-items:start}
+    @media(min-width:1180px){
+      .ui-settings.s2-tidy #settings-body{grid-template-columns:minmax(var(--s2-c1,0px),max-content) minmax(var(--s2-c2,0px),max-content) minmax(var(--s2-c3,0px),max-content) max-content}
+    }
     .ui-settings.s2-tidy #settings-grid,.ui-settings.s2-tidy #settings-advanced-grid,.ui-settings.s2-tidy #settings-advanced[open]{display:contents!important}
     .ui-settings.s2-tidy #settings-advanced[open]::details-content{display:contents}
     .ui-settings.s2-tidy #settings-advanced-grid>:first-child{grid-column-start:1!important}
@@ -133,6 +136,21 @@ function tidySection2(w) {
     }
   `;
   d.head.append(style);
+
+  // 開いても1〜3番の位置が動かないように、「開いたときの列幅」を測って、閉じている間も確保する
+  const body = q('#settings-body');
+  const reserve = () => {
+    const wasOpen = advanced.open;
+    ['1', '2', '3'].forEach((n) => body.style.removeProperty('--s2-c' + n));
+    advanced.open = true;
+    const fields = [...body.querySelectorAll('.setting-field')];
+    const widths = fields.slice(0, 3).map((f) => Math.ceil(f.getBoundingClientRect().width));
+    advanced.open = wasOpen;
+    if (fields.length >= 7 && widths.every((x) => x > 0)) widths.forEach((x, i) => body.style.setProperty('--s2-c' + (i + 1), x + 'px'));
+  };
+  reserve();
+  w.addEventListener('resize', () => { if (!advanced.open) reserve(); });
+  if (w.document.fonts && w.document.fonts.ready) w.document.fonts.ready.then(() => { if (!advanced.open) reserve(); });
 }
 
 // ③ リズムを直す（案33）：「プレビュー／テキスト」タブの左端を、下の「変換後プレビュー」列の左端にそろえ、
