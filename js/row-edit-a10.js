@@ -248,6 +248,9 @@
   // starts. The corners of 01, 03 and 05 now sit on the divider, so dragging
   // them right narrows the side column.
   const sideStack = $(".left-lower-stack");
+  const inputCard = $(".input-card");
+  const inputShell = $("#input-shell");
+  const settingsShell = $("#settings-shell");
   [".input-card", ".output-card", ".final-card"].forEach((selector) => {
     const corner = $(`${selector} > .frame-resize-corner[data-column="direct"]`);
     if (corner) corner.dataset.column = "inverse";
@@ -256,7 +259,14 @@
   function alignSideStack() {
     alignFrame = 0;
     if (!workspace || !sideStack || !outputShell) return;
-    if (!wide.matches) { workspace.style.removeProperty("--a10-side-offset"); return; }
+    if (!wide.matches) { workspace.style.removeProperty("--a10-side-offset"); workspace.style.removeProperty("--a10-input-shift"); return; }
+    // 01 sits at the bottom of the first row and 02 at its top, so their
+    // frames can start a few pixels apart; lift 01 to start with 02.
+    if (inputShell && settingsShell) {
+      const shift = parseFloat(workspace.style.getPropertyValue("--a10-input-shift")) || 0;
+      const lift = Math.min(0, Math.round(settingsShell.getBoundingClientRect().top - (inputShell.getBoundingClientRect().top - shift)));
+      if (Math.abs(lift - shift) >= 1 || !workspace.style.getPropertyValue("--a10-input-shift")) workspace.style.setProperty("--a10-input-shift", `${lift}px`);
+    }
     const current = parseFloat(workspace.style.getPropertyValue("--a10-side-offset")) || 0;
     const offset = Math.max(0, Math.round(outputShell.getBoundingClientRect().top - (sideStack.getBoundingClientRect().top - current)));
     if (Math.abs(offset - current) >= 1 || !workspace.style.getPropertyValue("--a10-side-offset")) workspace.style.setProperty("--a10-side-offset", `${offset}px`);
