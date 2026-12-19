@@ -31,7 +31,7 @@ shown.forEach((i) => {
   nav.append(b);
 });
 const frame = document.getElementById('app');
-frame.onload = () => { if (v) setTimeout(() => { apply(frame.contentWindow, v); if (frame.contentWindow.innerWidth >= 700 && v >= 19) window.labFixes(frame.contentWindow); }, 500); };
+frame.onload = () => { if (v) setTimeout(() => { apply(frame.contentWindow, v); if (frame.contentWindow.innerWidth >= 700 && v >= 19) window.labFixes(frame.contentWindow, v); }, 500); };
 frame.src = 'index.html?rowEditA10=1';
 
 const BASE = `
