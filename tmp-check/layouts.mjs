@@ -18,6 +18,7 @@ const CSS = {
   "0-now": "",
   "1-one-line": `.workspace { --a10-correction-width: var(--left-column-width) !important; }
     html.row-edit-a10 .correction-card { width: var(--left-column-width); }
+    html.row-edit-a10 .correction-card .editor-shell { width: var(--left-column-width) !important; }
     html.row-edit-a10 .output-card > .editor-shell { margin-left: calc(var(--left-column-width) + 10px); }`,
   "2-table-right": `html.row-edit-a10 .output-card { grid-column: 2; grid-template-columns: minmax(0, 1fr); }
     html.row-edit-a10 .output-card > * { grid-column: 1; }
@@ -42,6 +43,7 @@ const CSS = {
     .left-lower-stack { grid-column: 1; grid-row: 5; grid-template-columns: 1.4fr 1fr 1fr; align-items: start; }`,
   "5-bands": `.workspace { --a10-correction-width: var(--left-column-width) !important; }
     html.row-edit-a10 .correction-card { width: var(--left-column-width); }
+    html.row-edit-a10 .correction-card .editor-shell { width: var(--left-column-width) !important; }
     html.row-edit-a10 .output-card > .editor-shell { margin-left: calc(var(--left-column-width) + 10px); }
     .left-lower-stack { grid-column: 1 / -1; grid-row: 3; grid-template-columns: 1.4fr 1fr 1fr; align-items: start; }
     .right-lower-stack { grid-column: 1 / -1; grid-row: 4; margin-top: 12px; }`,
@@ -58,6 +60,7 @@ for (const [name, css] of Object.entries(CSS)) {
   await page.fill("#input-text", synthetic);
   await page.waitForFunction(() => document.querySelector("#output-text").value.includes("合成データの曲"));
   await page.waitForTimeout(600);
+  if (await page.isVisible("#measure-capacity-warning-dismiss")) { await page.click("#measure-capacity-warning-dismiss"); await page.waitForTimeout(400); }
   if (css) await page.addStyleTag({ content: css });
   await page.evaluate(() => window.dispatchEvent(new Event("resize")));
   await page.waitForTimeout(800);
