@@ -25,17 +25,20 @@ window.labFixes = function labFixes(w, v) {
     }
   `;
   d.head.append(style);
-  if (v >= 27 && v <= 30) { tidySection2(w); tidySection3(w); tidySupportRow(w); tidyHyphenSetting(w); }
-  if (v >= 27 && v <= 30) {
+  if (v === 33) { tidySection2(w); tidySection3(w); tidySupportRow(w); tidyHyphenSetting(w); }
+  if (v === 33) {
     const hs = d.createElement('style');
     hs.id = 'lab-heading-style';
-    hs.textContent = 'html body .ui .ui-row h2{white-space:nowrap!important;word-break:keep-all!important}';
+    hs.textContent = `
+      html body .ui .ui-row h2{white-space:nowrap!important;word-break:keep-all!important}
+      html body .workspace>.ui:not(.lab-under){border-left-width:1px!important;border-left-color:#cbd3df!important}
+    `;
     d.head.append(hs);
   }
   w.dispatchEvent(new w.Event('resize'));
 };
 
-// ② 設定（案27〜30）：見出しの右隣に「詳細設定」、右端に「初期値に戻す」、1〜3番を1段目、4〜7番を2段目（案24の並び）。要素は作り直さず移すだけなので、元のクリック処理はそのまま働く。
+// ② 設定（案33＝案23改の整理版）：見出しの右隣に「詳細設定」、右端に「初期値に戻す」、1〜3番を1段目、4〜7番を2段目（案24の並び）。要素は作り直さず移すだけなので、元のクリック処理はそのまま働く。
 function tidySection2(w) {
   const d = w.document;
   const q = (s) => d.querySelector(s);
@@ -89,13 +92,13 @@ function tidySection2(w) {
     .ui-settings.s2-tidy>.ui-row>.s2-reset{grid-column:4;grid-row:1;width:auto!important;min-width:0!important;max-width:none!important;margin:0!important;white-space:nowrap;align-self:start}
     .ui-settings.s2-tidy #settings-shell{display:block!important;grid-template-columns:none!important}
     .ui-settings.s2-tidy #settings-body{display:block!important}
-    .ui-settings.s2-tidy #settings-grid,.ui-settings.s2-tidy #settings-advanced-grid{display:grid!important;grid-template-columns:repeat(4,minmax(0,1fr))!important;gap:10px 18px!important;align-items:start}
+    .ui-settings.s2-tidy #settings-grid,.ui-settings.s2-tidy #settings-advanced-grid{display:grid!important;grid-template-columns:repeat(auto-fill,minmax(var(--s2-col,236px),1fr))!important;gap:10px 18px!important;align-items:start}
     .ui-settings.s2-tidy #settings-advanced-grid>:first-child{grid-column-start:auto!important}
     .ui-settings.s2-tidy #settings-advanced{display:block;margin:0!important}
     .ui-settings.s2-tidy #settings-advanced-grid{margin-top:14px!important}
     .ui-settings.s2-tidy .setting-field{min-width:0;padding:0!important;border:0!important;background:none!important}
     .ui-settings.s2-tidy .setting-core{display:grid!important;grid-template-columns:minmax(0,1fr) 24px!important;grid-template-rows:auto!important;gap:4px 6px!important;align-items:center}
-    .ui-settings.s2-tidy .setting-core>label{grid-column:1/-1!important;grid-row:1!important;white-space:normal;overflow:visible;margin:0}
+    .ui-settings.s2-tidy .setting-core>label{grid-column:1/-1!important;grid-row:1!important;white-space:nowrap!important;overflow:visible;margin:0}
     .ui-settings.s2-tidy .setting-core>select,.ui-settings.s2-tidy .setting-core>.setting-value-stepper{grid-column:1!important;grid-row:2!important;width:100%!important;min-width:0!important}
     .ui-settings.s2-tidy .setting-core>.setting-help{grid-column:2!important;grid-row:2!important}
     .ui-settings.s2-tidy .setting-value-stepper select,.ui-settings.s2-tidy .setting-core>select{height:36px!important;min-height:36px!important;box-sizing:border-box;width:100%!important;padding:2px 24px 2px 8px!important;font-size:14px!important}
@@ -104,7 +107,6 @@ function tidySection2(w) {
       .ui-settings.s2-tidy #settings-panel{grid-column:1/-1;grid-row:2}
       .ui-settings.s2-tidy>.ui-row>.s2-reset{grid-column:4;grid-row:1}
       .ui-settings.s2-tidy>.ui-row>.s2-toggle{grid-column:2}
-      .ui-settings.s2-tidy #settings-grid,.ui-settings.s2-tidy #settings-advanced-grid{grid-template-columns:repeat(2,minmax(0,1fr))!important}
     }
     @media(max-width:560px){
       .ui-settings.s2-tidy>.ui-row{grid-template-columns:minmax(0,1fr) auto}
@@ -118,7 +120,7 @@ function tidySection2(w) {
   d.head.append(style);
 }
 
-// ③ リズムを直す（案27〜30）：「プレビュー／テキスト」タブの左端を、下の「変換後プレビュー」列の左端にそろえ、
+// ③ リズムを直す（案33）：「プレビュー／テキスト」タブの左端を、下の「変換後プレビュー」列の左端にそろえ、
 // 「この行を更新」は下の「修正値」列と同じ幅の中で文字を中央にそろえる。
 // 修正値列の幅（--a10-correction-width）に追従するので、修正値が長くなっても崩れない。
 function tidySection3(w) {
