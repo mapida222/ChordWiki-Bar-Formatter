@@ -17,12 +17,13 @@ const synthetic = ["{title:合成データの曲}", "{subtitle:作詞・作曲�
 const CSS = {
   "0-now": "",
   "1-one-line": `.workspace { --a10-correction-width: var(--left-column-width) !important; }
+    html.row-edit-a10 .correction-card { width: var(--left-column-width); }
     html.row-edit-a10 .output-card > .editor-shell { margin-left: calc(var(--left-column-width) + 10px); }`,
   "2-table-right": `html.row-edit-a10 .output-card { grid-column: 2; grid-template-columns: minmax(0, 1fr); }
     html.row-edit-a10 .output-card > * { grid-column: 1; }
     html.row-edit-a10 .correction-card { grid-column: 2; grid-row: 2; }
     .left-lower-stack { grid-row: 2; margin-top: 0; }
-    .final-card { grid-column: 2; grid-row: 3; }`,
+    .right-lower-stack { grid-column: 2; grid-row: 3; }`,
   "3-mirror": `.workspace { grid-template-columns: minmax(0, 1fr) var(--left-column-width); }
     .settings-panel { left: auto !important; right: 0; }
     .input-card { grid-column: 1; }
@@ -30,19 +31,20 @@ const CSS = {
     html.row-edit-a10 .output-card > * { grid-column: 1; }
     html.row-edit-a10 .correction-card { grid-column: 1; grid-row: 2; }
     .left-lower-stack { grid-column: 2; grid-row: 2; margin-top: 0; }
-    .final-card { grid-column: 1; grid-row: 3; }`,
+    .right-lower-stack { grid-column: 1; grid-row: 3; }`,
   "4-one-column": `.workspace { grid-template-columns: minmax(0, 1fr); gap: 10px; }
     .settings-panel { position: relative !important; grid-column: 1; grid-row: 1; width: auto !important; }
     .input-card { grid-column: 1; grid-row: 2; }
     html.row-edit-a10 .output-card { grid-column: 1; grid-row: 3; grid-template-columns: minmax(0, 1fr); }
     html.row-edit-a10 .output-card > * { grid-column: 1; }
     html.row-edit-a10 .correction-card { grid-column: 1; grid-row: 3; }
-    .final-card { grid-column: 1; grid-row: 4; }
+    .right-lower-stack { grid-column: 1; grid-row: 4; }
     .left-lower-stack { grid-column: 1; grid-row: 5; grid-template-columns: 1.4fr 1fr 1fr; align-items: start; }`,
   "5-bands": `.workspace { --a10-correction-width: var(--left-column-width) !important; }
+    html.row-edit-a10 .correction-card { width: var(--left-column-width); }
     html.row-edit-a10 .output-card > .editor-shell { margin-left: calc(var(--left-column-width) + 10px); }
     .left-lower-stack { grid-column: 1 / -1; grid-row: 3; grid-template-columns: 1.4fr 1fr 1fr; align-items: start; }
-    .final-card { grid-column: 1 / -1; grid-row: 4; margin-top: 12px; }`,
+    .right-lower-stack { grid-column: 1 / -1; grid-row: 4; margin-top: 12px; }`,
 };
 const errors = [];
 for (const [name, css] of Object.entries(CSS)) {
@@ -62,7 +64,7 @@ for (const [name, css] of Object.entries(CSS)) {
   await page.mouse.move(2, 2);
   const info = await page.evaluate(() => {
     const r = (s) => { const e = document.querySelector(s); if (!e) return null; const b = e.getBoundingClientRect(); return [Math.round(b.left), Math.round(b.top), Math.round(b.right), Math.round(b.bottom)]; };
-    return JSON.stringify({ theme: document.documentElement.dataset.theme, settings: r(".settings-panel"), input: r(".input-card"), corr: r("#correction-shell"), out: r("#output-shell") || r(".output-card .editor-shell"), lower: r(".left-lower-stack"), final: r(".final-card"), h: document.documentElement.scrollHeight, overflow: document.documentElement.scrollWidth > innerWidth });
+    return JSON.stringify({ theme: document.documentElement.dataset.theme, settings: r(".settings-panel"), input: r(".input-card"), corr: r("#correction-shell"), out: r("#output-shell") || r(".output-card .editor-shell"), lower: r(".left-lower-stack"), final: r(".right-lower-stack"), h: document.documentElement.scrollHeight, overflow: document.documentElement.scrollWidth > innerWidth });
   });
   console.log("LAYOUT", name, info);
   await page.screenshot({ path: `${OUT}/${name}.png`, fullPage: true });
