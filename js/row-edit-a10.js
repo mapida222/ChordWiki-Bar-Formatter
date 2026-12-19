@@ -131,7 +131,7 @@
 
   function applyPlacement() {
     if (wide.matches) {
-      if (outputTitle) outputTitle.textContent = "行修正・変換後";
+      if (outputTitle) outputTitle.innerHTML = "03. 行修正・変換後 <span>/ ROW EDIT</span>";
       if (refreshButton) refreshButton.textContent = originalRefreshText;
       if (rebuildButton) rebuildButton.textContent = originalRebuildText;
       ["", "修正値", ""].forEach((text, index) => { if (correctionHeadings[index]) correctionHeadings[index].textContent = text; });
@@ -243,6 +243,37 @@
   function scheduleFit() {
     if (!fitFrame) fitFrame = requestAnimationFrame(fitCorrectionWidth);
   }
+  // 案3 layout: the side column (02, symbol guide, support, related tools)
+  // is on the right, so its first frame starts where the 03 table frame
+  // starts. The corners of 01, 03 and 05 now sit on the divider, so dragging
+  // them right narrows the side column.
+  const sideStack = $(".left-lower-stack");
+  const inputCard = $(".input-card");
+  const inputShell = $("#input-shell");
+  const settingsShell = $("#settings-shell");
+  [".input-card", ".output-card", ".final-card"].forEach((selector) => {
+    const corner = $(`${selector} > .frame-resize-corner[data-column="direct"]`);
+    if (corner) corner.dataset.column = "inverse";
+  });
+  let alignFrame = 0;
+  function alignSideStack() {
+    alignFrame = 0;
+    if (!workspace || !sideStack || !outputShell) return;
+    if (!wide.matches) { workspace.style.removeProperty("--a10-side-offset"); workspace.style.removeProperty("--a10-input-shift"); return; }
+    // 01 sits at the bottom of the first row and 02 at its top, so their
+    // frames can start a few pixels apart; lift 01 to start with 02.
+    if (inputShell && settingsShell) {
+      const shift = parseFloat(workspace.style.getPropertyValue("--a10-input-shift")) || 0;
+      const lift = Math.min(0, Math.round(settingsShell.getBoundingClientRect().top - (inputShell.getBoundingClientRect().top - shift)));
+      if (Math.abs(lift - shift) >= 1 || !workspace.style.getPropertyValue("--a10-input-shift")) workspace.style.setProperty("--a10-input-shift", `${lift}px`);
+    }
+    const current = parseFloat(workspace.style.getPropertyValue("--a10-side-offset")) || 0;
+    const offset = Math.max(0, Math.round(outputShell.getBoundingClientRect().top - (sideStack.getBoundingClientRect().top - current)));
+    if (Math.abs(offset - current) >= 1 || !workspace.style.getPropertyValue("--a10-side-offset")) workspace.style.setProperty("--a10-side-offset", `${offset}px`);
+  }
+  function scheduleAlign() {
+    if (!alignFrame) alignFrame = requestAnimationFrame(alignSideStack);
+  }
   function syncOutputScroll() {
     outputShell.style.setProperty("--a10-output-scroll-top", `${output.scrollTop}px`);
   }
@@ -256,6 +287,8 @@
   output.addEventListener("scroll", syncOutputScroll, { passive: true });
   correctionText?.addEventListener("input", scheduleFit);
   window.addEventListener("resize", scheduleFit);
+  window.addEventListener("resize", scheduleAlign);
+  if (outputCard && "ResizeObserver" in window) new ResizeObserver(scheduleAlign).observe(outputCard);
   document.addEventListener("cbf:row-states", render);
   wide.addEventListener?.("change", () => {
     applyPlacement();
@@ -273,4 +306,5 @@
   applyPlacement();
   render();
   window.dispatchEvent(new Event("resize"));
+  scheduleAlign();
 })();
