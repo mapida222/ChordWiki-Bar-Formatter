@@ -25,7 +25,13 @@ window.labFixes = function labFixes(w, v) {
     }
   `;
   d.head.append(style);
-  if (v >= 27 && v <= 30) { tidySection2(w); tidySection3(w); }
+  if (v >= 27 && v <= 30) { tidySection2(w); tidySection3(w); tidySupportRow(w); }
+  if (v >= 27 && v <= 30) {
+    const hs = d.createElement('style');
+    hs.id = 'lab-heading-style';
+    hs.textContent = 'html body .ui .ui-row h2{white-space:nowrap!important;word-break:keep-all!important}';
+    d.head.append(hs);
+  }
   w.dispatchEvent(new w.Event('resize'));
 };
 
@@ -50,6 +56,12 @@ function tidySection2(w) {
     advanced.addEventListener('toggle', sync);
     sync();
   }
+  // 開閉ボタンの文字は全案で「詳細設定▼」「詳細設定▲」にそろえる（元の処理が書き換えても戻す）
+  const wantLabel = () => (advanced.open ? '詳細設定▲' : '詳細設定▼');
+  const fixLabel = () => { if (toggle.textContent !== wantLabel()) toggle.textContent = wantLabel(); toggle.setAttribute('aria-expanded', String(advanced.open)); };
+  new w.MutationObserver(fixLabel).observe(toggle, { childList: true, characterData: true, subtree: true });
+  advanced.addEventListener('toggle', fixLabel);
+  fixLabel();
   // 見出しの右隣に「詳細設定」、行の右端に「初期値に戻す」を置く（案24の並び）
   const row = section.querySelector(':scope > .ui-row');
   const panel = q('#settings-panel');
@@ -69,6 +81,8 @@ function tidySection2(w) {
     .ui-settings.s2-tidy #settings-advanced>summary{display:none!important}
     .ui-settings.s2-tidy #settings-advanced:not([open]){display:none!important}
     .ui-settings.s2-tidy>.ui-row{display:grid!important;grid-template-columns:auto auto minmax(0,1fr) auto;gap:8px 16px;align-items:start}
+    .ui-settings.s2-tidy .kai-stack,.ui-settings.s2-tidy .kai-stack>h2{min-width:0!important;width:auto!important;margin:0}
+    .ui-settings.s2-tidy .kai-stack{grid-column:1;grid-row:1;align-self:start}
     .ui-settings.s2-tidy>.ui-row>h2{grid-column:1;grid-row:1;min-width:0!important;white-space:nowrap;margin:0;align-self:start;display:flex;align-items:center;height:36px}
     .ui-settings.s2-tidy>.ui-row>.s2-toggle{grid-column:2;grid-row:1;width:auto!important;min-width:0!important;max-width:none!important;margin:0!important;white-space:nowrap;align-self:start}
     .ui-settings.s2-tidy #settings-panel{grid-column:3;grid-row:1;flex:none!important;order:0!important;min-width:0;width:auto!important}
@@ -120,6 +134,46 @@ function tidySection3(w) {
       margin:0 calc(3px - var(--s3g)) 0 0!important;padding-left:0!important;padding-right:0!important;
       display:inline-flex!important;align-items:center;justify-content:center;text-align:center;box-sizing:border-box}
     html body .ui .lab-bar .ui-tabs{margin-left:0!important}
+  `;
+  d.head.append(style);
+}
+
+// 「記号一覧 ▼」を「ひとことサポート」の左隣へまとめる（案27〜30）。
+// ボタンは作り直さず移すだけ。案27〜29は開いた一覧の箱もボタンのすぐ下へ移す（離れた場所で開かないように）。
+function tidySupportRow(w) {
+  const d = w.document;
+  const panel = d.querySelector('aside.status-support-panel');
+  const btn = d.querySelector('button.kai-guide-button') || d.querySelector('details.gpt-guide');
+  if (!panel || !btn) return;
+  const row = d.createElement('div');
+  row.className = 's4-support-row';
+  panel.before(row);
+  row.append(btn, panel);
+  const box = d.querySelector('.kai-guide');
+  const wrap = d.querySelector('.gpt-editor-help');
+  const bottom = d.querySelector('.ui-bottom');
+  if (btn.tagName === 'DETAILS' && bottom && wrap) {
+    // 案30（GPT改）：③の上の1行から、案27〜29と同じ「ページ下段の左」へ移す
+    const card = d.createElement('section');
+    card.className = 'ui s4-support-card';
+    card.append(row);
+    if (box) card.append(box);
+    bottom.prepend(card);
+    bottom.classList.add('s4-bottom-2col');
+    if (!wrap.children.length) wrap.remove();
+  } else if (box && btn.tagName === 'BUTTON') {
+    row.after(box);
+  }
+  const style = d.createElement('style');
+  style.id = 'lab-support-row-style';
+  style.textContent = `
+    html body .s4-support-row{display:flex;flex-wrap:wrap;align-items:flex-start;gap:8px 10px;width:100%;box-sizing:border-box}
+    html body .s4-support-row>button.kai-guide-button,html body .s4-support-row>details.gpt-guide{flex:none;margin:0!important;white-space:nowrap}
+    html body .s4-support-row>.status-support-panel{flex:1 1 260px;min-width:0;margin:0!important}
+    html body .s4-support-row+.kai-guide,html body .s4-support-card>.kai-guide{margin-top:8px}
+    html body .s4-support-card #status-detail{max-height:none!important}
+    html body .s4-support-card .status-support-panel .auxiliary-panel-heading{margin:0!important}
+    @media(min-width:1000px){html body .ui-bottom.s4-bottom-2col{display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:10px!important;align-items:start}}
   `;
   d.head.append(style);
 }
