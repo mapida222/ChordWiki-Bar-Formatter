@@ -131,7 +131,7 @@
 
   function applyPlacement() {
     if (wide.matches) {
-      if (outputTitle) outputTitle.textContent = "行修正・変換後";
+      if (outputTitle) outputTitle.innerHTML = "03. 行修正・変換後 <span>/ ROW EDIT</span>";
       if (refreshButton) refreshButton.textContent = originalRefreshText;
       if (rebuildButton) rebuildButton.textContent = originalRebuildText;
       ["", "修正値", ""].forEach((text, index) => { if (correctionHeadings[index]) correctionHeadings[index].textContent = text; });
