@@ -13,8 +13,9 @@
 <nav id="nav"></nav>
 <iframe id="app"></iframe>
 <script src="lab-gpt.js"></script>
+<script src="lab-claude.js"></script>
 <script>
-const names = ['現在(#129)', '案1 3列コックピット', '案2 1列＋記号引き出し', '案3 左右見くらべ', '案4 工程タブ', '案5 下部ドック', '案6 2列＋引き出し', '案7 入力たたみ', '案8 右欄切替', '案9 プレビュー開閉', '案10 記号帯', '案11 自動たたみ', '案12 譜面を直接直す', '案13 行の連動', '案14 1行ずつ', '案15 全部入り', '案16 修正値＋プレビュー切替', '案17 全幅（05なし）', '案18 初心者向け整理', '案19 指定の並び', '案20 上部は現在のまま', '案21 タブ式', '案22 その他なし', '案23 整理', '案24 枠と設定', '案25 ②の開く', 'GPT案'];
+const names = ['現在(#129)', '案1 3列コックピット', '案2 1列＋記号引き出し', '案3 左右見くらべ', '案4 工程タブ', '案5 下部ドック', '案6 2列＋引き出し', '案7 入力たたみ', '案8 右欄切替', '案9 プレビュー開閉', '案10 記号帯', '案11 自動たたみ', '案12 譜面を直接直す', '案13 行の連動', '案14 1行ずつ', '案15 全部入り', '案16 修正値＋プレビュー切替', '案17 全幅（05なし）', '案18 初心者向け整理', '案19 指定の並び', '案20 上部は現在のまま', '案21 タブ式', '案22 その他なし', '案23 整理', '案24 枠と設定', '案25 ②の開く', 'GPT案', 'GPT案＋②・隙間の修正'];
 const v = Number(new URLSearchParams(location.search).get('v') || 0);
 const nav = document.getElementById('nav');
 names.forEach((n, i) => {
@@ -1113,6 +1114,7 @@ function layout25(w) {
 
 function apply(w, v) {
   if (v === 26) { if (w.innerWidth >= 700) window.layoutGPT(w); return; }
+  if (v === 27) { if (w.innerWidth >= 700) window.layoutClaude(w); return; }
   if (v === 25) { if (w.innerWidth >= 700) layout25(w); return; }
   if (v === 24) { if (w.innerWidth >= 700) layout24(w); return; }
   if (v === 23) { if (w.innerWidth >= 700) layout23(w); return; }
