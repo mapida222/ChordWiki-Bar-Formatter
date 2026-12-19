@@ -91,7 +91,6 @@ html.row-edit-a10[data-theme="dark"] { --a10-check-text: #f2c66d; --a10-check-bg
   /* Shared heading: title, filter, actions and copy on one line. */
   html.row-edit-a10 .output-card > .editor-heading { display: flex; align-items: center; justify-content: flex-start; gap: 10px; flex-wrap: wrap; min-height: 38px; padding-top: 8px; }
   html.row-edit-a10 .output-card > .editor-heading > .compact-editor-title { flex: 0 1 auto; }
-  html.row-edit-a10 .output-card > .editor-heading .compact-editor-title label span { margin-left: 4px; color: var(--muted); font-size: .7em; font-weight: 500; letter-spacing: .04em; }
   html.row-edit-a10 .output-card > .editor-heading > .editor-tools { margin-left: auto; gap: 6px; }
   /* Filter: plain words; a kind with no rows is not shown, and the whole
      filter is hidden while every row follows 自動. */
