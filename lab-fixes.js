@@ -88,11 +88,11 @@ function tidySection2(w) {
     .ui-settings.s2-tidy .kai-stack{grid-column:1;grid-row:1;align-self:start}
     .ui-settings.s2-tidy>.ui-row>h2{grid-column:1;grid-row:1;min-width:0!important;white-space:nowrap;margin:0;align-self:start;display:flex;align-items:center;height:36px}
     .ui-settings.s2-tidy>.ui-row>.s2-toggle{grid-column:2;grid-row:1;width:auto!important;min-width:0!important;max-width:none!important;margin:0!important;white-space:nowrap;align-self:start}
-    .ui-settings.s2-tidy #settings-panel{grid-column:3;grid-row:1;flex:none!important;order:0!important;min-width:0;width:auto!important}
+    .ui-settings.s2-tidy #settings-panel{grid-column:3!important;grid-row:1!important;flex:none!important;order:0!important;min-width:0;width:auto!important}
     .ui-settings.s2-tidy>.ui-row>.s2-reset{grid-column:4;grid-row:1;width:auto!important;min-width:0!important;max-width:none!important;margin:0!important;white-space:nowrap;align-self:start}
     .ui-settings.s2-tidy #settings-shell{display:block!important;grid-template-columns:none!important}
     .ui-settings.s2-tidy #settings-body{display:block!important}
-    .ui-settings.s2-tidy #settings-grid,.ui-settings.s2-tidy #settings-advanced-grid{display:grid!important;grid-template-columns:repeat(auto-fill,minmax(var(--s2-col,236px),1fr))!important;gap:10px 18px!important;align-items:start}
+    .ui-settings.s2-tidy #settings-grid,.ui-settings.s2-tidy #settings-advanced-grid{display:grid!important;grid-template-columns:repeat(4,minmax(0,1fr))!important;gap:10px 18px!important;align-items:start}
     .ui-settings.s2-tidy #settings-advanced-grid>:first-child{grid-column-start:auto!important}
     .ui-settings.s2-tidy #settings-advanced{display:block;margin:0!important}
     .ui-settings.s2-tidy #settings-advanced-grid{margin-top:14px!important}
@@ -102,18 +102,22 @@ function tidySection2(w) {
     .ui-settings.s2-tidy .setting-core>select,.ui-settings.s2-tidy .setting-core>.setting-value-stepper{grid-column:1!important;grid-row:2!important;width:100%!important;min-width:0!important}
     .ui-settings.s2-tidy .setting-core>.setting-help{grid-column:2!important;grid-row:2!important}
     .ui-settings.s2-tidy .setting-value-stepper select,.ui-settings.s2-tidy .setting-core>select{height:36px!important;min-height:36px!important;box-sizing:border-box;width:100%!important;padding:2px 24px 2px 8px!important;font-size:14px!important}
-    @media(max-width:999px){
+    /* 項目名が折り返さない幅を確保するため、設定の欄が狭くなる画面では、見出しの下の段いっぱいに広げる（閉じている間は1行、開くと2行） */
+    @media(max-width:1399px){
       .ui-settings.s2-tidy>.ui-row{grid-template-columns:auto auto minmax(0,1fr) auto}
-      .ui-settings.s2-tidy #settings-panel{grid-column:1/-1;grid-row:2}
+      .ui-settings.s2-tidy #settings-panel{grid-column:1/-1!important;grid-row:2!important}
       .ui-settings.s2-tidy>.ui-row>.s2-reset{grid-column:4;grid-row:1}
       .ui-settings.s2-tidy>.ui-row>.s2-toggle{grid-column:2}
+    }
+    @media(max-width:959px){
+      .ui-settings.s2-tidy #settings-grid,.ui-settings.s2-tidy #settings-advanced-grid{grid-template-columns:repeat(auto-fill,minmax(var(--s2-col,236px),1fr))!important}
     }
     @media(max-width:560px){
       .ui-settings.s2-tidy>.ui-row{grid-template-columns:minmax(0,1fr) auto}
       .ui-settings.s2-tidy>.ui-row>h2{grid-column:1/-1;grid-row:1}
       .ui-settings.s2-tidy>.ui-row>.s2-toggle{grid-column:1;grid-row:2}
       .ui-settings.s2-tidy>.ui-row>.s2-reset{grid-column:2;grid-row:2}
-      .ui-settings.s2-tidy #settings-panel{grid-row:3}
+      .ui-settings.s2-tidy #settings-panel{grid-row:3!important}
       .ui-settings.s2-tidy #settings-grid,.ui-settings.s2-tidy #settings-advanced-grid{grid-template-columns:minmax(0,1fr)!important}
     }
   `;
