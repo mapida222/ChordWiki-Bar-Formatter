@@ -1484,3 +1484,18 @@ textarea::placeholder { color: var(--muted); opacity: .7; }
   .history-sheet { height: min(42dvh, 19rem); }
   .history-heading, .history-actions { padding: 8px 14px; }
 }
+
+/* ROW-042：スマホ幅（700px未満）のヘッダーを整える。タイトルを省略せず、ボタンの並びと高さをそろえる */
+@media (max-width: 699px) {
+  body .app-header .eyebrow { overflow: visible; white-space: normal; text-overflow: clip; font-size: 12px; line-height: 1.35; }
+  body .app-header .header-actions { display: flex; flex-direction: column; align-items: stretch; gap: 8px; }
+  body .app-header .header-realtime-row { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 8px; width: 100%; }
+  body .app-header .header-realtime-row > * { width: 100%; min-width: 0; margin: 0; }
+  body .app-header .header-realtime-row > details > summary { display: flex; align-items: center; justify-content: center; box-sizing: border-box; width: 100%; height: 44px; min-height: 44px; margin: 0; }
+  body .app-header #header-realtime-editor { grid-column: 1 / -1; display: flex; align-items: center; justify-content: center; box-sizing: border-box; min-height: 44px; }
+  body .app-header .header-secondary-actions { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 6px; width: 100%; }
+  body .app-header .header-secondary-actions button { width: 100%; min-width: 0; min-height: 44px; height: 44px; padding: 0 2px; font-size: 12px; line-height: 1.2; white-space: nowrap; }
+}
+@media (max-width: 359px) {
+  body .app-header .header-secondary-actions button { font-size: 10px; letter-spacing: -.02em; }
+}
