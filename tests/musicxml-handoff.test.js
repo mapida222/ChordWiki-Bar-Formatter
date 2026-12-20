@@ -6,7 +6,7 @@ const path = require("path");
 
 const root = path.join(__dirname, "..");
 const html = fs.readFileSync(path.join(root, "musicxml-converter.html"), "utf8");
-const formatterHtml = fs.readFileSync(path.join(root, "index.html"), "utf8");
+const formatterHtml = fs.readFileSync(path.join(root, "old.html"), "utf8");
 const previewHtml = fs.readFileSync(path.join(root, "committed-preview.html"), "utf8");
 const page = fs.readFileSync(path.join(root, "js", "musicxml", "musicxml-converter-page.js"), "utf8");
 const app = fs.readFileSync(path.join(root, "js", "formatter", "app.js"), "utf8");

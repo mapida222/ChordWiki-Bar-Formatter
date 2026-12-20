@@ -1,4 +1,4 @@
-// ROW-042：新表示（PC幅の行修正レイアウト）と旧表示の選択。app.js より先に読み込む。
+// ROW-042：新表示と旧表示の選択の保存。app.js より先に読み込む。
 (() => {
   "use strict";
   const KEY = "chordWikiBarFormatter.screenDesign.v1";
@@ -7,8 +7,8 @@
   const old = saved === "old";
   globalThis.CBFLayoutChoice = {
     old,
-    // 700px未満はスマホ表示のまま
-    enabled: !old && globalThis.innerWidth >= 700,
+    // 新表示の部品を持つページ（index.html）かどうか。どのページを開くかは public/route.js が決める
+    enabled: globalThis.document?.documentElement?.dataset?.cbfView === "new",
     save(value) { try { localStorage.setItem(KEY, value); } catch { /* 保存できなければ切り替えない */ } }
   };
 })();

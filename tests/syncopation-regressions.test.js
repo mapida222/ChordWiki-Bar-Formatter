@@ -93,10 +93,10 @@ assert.strictEqual(
   "code-only authored syncopation keeps paired chords inside the same measure"
 );
 
-const guideText = fs.readFileSync(path.join(__dirname, "..", "index.html"), "utf8")
+const guideText = fs.readFileSync(path.join(__dirname, "..", "old.html"), "utf8")
   .replace(/<[^>]+>/g, "")
   .replace(/\s+/g, " ");
-const guideMarkup = fs.readFileSync(path.join(__dirname, "..", "index.html"), "utf8");
+const guideMarkup = fs.readFileSync(path.join(__dirname, "..", "old.html"), "utf8");
 assert(!guideText.includes("簡易版"));
 assert.strictEqual((guideMarkup.match(/<details class="guide-item">/g) || []).length, 10);
 assert(!/<details class="guide-item"\s+open/.test(guideMarkup));

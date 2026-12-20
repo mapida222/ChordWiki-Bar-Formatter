@@ -48,7 +48,7 @@ assert.strictEqual(otherRowCorrection.output.split("\n")[1], directlyEditedSecon
 assert.strictEqual(otherRowCorrection.correctionStates[1], "edit");
 
 const root = path.join(__dirname, "..");
-const html = fs.readFileSync(path.join(root, "index.html"), "utf8");
+const html = fs.readFileSync(path.join(root, "old.html"), "utf8");
 const css = fs.readFileSync(path.join(root, "css", "style.css"), "utf8");
 const app = fs.readFileSync(path.join(root, "js/formatter/app.js"), "utf8");
 assert(html.includes('<div class="correction-column-headings" aria-hidden="true"><span>No.</span><span>修正値</span><span>採用中</span></div>'));

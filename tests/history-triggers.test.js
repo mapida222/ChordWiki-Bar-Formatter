@@ -6,7 +6,7 @@ const path = require("path");
 
 const root = path.join(__dirname, "..");
 const app = fs.readFileSync(path.join(root, "js", "formatter", "app.js"), "utf8").replace(/\r\n/g, "\n"); // Windows の CRLF 作業ツリーでも同じ照合にする
-const html = fs.readFileSync(path.join(root, "index.html"), "utf8");
+const html = fs.readFileSync(path.join(root, "old.html"), "utf8");
 
 assert(app.includes("const HISTORY_DELAY_MS = 1 * 60 * 1000;"));
 assert.strictEqual((app.match(/saveCurrentHistory\(false, true\)/g) || []).length, 3);

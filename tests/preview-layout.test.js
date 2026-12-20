@@ -27,7 +27,7 @@ assert.strictEqual((barBetweenRhythm.match(/cw-bar-between-hyphens/g) || []).len
 assert(barBetweenRhythm.includes('<span class="cw-body">-<span class="cw-body-bar-token cw-bar-between-hyphens cw-bar-before-rhythm" data-token-type="bar">|</span>-</span>'));
 
 const css = fs.readFileSync(path.join(__dirname, "..", "css", "style.css"), "utf8");
-const page = fs.readFileSync(path.join(__dirname, "..", "index.html"), "utf8");
+const page = fs.readFileSync(path.join(__dirname, "..", "old.html"), "utf8");
 const entry = fs.readFileSync(path.join(__dirname, "..", "js", "entries", "main.js"), "utf8");
 assert(css.includes(".cw-score-line { display: block; width: max-content; min-width: 100%; margin: 1em 0;"));
 assert(css.includes("top: -1.1em"));

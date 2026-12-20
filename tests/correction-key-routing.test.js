@@ -7,7 +7,7 @@ const path = require("path");
 const root = path.resolve(__dirname, "..");
 const app = fs.readFileSync(path.join(root, "js", "formatter", "app.js"), "utf8");
 const correctionInput = fs.readFileSync(path.join(root, "js", "core", "correction-input.js"), "utf8");
-const html = fs.readFileSync(path.join(root, "index.html"), "utf8");
+const html = fs.readFileSync(path.join(root, "old.html"), "utf8");
 const entry = fs.readFileSync(path.join(root, "js", "entries", "main.js"), "utf8");
 
 const correctionKeydownRoutes = app.match(/elements\.correction\.addEventListener\("keydown"/g) || [];
