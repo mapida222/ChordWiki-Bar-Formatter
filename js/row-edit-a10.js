@@ -238,7 +238,9 @@
     const room = correctionText.clientWidth - parseFloat(textStyle.paddingLeft) - parseFloat(textStyle.paddingRight);
     const width = correctionShell.getBoundingClientRect().width + (longest + 4 - room);
     const limit = workspace.clientWidth * 0.45;
-    workspace.style.setProperty("--a10-correction-width", `${Math.ceil(Math.min(width, limit))}px`);
+    // 新表示では①の内容で列の幅が変わらないよう199pxを下限にする（それより長い修正値がある時だけ広がる）
+    const floor = globalThis.CBFLayoutChoice?.enabled ? 199 : 0;
+    workspace.style.setProperty("--a10-correction-width", `${Math.ceil(Math.max(floor, Math.min(width, limit)))}px`);
   }
   function scheduleFit() {
     if (!fitFrame) fitFrame = requestAnimationFrame(fitCorrectionWidth);
