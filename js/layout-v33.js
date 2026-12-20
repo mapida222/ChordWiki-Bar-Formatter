@@ -204,7 +204,7 @@ function layout19(w, keepHeader = false) {
     .app-header{flex-wrap:wrap!important;gap:8px 12px!important;height:auto!important;align-items:center!important}
     .app-header .header-actions{display:flex!important;flex-direction:row!important;flex-wrap:wrap!important;gap:8px!important;justify-content:flex-end;width:auto!important;flex:1 1 320px!important;margin-left:auto}
     .header-notice{width:250px!important;max-width:100%}
-    .workspace{grid-template-columns:minmax(0,1fr)!important;gap:10px!important;--h-in:170px;--h-out:1360px}
+    .workspace{grid-template-columns:minmax(0,1fr)!important;gap:10px!important;--h-in:170px;--h-out:max(380px,calc(100vh - 330px))}
     .app-header button,.app-header summary.help-open-button,.ui button,.ui summary,.ui select,.ui a.realtime-editor-open{
       height:36px!important;min-height:36px!important;box-sizing:border-box;border:1px solid var(--ui-line)!important;border-radius:6px!important;background:#fff!important;color:var(--ui-ink)!important;font:500 14px/1 system-ui,sans-serif!important;padding:0 12px!important;width:auto!important;display:inline-flex;align-items:center;justify-content:center;white-space:nowrap;cursor:pointer;flex:none}
     .ui button:hover,.ui summary:hover{background:var(--ui-soft)!important}
@@ -625,8 +625,8 @@ function layout23(w) {
   q('.ui-settings>.ui-row').append(reset);
 
   const rebuild = q('.correction-rebuild-button');
-  rebuild.textContent = '全行の修正値を作り直す';
-  rebuild.title = '変換後テキストを読み取って、全部の行の修正値を作り直します';
+  rebuild.textContent = 'テキストから修正値を読み直す';
+  rebuild.title = '「テキスト」タブの内容を読み取って、全部の行の修正値を入れ直します';
   const under = d.createElement('div');
   under.className = 'ui lab-under';
   under.append(rebuild, q('#open-realtime-editor'));
@@ -1173,7 +1173,7 @@ function tidyHelp(w) {
     ['02. 初期設定', '② 設定'],
     ['「05. 譜面プレビュー」', '「③ リズムを直す」のプレビュー'],
     ['譜面プレビューで移調を確認し、「譜面プレビューを確定」で07へ保存します。', '③ の「移調」で確認し、「コピー」するか、下の「リアルタイムエディターで開く」で仕上げます。'],
-    ['「変換後から行修正を復元」', '「全行の修正値を作り直す」'],
+    ['「変換後から行修正を復元」', '「テキストから修正値を読み直す」'],
   ];
   const walk = d.createTreeWalker(help, 4);
   for (let node = walk.nextNode(); node; node = walk.nextNode()) {
@@ -1206,9 +1206,19 @@ function addFrameGrips(w) {
   let size = {};
   try { size = JSON.parse(w.localStorage.getItem(KEY) || '{}') || {}; } catch { size = {}; }
   const clamp = (value, min, max) => Math.round(Math.min(max, Math.max(min, value)));
+  // ③の段が画面に収まる行数（1行44px）。160pxは見出し・タブと下のボタン、39pxは列の見出しと上の余白
+  const fitHeight = () => 39 + 44 * Math.max(6, Math.floor((w.innerHeight - 199) / 44));
+  w.addEventListener('resize', () => {
+    if (Number.isFinite(size.output)) return;
+    const next = `${fitHeight()}px`;
+    if (root.style.getPropertyValue('--h-out') === next) return;
+    root.style.setProperty('--h-out', next);
+    w.requestAnimationFrame(() => w.dispatchEvent(new w.Event('resize')));
+  });
   const apply = () => {
     frames.forEach((frame) => {
       if (Number.isFinite(size[frame.name])) root.style.setProperty(frame.prop, `${clamp(size[frame.name], frame.min, 4000)}px`);
+      else if (frame.name === 'output') root.style.setProperty(frame.prop, `${fitHeight()}px`);
       else root.style.removeProperty(frame.prop);
     });
     root.classList.toggle('lab-wide-set', Number.isFinite(size.width));
@@ -1219,6 +1229,7 @@ function addFrameGrips(w) {
     try { w.localStorage.setItem(KEY, JSON.stringify(size)); } catch { /* 保存できなければ今の画面だけで使う */ }
   };
   addStyle(d, `
+    html body .app-header,html body main,html body footer{padding-left:24px!important;padding-right:24px!important;box-sizing:border-box}
     html body .workspace.lab-wide-set{width:var(--w-ui)!important;justify-self:start}
     .lab-grip{position:absolute;z-index:60;touch-action:none}
     .lab-grip:hover,.lab-grip:focus-visible,.lab-grip.dragging{background:#2f6fb066;outline:none}
