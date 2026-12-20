@@ -1150,6 +1150,7 @@ function arrange(w) {
     html body .ui.ui .ui-tabs button{height:44px!important;min-height:44px!important;font-size:16px!important}
     html body .ui.ui.lab-under button,html body .ui.ui.lab-under a.realtime-editor-open{height:32px!important;min-height:32px!important;font-size:13px!important;padding:0 14px!important}
     html body .ui.ui h2{line-height:30px!important}
+    html body .ui.ui:has(>.input-card) .ui-row h2{min-width:0!important}
   `);
 }
 
