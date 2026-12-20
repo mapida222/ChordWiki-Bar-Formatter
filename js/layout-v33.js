@@ -115,7 +115,7 @@ function switchFrame(w) {
     #correction-modes>.correction-mode-row,#correction-grid>.correction-grid-row,.a10-output-rows>span,#correction-lines>span,#output-lines>span{height:${ROW}px!important}
     .lab-rows{position:absolute;z-index:30;overflow:auto;background:#fff;box-sizing:border-box;padding-top:14px}
     .lab-rows.lab-hide{display:none}
-    .lab-body{height:${ROW}px!important;min-height:0!important;max-height:none!important;overflow:visible!important;white-space:nowrap;width:max-content;min-width:100%;box-sizing:border-box;padding:0 10px!important;border:0!important;background:transparent!important;border-bottom:1px solid #edf1f6!important;display:flex;flex-direction:column;justify-content:flex-end}
+    .lab-body{height:${ROW}px!important;min-height:0!important;max-height:none!important;overflow:visible!important;white-space:nowrap;width:max-content;min-width:100%;box-sizing:border-box;padding:0 10px 0 calc(10px + 1em)!important;border:0!important;background:transparent!important;border-bottom:1px solid #edf1f6!important;display:flex;flex-direction:column;justify-content:flex-end}
     .lab-body.lab-current{background:#fff6c2!important}
     .lab-body>*{margin:0!important}
     .lab-switch-button{border:0;border-radius:6px;padding:5px 0;width:190px;background:#17324d;color:#fff;cursor:pointer;white-space:nowrap}
