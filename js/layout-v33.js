@@ -204,7 +204,7 @@ function layout19(w, keepHeader = false) {
     .app-header{flex-wrap:wrap!important;gap:8px 12px!important;height:auto!important;align-items:center!important}
     .app-header .header-actions{display:flex!important;flex-direction:row!important;flex-wrap:wrap!important;gap:8px!important;justify-content:flex-end;width:auto!important;flex:1 1 320px!important;margin-left:auto}
     .header-notice{width:250px!important;max-width:100%}
-    .workspace{grid-template-columns:minmax(0,1fr)!important;gap:10px!important;--h-in:170px;--h-out:max(380px,calc(100vh - 330px))}
+    .workspace{grid-template-columns:minmax(0,1fr)!important;gap:10px!important;--h-in:170px;--h-out:1360px}
     .app-header button,.app-header summary.help-open-button,.ui button,.ui summary,.ui select,.ui a.realtime-editor-open{
       height:36px!important;min-height:36px!important;box-sizing:border-box;border:1px solid var(--ui-line)!important;border-radius:6px!important;background:#fff!important;color:var(--ui-ink)!important;font:500 14px/1 system-ui,sans-serif!important;padding:0 12px!important;width:auto!important;display:inline-flex;align-items:center;justify-content:center;white-space:nowrap;cursor:pointer;flex:none}
     .ui button:hover,.ui summary:hover{background:var(--ui-soft)!important}
@@ -1223,8 +1223,8 @@ function addFrameGrips(w) {
     .lab-grip{position:absolute;z-index:60;touch-action:none}
     .lab-grip:hover,.lab-grip:focus-visible,.lab-grip.dragging{background:#2f6fb066;outline:none}
     .lab-grip-bottom{left:10px;right:18px;bottom:-5px;height:9px;cursor:row-resize}
-    .lab-grip-right{top:10px;bottom:18px;right:-5px;width:9px;cursor:col-resize}
-    .lab-grip-corner{right:-5px;bottom:-5px;width:20px;height:20px;cursor:nwse-resize;border-radius:4px;background:linear-gradient(135deg,transparent 45%,#8a93a0 45% 55%,transparent 55% 65%,#8a93a0 65% 75%,transparent 75%)}
+    .lab-grip-right{top:10px;bottom:18px;right:0;width:7px;cursor:col-resize}
+    .lab-grip-corner{right:0;bottom:-5px;width:20px;height:20px;cursor:nwse-resize;border-radius:4px;background:linear-gradient(135deg,transparent 45%,#8a93a0 45% 55%,transparent 55% 65%,#8a93a0 65% 75%,transparent 75%)}
   `);
   frames.forEach((frame) => {
     [['bottom', false, true, 'の高さを調整'], ['right', true, false, 'の幅を調整'], ['corner', true, true, 'の幅と高さを調整']].forEach(([edge, x, y, text]) => {
