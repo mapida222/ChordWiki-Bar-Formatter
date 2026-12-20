@@ -1,0 +1,65 @@
+/* 新表示：ダークモード、行の状態の札、選択行。読み込み順は js/new/styles.js（番号順）で、後のファイルが前を上書きする。 */
+html[data-theme="dark"]{--ui-line:var(--line-strong,#62695c);--ui-ink:var(--text);--ui-sub:var(--muted);--ui-soft:#2a2f26;color-scheme:dark}
+html[data-theme="dark"] body .workspace>.ui.ui:not(.lab-under),html[data-theme="dark"] body section.ui.ui:not(.lab-under),html[data-theme="dark"] body .ui .lab-score-panel,html[data-theme="dark"] body .ui-over,html[data-theme="dark"] body .lab-drawer.ui-pop,html[data-theme="dark"] body .ui .lab-rows,html[data-theme="dark"] body .ui .lab-body{background:var(--panel)!important;color:var(--text)!important;border-color:var(--ui-line)!important}
+html[data-theme="dark"] body .ui.ui.ui :is(button,summary,select,input:not([type=checkbox]):not([type=radio])){background-color:var(--panel)!important;color:var(--text)!important;border-color:var(--ui-line)!important}
+html[data-theme="dark"] body .ui.ui.ui :is(button,summary):not(:disabled):hover{background-color:var(--ui-soft)!important}
+html[data-theme="dark"] body .ui.ui.ui .lab-bar .ui-tabs button{background-color:var(--ui-soft)!important;color:var(--muted)!important}
+html[data-theme="dark"] body .ui.ui.ui a.realtime-editor-open{background-color:var(--panel)!important;color:var(--text)!important;border-color:var(--ui-line)!important}
+html[data-theme="dark"] body .ui.ui.ui.ui button.ui-primary{background-color:var(--text)!important;color:var(--bg)!important;border-color:var(--text)!important}
+html[data-theme="dark"] body .ui .ui-row h2,html[data-theme="dark"] body .ui label,html[data-theme="dark"] body .ui .preview-control>span,html[data-theme="dark"] body .ui .final-bar-setting>span{color:var(--text)!important}
+
+/* 行として認識していない行（切り替えの対象がない行）には状態を出さない */
+html.row-edit-a10 body .correction-mode-row[data-a10-tag="auto"]:not(:has(.a10-switch))::after,html.row-edit-a10 body .correction-mode-row[data-lab-state=""]::after{display:none!important}
+/* 全行に状態を出す（自動／修正／原文／直接編集／要確認）。切り替えボタンは触れた時と選択行だけ（今までどおり） */
+html.row-edit-a10 body .correction-mode-row[data-a10-tag="auto"]::after{content:attr(data-lab-state);order:1;box-sizing:border-box;width:42px;font-size:10px;line-height:14px;text-align:center;border-radius:4px;color:var(--muted)}
+html.row-edit-a10 body .correction-mode-row[data-lab-state="修正"][data-a10-tag="auto"]::after{color:#2f6fb0;background:#eaf2fa}
+html[data-theme="dark"].row-edit-a10 body .correction-mode-row[data-lab-state="修正"][data-a10-tag="auto"]::after{color:#9cc7ee;background:#22303a}
+/* 選択中の行も状態を出したままにする。切り替えボタン（原文へ／自動へ）はマウスを乗せた時だけ */
+/* ボタンはラベルと同じ位置にいつも置き、普段は透明にする（出し入れすると最初のクリックが外れる） */
+html.row-edit-a10 body .correction-mode-row{position:relative}
+html.row-edit-a10 body .correction-mode-row .a10-tag.a10-tag{display:inline-block!important}
+html.row-edit-a10 body .correction-mode-row:hover:has(.a10-switch)::after,html.row-edit-a10 body .correction-mode-row:has(.a10-switch:focus-visible)::after{visibility:hidden}
+html.row-edit-a10 body .correction-mode-row:hover:has(.a10-switch) .a10-tag,html.row-edit-a10 body .correction-mode-row:has(.a10-switch:focus-visible) .a10-tag{visibility:hidden}
+html.row-edit-a10 body .correction-mode-row .a10-switch.a10-switch.a10-switch{font-size:0!important}
+html.row-edit-a10 body .correction-mode-row .a10-switch::after{content:"原文へ";font-size:10px}
+html.row-edit-a10 body .correction-mode-row .a10-switch[data-a10-switch="auto"]::after{content:"自動へ"}
+/* ボタンと札を同じ大きさにし、文字を縦横中央にする */
+html.row-edit-a10 body .correction-mode-row .a10-switch.a10-switch.a10-switch{display:inline-flex!important;align-items:center;justify-content:center;gap:0;position:absolute;right:2px;top:calc(50% - 9px);opacity:0;cursor:pointer}
+html.row-edit-a10 body .correction-mode-row:hover .a10-switch.a10-switch.a10-switch,html.row-edit-a10 body .correction-mode-row .a10-switch.a10-switch.a10-switch:focus-visible{opacity:1}
+html.row-edit-a10 body .correction-mode-row .a10-switch.a10-switch.a10-switch{height:18px!important;line-height:1!important;padding:0!important;box-sizing:border-box}
+html.row-edit-a10 body .correction-mode-row .a10-switch::after{line-height:1;display:block}
+/* 状態ごとの色：自動=灰、修正=青、原文=紫、直接編集=緑、要確認=黄 */
+html.row-edit-a10 body .correction-mode-row[data-a10-tag="auto"]::after{color:#5b6270!important;background:#eef0f3!important}
+html.row-edit-a10 body .correction-mode-row[data-lab-state="修正"][data-a10-tag="auto"]::after{color:#1d5fa8!important;background:#dcecfb!important}
+html.row-edit-a10 body .correction-mode-row[data-a10-tag="source"] .a10-tag{color:#6b3fa0!important;background:#efe5fa!important}
+html.row-edit-a10 body .correction-mode-row[data-a10-tag="direct"] .a10-tag{color:#1f7a45!important;background:#ddf3e4!important}
+html.row-edit-a10 body .correction-mode-row[data-a10-tag="check"] .a10-tag{color:#8a5a00!important;background:#fbf0d0!important}
+html[data-theme="dark"].row-edit-a10 body .correction-mode-row[data-a10-tag="auto"]::after{color:#b6bcc6!important;background:#2b2e33!important}
+html[data-theme="dark"].row-edit-a10 body .correction-mode-row[data-lab-state="修正"][data-a10-tag="auto"]::after{color:#a8d0f5!important;background:#1e3a52!important}
+html[data-theme="dark"].row-edit-a10 body .correction-mode-row[data-a10-tag="source"] .a10-tag{color:#d3b8f0!important;background:#372a4a!important}
+html[data-theme="dark"].row-edit-a10 body .correction-mode-row[data-a10-tag="direct"] .a10-tag{color:#a6e3bb!important;background:#1f3d2b!important}
+html[data-theme="dark"].row-edit-a10 body .correction-mode-row[data-a10-tag="check"] .a10-tag{color:#f2c66d!important;background:#3a2e12!important}
+/* ラベルの列は札とボタンが欠けない最小の幅にする */
+html.row-edit-a10 body .correction-card .editor-shell{--correction-mode-width:46px}
+html.row-edit-a10 body .correction-mode-row :is(.a10-tag,.a10-switch){width:42px!important;padding:1px 0!important;font-size:10px!important;letter-spacing:0!important;line-height:14px!important;height:auto!important;min-height:0!important;text-align:center;white-space:nowrap;overflow:hidden}
+html.row-edit-a10 body .correction-mode-row .a10-switch{color:#2f6fb0!important;background:#eaf2fa!important;border-color:#c5daee!important}
+html[data-theme="dark"].row-edit-a10 body .correction-mode-row .a10-switch{color:#9cc7ee!important;background:#22303a!important;border-color:#3b5468!important}
+html.row-edit-a10 body .correction-modes{padding-left:0!important;padding-right:2px!important}
+/* 選択行は塗らずに下線で示す */
+/* 移調・音名・キー詳細・小節線は右に寄せ、譜面の表示設定の隣に置く */
+html body .ui.ui .lab-top{justify-content:flex-end!important}
+html body .ui.ui .lab-top>h2{margin-right:auto!important}
+html body .ui.ui .lab-top .preview-controls{margin-left:0!important;justify-content:flex-end!important}
+html body .ui.ui .lab-top .lab-group.ui-right{margin-left:0!important}
+html body .ui.ui .lab-top .final-bar-setting{order:-1}
+/* 記号の一覧は左の色線を付けない */
+html body details.guide-item,html[data-theme="dark"] body .ui.ui details.guide-item{border-left:0!important}
+html.row-edit-a10 body .lab-body .compare-active{background:transparent!important;box-shadow:none!important}
+html body .lab-body.lab-current,html[data-theme="dark"] body .ui.ui .lab-body.lab-current{background:transparent!important;box-shadow:inset 0 -2px 0 #2f6fb0!important}
+html[data-theme="dark"] body .ui.ui .lab-body.lab-current{box-shadow:inset 0 -2px 0 #9cc7ee!important}
+html{--lab-head-bg:#d6e4f0;--lab-head-fg:#17324d}
+html[data-theme="dark"]{--lab-head-bg:#343c30;--lab-head-fg:#f2f0e8}
+html body :is(.output-column-headings,.correction-column-headings),html body :is(.output-column-headings,.correction-column-headings) *{background-color:var(--lab-head-bg)!important;color:var(--lab-head-fg)!important}
+html body .ui.ui.ui .lab-bar .ui-tabs button[aria-pressed="true"]{background:var(--lab-head-bg)!important;color:var(--lab-head-fg)!important;border:1px solid var(--line-strong,#c8d3df)!important;border-bottom:0!important;box-shadow:none!important}
+
+html body .ui-settings.s2-tidy.s2-aligned #settings-body{scrollbar-gutter:auto!important;overflow:visible!important}
