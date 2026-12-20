@@ -1144,6 +1144,14 @@ function arrange(w) {
   `);
   fixes(w);
   tidyHelp(w);
+  // ボタンと選択欄は旧表示と同じくらいの高さにする。プレビュー／テキストのタブ（44px）はそのまま
+  addStyle(w.document, `
+    html body .ui.ui button:not(.context-help-button):not(.a10-switch):not(.ui-tabs>button):not(.ui.lab-under>button),html body .ui.ui summary:not(.guide-item>summary),html body .ui.ui select,html body .ui.ui a.realtime-editor-open:not(.ui.lab-under>a),html body .ui.ui-settings.s2-tidy .setting-value-stepper select,html body .ui.ui-settings.s2-tidy .setting-core>select{height:30px!important;min-height:30px!important;font-size:13px!important}
+    html body .ui.ui .ui-tabs button{height:44px!important;min-height:44px!important;font-size:16px!important}
+    html body .ui.ui.lab-under button,html body .ui.ui.lab-under a.realtime-editor-open{height:32px!important;min-height:32px!important;font-size:13px!important;padding:0 14px!important}
+    html body .ui.ui h2{line-height:30px!important}
+    html body .ui.ui:has(>.input-card) .ui-row h2{min-width:0!important}
+  `);
 }
 
 // ヘルプ・使い方は構成と例をそのまま使い、欄の名前と操作だけを新表示に合わせる
