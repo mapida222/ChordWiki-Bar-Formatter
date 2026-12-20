@@ -6,7 +6,7 @@
   // versions. This module owns the layout and the filter; row values, the
   // 自動／原文 switch, conversion, Undo and saving stay in app.js. Row states
   // come from window.CBFRowEditA10State, which app.js publishes only for this flag.
-  if (new URLSearchParams(location.search).get("rowEditA10") !== "1") return;
+  if (window.CBFLayoutChoice?.enabled !== true && new URLSearchParams(location.search).get("rowEditA10") !== "1") return;
   const state = window.CBFRowEditA10State;
   const $ = (selector) => document.querySelector(selector);
   const correctionShell = $("#correction-shell");
@@ -90,7 +90,7 @@
   // narrow screens keep the app's own text.
   const hyphenHelp = $("#help-tip-lyric-hyphens");
   const originalHyphenHelp = hyphenHelp?.innerHTML || "";
-  const a10HyphenHelp = '<strong class="context-help-title">04. 変換後：歌詞行のハイフン</strong>歌詞行に付いたハイフンの表示方法を選びます。<br>「省略しない」：すべてのハイフンを表示します。<br>「拍子合わせ」：曲の拍子に合わせた長さを省略します（4/4拍子は8と4、6/8拍子は6と3、それ以外はコード直後のハイフン数）。<br>「カスタム」：入力した長さだけ省略します。複数指定はカンマ区切りで入力します（例：4,8）。<br>拍子合わせとカスタムは、小節の中のハイフンが指定した長さでそろっているときだけ省略します。<br>「できるだけ省略」：コードチェンジの位置が必要な箇所を残して省略します。<br>「すべて省略」：タイミング情報も含めて省略します。';
+  const a10HyphenHelp = '<strong class="context-help-title">③ 変換後：歌詞行のハイフン</strong>歌詞行に付いたハイフンの表示方法を選びます。<br>「省略しない」：すべてのハイフンを表示します。<br>「拍子合わせ」：曲の拍子に合わせた長さを省略します（4/4拍子は8と4、6/8拍子は6と3、それ以外はコード直後のハイフン数）。<br>「カスタム」：入力した長さだけ省略します。複数指定はカンマ区切りで入力します（例：4,8）。<br>拍子合わせとカスタムは、小節の中のハイフンが指定した長さでそろっているときだけ省略します。<br>「できるだけ省略」：コードチェンジの位置が必要な箇所を残して省略します。<br>「すべて省略」：タイミング情報も含めて省略します。<br>「できるだけ省略」と「すべて省略」でも、歌詞のない小節のハイフンは残します。';
   const hyphenValue = hyphenMenu.querySelector(".a10-hyphen-value");
   const hyphenPanel = hyphenMenu.querySelector(".a10-hyphen-panel");
   const hyphenChoice = hyphenMenu.querySelector(".a10-hyphen-choice");

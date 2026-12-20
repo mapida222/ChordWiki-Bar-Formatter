@@ -1,4 +1,5 @@
 import * as chordWikiParser from "@chordwiki/chordpro-parser";
+import "../layout-choice.js";
 import "../analytics.js";
 import "../settings.js";
 import "../numeric-entry.js";
@@ -22,3 +23,4 @@ await import("../app.js");
 await import("../mobile-correction-focus.js");
 await import("../row-edit-test.js");
 await import("../row-edit-a10.js");
+await import("../layout-v33.js");
