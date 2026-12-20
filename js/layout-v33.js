@@ -1144,6 +1144,7 @@ function arrange(w) {
   `);
   fixes(w);
   tidyHelp(w);
+  addFrameGrips(w);
   // ボタンと選択欄は旧表示と同じくらいの高さにする。プレビュー／テキストのタブ（44px）はそのまま
   addStyle(w.document, `
     html body .ui.ui button:not(.context-help-button):not(.a10-switch):not(.ui-tabs>button):not(.ui.lab-under>button),html body .ui.ui summary:not(.guide-item>summary),html body .ui.ui select,html body .ui.ui a.realtime-editor-open:not(.ui.lab-under>a),html body .ui.ui-settings.s2-tidy .setting-value-stepper select,html body .ui.ui-settings.s2-tidy .setting-core>select{height:30px!important;min-height:30px!important;font-size:13px!important}
@@ -1191,6 +1192,89 @@ function tidyHelp(w) {
   const card = list.closest('.help-task-card');
   card.querySelector('h4').textContent = '行の状態と切り替え';
   card.querySelector('.help-mini-note').textContent = '※ 行の札にマウスを乗せると「原文へ」「自動へ」が出ます。押すと状態が切り替わります。「要確認」は修正値を確認してほしい行です。';
+}
+
+// ①と③の枠は、下端（高さ）・右端（幅）・右下（両方）をつまんで広げられる。ダブルクリックで元に戻す
+function addFrameGrips(w) {
+  const d = w.document;
+  const KEY = 'chordWikiBarFormatter.screenDesignSize.v1';
+  const root = d.querySelector('.workspace');
+  const frames = [
+    { name: 'input', section: d.querySelector('.input-card').closest('.ui'), shell: d.querySelector('#input-shell'), prop: '--h-in', min: 100, label: '貼り付け枠' },
+    { name: 'output', section: d.querySelector('.lab-bar').closest('.ui'), shell: d.querySelector('#output-shell'), prop: '--h-out', min: 200, label: 'リズムを直す枠' },
+  ];
+  let size = {};
+  try { size = JSON.parse(w.localStorage.getItem(KEY) || '{}') || {}; } catch { size = {}; }
+  const clamp = (value, min, max) => Math.round(Math.min(max, Math.max(min, value)));
+  const apply = () => {
+    frames.forEach((frame) => {
+      if (Number.isFinite(size[frame.name])) root.style.setProperty(frame.prop, `${clamp(size[frame.name], frame.min, 4000)}px`);
+      else root.style.removeProperty(frame.prop);
+    });
+    root.classList.toggle('lab-wide-set', Number.isFinite(size.width));
+    if (Number.isFinite(size.width)) root.style.setProperty('--w-ui', `${clamp(size.width, 700, 4000)}px`);
+    w.dispatchEvent(new w.Event('resize'));
+  };
+  const save = () => {
+    try { w.localStorage.setItem(KEY, JSON.stringify(size)); } catch { /* 保存できなければ今の画面だけで使う */ }
+  };
+  addStyle(d, `
+    html body .workspace.lab-wide-set{width:var(--w-ui)!important;justify-self:start}
+    .lab-grip{position:absolute;z-index:60;touch-action:none}
+    .lab-grip:hover,.lab-grip:focus-visible,.lab-grip.dragging{background:#2f6fb066;outline:none}
+    .lab-grip-bottom{left:10px;right:18px;bottom:-5px;height:9px;cursor:row-resize}
+    .lab-grip-right{top:10px;bottom:18px;right:-5px;width:9px;cursor:col-resize}
+    .lab-grip-corner{right:-5px;bottom:-5px;width:20px;height:20px;cursor:nwse-resize;border-radius:4px;background:linear-gradient(135deg,transparent 45%,#8a93a0 45% 55%,transparent 55% 65%,#8a93a0 65% 75%,transparent 75%)}
+  `);
+  frames.forEach((frame) => {
+    [['bottom', false, true, 'の高さを調整'], ['right', true, false, 'の幅を調整'], ['corner', true, true, 'の幅と高さを調整']].forEach(([edge, x, y, text]) => {
+      const grip = d.createElement('div');
+      grip.className = `lab-grip lab-grip-${edge}`;
+      grip.tabIndex = 0;
+      grip.setAttribute('role', 'separator');
+      grip.setAttribute('aria-label', frame.label + text);
+      grip.title = `${frame.label}${text}（ドラッグ。ダブルクリックで元に戻す）`;
+      const current = () => ({ width: root.getBoundingClientRect().width, height: frame.shell.getBoundingClientRect().height });
+      const resize = (from, dx, dy) => {
+        if (x) size.width = clamp(from.width + dx, 700, 4000);
+        if (y) size[frame.name] = clamp(from.height + dy, frame.min, 4000);
+        apply();
+      };
+      grip.addEventListener('pointerdown', (event) => {
+        if (event.button) return;
+        event.preventDefault();
+        grip.setPointerCapture(event.pointerId);
+        grip.classList.add('dragging');
+        const from = current();
+        const start = { x: event.pageX, y: event.pageY };
+        const move = (e) => resize(from, e.pageX - start.x, e.pageY - start.y);
+        const end = () => {
+          grip.classList.remove('dragging');
+          grip.removeEventListener('pointermove', move);
+          save();
+        };
+        grip.addEventListener('pointermove', move);
+        grip.addEventListener('lostpointercapture', end, { once: true });
+      });
+      grip.addEventListener('keydown', (event) => {
+        const step = { ArrowLeft: [-20, 0], ArrowRight: [20, 0], ArrowUp: [0, -20], ArrowDown: [0, 20] }[event.key];
+        if (!step) return;
+        event.preventDefault();
+        resize(current(), step[0], step[1]);
+        save();
+      });
+      grip.addEventListener('dblclick', () => {
+        if (x) delete size.width;
+        if (y) delete size[frame.name];
+        apply();
+        save();
+      });
+      frame.section.append(grip);
+    });
+  });
+  // 「レイアウトと表示を初期化」では大きさも戻す
+  w.CBFLayoutSizeReset = () => { size = {}; apply(); save(); };
+  apply();
 }
 
 // 表示の切り替えは全体の表示設定の中に置く

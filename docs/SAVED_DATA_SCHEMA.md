@@ -27,6 +27,8 @@
 
 `chordWikiBarFormatter.screenDesign.v1` は PC幅（700px以上）の画面の選択（`old`＝旧表示、未保存・その他は新表示）を持つ表示設定。履歴・クラッシュ復元・JSONバックアップには含めず、「レイアウトと表示を初期化」でも変えない。
 
+`chordWikiBarFormatter.screenDesignSize.v1` は新表示の枠の大きさ（`input`・`output` の高さと `width`、px）を持つ表示設定。履歴・クラッシュ復元・JSONバックアップには含めず、「レイアウトと表示を初期化」とつまみのダブルクリックで消す。
+
 ## 重要状態の所有関係
 
 `settingsExamplesOpen.v1` は未保存の場合に説明・使用例を閉じて開始する。保存済みの `true` / `false` はそのまま復元し、レイアウト初期化時は `false` に戻す。キーと保存形式は変更しない。
