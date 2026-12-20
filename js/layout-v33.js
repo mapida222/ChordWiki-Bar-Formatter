@@ -137,8 +137,8 @@ function switchFrame(w) {
     // 枠の幅も譜面に合わせる（左右の余白は行の padding の2文字分）
     const margin = 2 * parseFloat(w.getComputedStyle(list.querySelector('.lab-body')).paddingLeft);
     w.CBFFitWidth?.(width + margin, list);
-    // 窓が狭くて入りきらない時は、譜面の文字を縮めて横スクロールを出さない（7割まで）
-    const zoom = list.clientWidth ? Math.max(0.7, Math.min(1, Math.floor(((list.clientWidth - margin) / width) * 1000) / 1000)) : 1;
+    // 窓が狭くて入りきらない時は、譜面の文字を縮めて横スクロールを出さない（5割まで）
+    const zoom = list.clientWidth ? Math.max(0.5, Math.min(1, Math.floor(((list.clientWidth - margin) / width) * 1000) / 1000)) : 1;
     list.style.setProperty('--lab-zoom', zoom);
   };
   const place = () => {
@@ -1270,7 +1270,8 @@ function addFrameGrips(w) {
     try { w.localStorage.setItem(KEY, JSON.stringify(size)); } catch { /* 保存できなければ今の画面だけで使う */ }
   };
   addStyle(d, `
-    html body .app-header,html body main,html body footer{padding-left:24px!important;padding-right:24px!important;box-sizing:border-box}
+    html body .app-header,html body main,html body footer{padding-left:clamp(24px,3vw,64px)!important;padding-right:clamp(24px,3vw,64px)!important;box-sizing:border-box}
+    html body #correction-text,html body .lab-pair .correction-card .editor-shell{overflow-x:hidden!important}
     html body .workspace.lab-wide-set{width:var(--w-ui)!important;justify-self:start}
     .lab-grip{position:absolute;z-index:60;touch-action:none;outline:none}
     .lab-grip::before,.lab-grip::after{content:"";position:absolute;opacity:0;transition:opacity .12s}
