@@ -23,6 +23,6 @@ assert(app.includes('line.classList.toggle("compare-active", Number(line.dataset
 assert(app.includes("keepPreviewLineInView();"), "the score preview must follow the linked current line");
 assert(/style\.css\?v=\d{8}-\d+/.test(html), "the browser must load a versioned linked-code highlight stylesheet");
 assert(html.includes('type="module" src="/js/entries/main.js"'), "the browser must load the module entry");
-assert(entry.includes('await import("../formatter/app.js")'), "the browser must load the current linked-code mapping");
+assert(entry.includes('import "../formatter/app.js"'), "the browser must load the current linked-code mapping");
 
 console.log("PASS: ROW-011 selected correction slots highlight their matching output codes");

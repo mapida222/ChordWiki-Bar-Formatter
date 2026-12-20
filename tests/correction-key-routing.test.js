@@ -44,6 +44,6 @@ assert.ok(app.includes('correctionCaretMode === "boundary"'), "position refresh 
 assert.ok(app.includes('document.querySelectorAll("[data-correction-symbol]")'), "keyboard routing stays available after compact symbol buttons are removed");
 assert.ok(html.includes('type="module" src="/js/entries/main.js"'), "the browser must load the module entry");
 assert.ok(entry.includes('import "../core/correction-input.js"'), "the row-edit navigation helper must load before the app");
-assert.ok(entry.includes('await import("../formatter/app.js")'), "the app must start after its dependencies");
+assert.ok(entry.includes('import "../formatter/app.js"'), "the app must start after its dependencies");
 
 console.log("PASS: row-edit keys use one input route and the browser loads the hotfix version");

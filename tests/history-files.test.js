@@ -83,7 +83,7 @@ assert(!app.includes("テストデータ"));
 assert(entry.includes('import "../core/backup-data.js"'));
 assert(entry.includes('import "../formatter/issue-report.js"'));
 assert(entry.indexOf('import "../core/history.js"') < entry.indexOf('import "../core/backup-data.js"'));
-assert(entry.indexOf('import "../formatter/issue-report.js"') < entry.indexOf('await import("../formatter/app.js")'));
+assert(entry.indexOf('import "../formatter/issue-report.js"') < entry.indexOf('import "../formatter/app.js"'));
 assert(css.includes(".history-footer-actions"));
 assert(app.includes("CBFIssueReport.create(currentFileSnapshot())"));
 assert(app.includes("downloadBackup(currentFileSnapshot())"));
