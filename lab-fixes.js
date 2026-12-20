@@ -118,6 +118,8 @@ function rowLabelsAndTabs(d) {
     html body .ui.ui .lab-top .preview-controls{margin-left:0!important;justify-content:flex-end!important}
     html body .ui.ui .lab-top .lab-group.ui-right{margin-left:0!important}
     html body .ui.ui .lab-top .final-bar-setting{order:-1}
+    /* 記号の一覧は左の色線を付けない */
+    html body details.guide-item,html[data-theme="dark"] body .ui.ui details.guide-item{border-left:0!important}
     html.row-edit-a10 body .lab-body .compare-active{background:transparent!important;box-shadow:none!important}
     html body .lab-body.lab-current,html[data-theme="dark"] body .ui.ui .lab-body.lab-current{background:transparent!important;box-shadow:inset 0 -2px 0 #2f6fb0!important}
     html[data-theme="dark"] body .ui.ui .lab-body.lab-current{box-shadow:inset 0 -2px 0 #9cc7ee!important}
