@@ -127,7 +127,7 @@ function switchFrame(w) {
   const tail = d.createElement('div');
   card.append(list);
   let current = -1;
-  // 一番長い行の幅を測る（曲名などの中央ぞろえと、枠の幅を合わせるのに使う）
+  // 一番長い行の幅を測る（曲名などの中央ぞろえに使う）
   const center = () => {
     list.classList.add('lab-measure');
     const lines = [...list.querySelectorAll('.lab-body>*')];
@@ -136,7 +136,6 @@ function switchFrame(w) {
     const width = Math.max(0, ...widths);
     if (!width) return;
     const margin = 2 * parseFloat(w.getComputedStyle(list.querySelector('.lab-body')).paddingLeft);
-    w.CBFFitWidth?.(width + margin, list);
     // 文字の大きさは変えない。曲名などは見えている幅の中で中央ぞろえにし、入りきらない行は横に送って読む
     const room = list.clientWidth - margin;
     lines.forEach((line, i) => {
@@ -1233,48 +1232,24 @@ function addFrameGrips(w) {
     root.style.setProperty('--h-out', next);
     w.requestAnimationFrame(() => w.dispatchEvent(new w.Event('resize')));
   });
-  // 幅を自分で変えていなければ、枠を一番長い行が収まる幅にして中央に置く（狭い曲でも上の操作列が並ぶ760pxは保つ）
-  let need = 0;
-  let scoreList = null;
-  const fitWidth = () => {
-    const off = Number.isFinite(size.width) || !need || !scoreList?.clientWidth;
-    let width = 0;
-    if (!off) {
-      const outside = root.getBoundingClientRect().width - scoreList.clientWidth;
-      width = Math.ceil(Math.max(760, need + outside + (scoreList.offsetWidth - scoreList.clientWidth)));
-    }
-    const value = width ? `${width}px` : '';
-    if ((root.dataset.fit || '') === value) return;
-    root.dataset.fit = value;
-    [[root, value]].forEach(([element, max]) => {
-      if (max) {
-        element.style.setProperty('max-width', max, 'important');
-        element.style.setProperty('margin-left', 'auto', 'important');
-        element.style.setProperty('margin-right', 'auto', 'important');
-        element.style.setProperty('width', '100%', 'important');
-      } else ['max-width', 'margin-left', 'margin-right', 'width'].forEach((name) => element.style.removeProperty(name));
-    });
-    w.requestAnimationFrame(() => w.dispatchEvent(new w.Event('resize')));
-  };
-  w.CBFFitWidth = (width, list) => { need = width; scoreList = list; fitWidth(); };
+  // 左右の余白は窓の大きさで変えず、本体の幅が窓に合わせて変わる（右端のつまみは余白を変える）
+  delete size.width;
   const apply = () => {
     frames.forEach((frame) => {
       if (Number.isFinite(size[frame.name])) root.style.setProperty(frame.prop, `${clamp(size[frame.name], frame.min, 4000)}px`);
       else if (frame.name === 'output') root.style.setProperty(frame.prop, `${fitHeight()}px`);
       else root.style.removeProperty(frame.prop);
     });
-    root.classList.toggle('lab-wide-set', Number.isFinite(size.width));
-    if (Number.isFinite(size.width)) root.style.setProperty('--w-ui', `${clamp(size.width, 700, 4000)}px`);
-    fitWidth();
+    if (Number.isFinite(size.side)) d.documentElement.style.setProperty('--lab-side', `${clamp(size.side, 24, 600)}px`);
+    else d.documentElement.style.removeProperty('--lab-side');
     w.dispatchEvent(new w.Event('resize'));
   };
   const save = () => {
     try { w.localStorage.setItem(KEY, JSON.stringify(size)); } catch { /* 保存できなければ今の画面だけで使う */ }
   };
   addStyle(d, `
-    html body .app-header,html body main,html body footer{padding-left:clamp(24px,3vw,64px)!important;padding-right:clamp(24px,3vw,64px)!important;box-sizing:border-box}
+    html body .app-header,html body main,html body footer{padding-left:clamp(24px,var(--lab-side,32px),max(24px,calc((100vw - 760px) / 2)))!important;padding-right:clamp(24px,var(--lab-side,32px),max(24px,calc((100vw - 760px) / 2)))!important;box-sizing:border-box}
     html body #correction-text,html body .lab-pair .correction-card .editor-shell{overflow-x:hidden!important}
-    html body .workspace.lab-wide-set{width:var(--w-ui)!important;max-width:100%!important;justify-self:center;margin-left:auto!important;margin-right:auto!important}
     .lab-grip{position:absolute;z-index:60;touch-action:none;outline:none}
     .lab-grip::before,.lab-grip::after{content:"";position:absolute;opacity:0;transition:opacity .12s}
     .lab-grip:hover::before,.lab-grip:hover::after,.lab-grip:focus-visible::before,.lab-grip:focus-visible::after,.lab-grip.dragging::before,.lab-grip.dragging::after{opacity:1}
@@ -1296,9 +1271,9 @@ function addFrameGrips(w) {
       grip.setAttribute('role', 'separator');
       grip.setAttribute('aria-label', frame.label + text);
       grip.title = `${frame.label}${text}（ドラッグ。ダブルクリックで元に戻す）`;
-      const current = () => ({ width: root.getBoundingClientRect().width, height: frame.shell.getBoundingClientRect().height });
+      const current = () => ({ side: parseFloat(w.getComputedStyle(root.closest('main')).paddingRight), height: frame.shell.getBoundingClientRect().height });
       const resize = (from, dx, dy) => {
-        if (x) size.width = clamp(from.width + dx, 700, 4000);
+        if (x) size.side = clamp(from.side - dx, 24, 600);
         if (y) size[frame.name] = clamp(from.height + dy, frame.min, 4000);
         apply();
       };
@@ -1326,7 +1301,7 @@ function addFrameGrips(w) {
         save();
       });
       grip.addEventListener('dblclick', () => {
-        if (x) delete size.width;
+        if (x) delete size.side;
         if (y) delete size[frame.name];
         apply();
         save();
