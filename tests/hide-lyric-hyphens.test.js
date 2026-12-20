@@ -2,7 +2,7 @@
 
 const assert = require("assert");
 global.window = global;
-require("../js/converter.js");
+require("../js/core/converter.js");
 
 const hide = (source) => CBFConverter.renderCompletedOutput(source, [0], 4, true);
 const hideAll = (source) => CBFConverter.renderCompletedOutput(source, [0], 4, "all");

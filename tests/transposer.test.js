@@ -1,6 +1,6 @@
 "use strict";
 const assert = require("assert");
-const transposer = require("../js/transposer.js");
+const transposer = require("../js/core/transposer.js");
 
 assert.strictEqual(transposer.transposeMin, -5, "transpose controls omit the duplicate -6 tritone endpoint");
 assert.strictEqual(transposer.transposeMax, 6, "transpose controls keep the positive tritone endpoint");

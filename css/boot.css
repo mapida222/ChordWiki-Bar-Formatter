@@ -1,0 +1,12 @@
+/* 読み込み直後、画面の組み立てが終わるまで描かない（旧表示が一瞬見えるのを防ぐ）。
+   組み立てが失敗した場合も、4秒後には表示する。幅700px未満は組み替えがないのでそのまま出す。 */
+@media (min-width: 700px) {
+  html.cbf-boot:not(.cbf-ready) body > :is(header, main, footer) {
+    opacity: 0;
+    pointer-events: none;
+    animation: cbf-boot-reveal 0s linear 4s forwards;
+  }
+  @keyframes cbf-boot-reveal {
+    to { opacity: 1; pointer-events: auto; }
+  }
+}

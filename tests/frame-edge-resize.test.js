@@ -5,9 +5,9 @@ const fs = require("fs");
 const path = require("path");
 
 const root = path.join(__dirname, "..");
-const app = fs.readFileSync(path.join(root, "js", "app.js"), "utf8");
-const css = fs.readFileSync(path.join(root, "style.css"), "utf8");
-const html = fs.readFileSync(path.join(root, "index.html"), "utf8");
+const app = fs.readFileSync(path.join(root, "js", "formatter", "app.js"), "utf8");
+const css = fs.readFileSync(path.join(root, "css", "style.css"), "utf8");
+const html = fs.readFileSync(path.join(root, "old.html"), "utf8");
 
 assert(html.includes('data-row="top" data-edge="top"'), "the source editor needs a draggable top edge");
 assert(!html.includes('class="frame-resize-corner two-axis" data-panel="settings" data-column="direct" role="separator" aria-label="初期設定枠の幅と高さを調整"'), "settings must not expose a bottom-right resize handle");

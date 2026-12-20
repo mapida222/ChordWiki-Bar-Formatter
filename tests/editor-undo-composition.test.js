@@ -4,7 +4,7 @@ const assert = require("node:assert/strict");
 const fs = require("node:fs");
 const path = require("node:path");
 
-const source = fs.readFileSync(path.join(__dirname, "..", "js", "app.js"), "utf8");
+const source = fs.readFileSync(path.join(__dirname, "..", "js", "formatter", "app.js"), "utf8");
 const start = source.indexOf("function installLocalEditorHistory(textarea)");
 const end = source.indexOf("[elements.input, elements.output, elements.committedOutput].forEach(installLocalEditorHistory)", start);
 assert.ok(start >= 0 && end > start);

@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict';
-import {normalizeTubeView,mapOutputBars,safeSourceWarnings,uniqueWarningIndex} from '../js/chordtube-view-state.js';
+import {normalizeTubeView,mapOutputBars,safeSourceWarnings,uniqueWarningIndex} from '../js/chordtube/chordtube-view-state.js';
 assert.deepEqual(normalizeTubeView(),{showSource:false,orientation:'side',wrap:true,ratio:.5});
 assert.deepEqual(normalizeTubeView(null,{layout:'stack',wrap:false,ratio:.3}),{showSource:true,orientation:'stack',wrap:false,ratio:.3});
 assert.deepEqual(normalizeTubeView({showSource:false,orientation:'stack',wrap:false,ratio:.7},{layout:'side'}),{showSource:false,orientation:'stack',wrap:false,ratio:.7});

@@ -2,7 +2,7 @@
 
 const assert = require("assert");
 global.window = global;
-require("../js/converter.js");
+require("../js/core/converter.js");
 
 [
   ["全角1文字", "[|][C][----][----]あ[|]"],

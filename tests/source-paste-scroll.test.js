@@ -4,7 +4,7 @@ const assert = require("assert");
 const fs = require("fs");
 const path = require("path");
 
-const app = fs.readFileSync(path.join(__dirname, "..", "js", "app.js"), "utf8");
+const app = fs.readFileSync(path.join(__dirname, "..", "js", "formatter", "app.js"), "utf8");
 
 assert(app.includes("function captureEditorScrollPositions()"));
 assert(app.includes("function restoreEditorScrollPositions(positions)"));

@@ -5,9 +5,9 @@ const fs = require("fs");
 const path = require("path");
 
 const root = path.join(__dirname, "..");
-const app = fs.readFileSync(path.join(root, "js", "app.js"), "utf8");
-const css = fs.readFileSync(path.join(root, "style.css"), "utf8");
-const html = fs.readFileSync(path.join(root, "index.html"), "utf8");
+const app = fs.readFileSync(path.join(root, "js", "formatter", "app.js"), "utf8");
+const css = fs.readFileSync(path.join(root, "css", "style.css"), "utf8");
+const html = fs.readFileSync(path.join(root, "old.html"), "utf8");
 const entry = fs.readFileSync(path.join(root, "js", "entries", "main.js"), "utf8");
 
 assert(app.includes("function selectCorrectionSlot(lineIndex, slotIndex)"));
@@ -24,7 +24,7 @@ assert(app.includes("let correctionSymbolOffset = -1;"));
 assert(app.includes("CBFCorrectionInput.boundarySymbolEdit"));
 assert(css.includes(".correction-card .editor-text-layer textarea { caret-color: transparent !important; }"));
 assert(html.includes('type="module" src="/js/entries/main.js"'));
-assert(entry.includes('import "../correction-input.js"'));
-assert(entry.includes('await import("../app.js")'));
+assert(entry.includes('import "../core/correction-input.js"'));
+assert(entry.includes('import "../formatter/app.js"'));
 
 console.log("PASS: ROW-009 correction slot selection replaces without a visible text caret");

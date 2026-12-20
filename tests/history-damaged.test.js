@@ -2,7 +2,7 @@
 
 // HISTORY-001: 壊れた履歴があっても正常な履歴を使え、壊れたデータは退避して残す（合成データ）。
 const assert = require("node:assert/strict");
-const historyApi = require("../js/history.js");
+const historyApi = require("../js/core/history.js");
 
 class MemoryStorage {
   constructor() { this.values = new Map(); this.full = () => false; }

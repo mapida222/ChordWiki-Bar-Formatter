@@ -8,7 +8,7 @@ if (!Array.prototype.findLastIndex) {
     return -1;
   };
 }
-require("../js/converter.js");
+require("../js/core/converter.js");
 
 const assert = require("assert");
 const fs = require("fs");
@@ -48,9 +48,9 @@ assert.strictEqual(otherRowCorrection.output.split("\n")[1], directlyEditedSecon
 assert.strictEqual(otherRowCorrection.correctionStates[1], "edit");
 
 const root = path.join(__dirname, "..");
-const html = fs.readFileSync(path.join(root, "index.html"), "utf8");
-const css = fs.readFileSync(path.join(root, "style.css"), "utf8");
-const app = fs.readFileSync(path.join(root, "js/app.js"), "utf8");
+const html = fs.readFileSync(path.join(root, "old.html"), "utf8");
+const css = fs.readFileSync(path.join(root, "css", "style.css"), "utf8");
+const app = fs.readFileSync(path.join(root, "js/formatter/app.js"), "utf8");
 assert(html.includes('<div class="correction-column-headings" aria-hidden="true"><span>No.</span><span>修正値</span><span>採用中</span></div>'));
 assert(html.includes('<div class="output-column-headings" aria-hidden="true"><span>No.</span><span>変換後テキスト</span></div>'));
 assert(css.includes('grid-template-rows: 1.45em minmax(0, 1fr);'));

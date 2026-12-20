@@ -1,9 +1,10 @@
+import { setUpThemeToggle } from '../ui/theme-toggle.js';
 import {selectConversionFile} from './conversion-file-selection.js';
 import { LAYOUT_KEY, normalizeLayout } from './conversion-layout-state.js';
-import {convertChordTube,validateChordTubeData,parseChordTubeJson} from './chordtube-converter.js';
-import {sampleData} from './chordtube-sample.js';
-import {parseChordTubeHtml} from './chordtube-html.js';
-import {apiBase,requestChordTube,validateChordTubeUrl} from './chordtube-api.js';
+import {convertChordTube,validateChordTubeData,parseChordTubeJson} from '../chordtube/chordtube-converter.js';
+import {sampleData} from '../chordtube/chordtube-sample.js';
+import {parseChordTubeHtml} from '../chordtube/chordtube-html.js';
+import {apiBase,requestChordTube,validateChordTubeUrl} from '../chordtube/chordtube-api.js';
 import {bindOutputHighlight} from './conversion-syntax.js';
 
 const $=id=>document.getElementById(id);
@@ -53,10 +54,7 @@ function selectTab(name,{focus=false}={}){
 for(const name of ['musicxml','chordtube'])$('tab-'+name).addEventListener('click',()=>selectTab(name));
 document.querySelector('.conversion-tabs').addEventListener('keydown',e=>{if(!['ArrowLeft','ArrowRight','Home','End'].includes(e.key))return;e.preventDefault();selectTab(e.key==='Home'?'chordtube':e.key==='End'?'musicxml':$('tab-musicxml').getAttribute('aria-selected')==='true'?'chordtube':'musicxml',{focus:true});});
 selectTab(new URL(location.href).searchParams.get('tab')==='chordtube'?'chordtube':'musicxml');
-function updateThemeLabel(){$('conversion-theme').textContent=document.documentElement.dataset.theme==='dark'?'ライトモード':'ダークモード';}
-$('conversion-theme').addEventListener('click',()=>{const theme=document.documentElement.dataset.theme==='dark'?'light':'dark';document.documentElement.dataset.theme=theme;try{localStorage.setItem('chordWikiBarFormatter.theme.v1',theme);}catch{}updateThemeLabel();});
-updateThemeLabel();
-window.addEventListener('storage',e=>{if(e.key==='chordWikiBarFormatter.theme.v1'){document.documentElement.dataset.theme=e.newValue==='dark'?'dark':'light';updateThemeLabel();}});
+setUpThemeToggle(window);
 function showResult(panel,visible){panel.classList.toggle('has-result',visible);panel.querySelectorAll('[data-result-only]').forEach(n=>n.hidden=!visible);}
 function node(tag,className,text){const n=document.createElement(tag);n.className=className;if(text!==undefined)n.textContent=text;return n;}
 function drawBars(target,bars){
@@ -71,14 +69,14 @@ function saveName(title){return (title||'chordwiki').replace(/[<>:"/\\|?*\x00-\x
 
 // Keep the existing MusicXML controller and converter as owners of their state.
 const xmlSettings=$('musicxml-settings').querySelector('.settings-row');
-for(const n of [document.querySelector('.musicxml-transpose-control'),$('abbreviation-controls'),document.querySelector('.output-color-setting')])xmlSettings.append(n);
+for(const n of [document.querySelector('.musicxml-transpose-control'),$('abbreviation-controls')])xmlSettings.append(n);
 const xmlSave=node('button','help-open-button','TXT保存');xmlSave.type='button';xmlSave.id='musicxml-save';xmlSave.addEventListener('click',()=>download('musicxml-chordwiki.txt',$('output-preview').value));document.querySelector('.result-utility-tools').append(xmlSave);
 document.addEventListener('musicxml-result',e=>{
  const result=e.detail?.result;showResult(xmlPanel,Boolean(result));
  $('musicxml-source').textContent=result?(e.detail.sourceText||'以前の保存結果にはMusicXML原文がありません。元ファイルを読み込むと比較できます。'):'';
 });
 new MutationObserver(()=>xmlPanel.classList.toggle('has-status',$('result-status').textContent!=='待機中')).observe($('result-status'),{childList:true,subtree:true});
-await import('./musicxml-converter-page.js');
+await import('../musicxml/musicxml-converter-page.js');
 
 let tubeData=null,tubeGenerated='',tubeBusy=false,tubeRevision=0,apiConnected=false,quotaAvailable=false,checkingConnection=false;
 let tubeUi=null,transformTubeData=data=>({data,sourceBars:data.bars.map(b=>[b.number]),warnings:[]});
@@ -168,10 +166,10 @@ for(const [id,target] of [['tube-realtime','realtime'],['tube-formatter','format
  if(!success){e.preventDefault();tubeStatus('引き継ぎデータを保存できません。出力をコピーして貼り付けてください。',true);}
 });
 
-const {setupCompactTube}=await import('./chordtube-compact-ui.js');
+const {setupCompactTube}=await import('../chordtube/chordtube-compact-ui.js');
 tubeUi=setupCompactTube({getData:()=>tubeData,getGenerated:()=>tubeGenerated});
 const tubeHooks={getData:()=>tubeData,getGenerated:()=>tubeGenerated,setTransform:fn=>{transformTubeData=fn;},render:renderTubeOutput,status:tubeStatus};
-const {setupDurationControls}=await import('./chordtube-duration-controller.js');
+const {setupDurationControls}=await import('../chordtube/chordtube-duration-controller.js');
 setupDurationControls(tubeHooks);
 
 await import('./conversion-unified-ui.js');

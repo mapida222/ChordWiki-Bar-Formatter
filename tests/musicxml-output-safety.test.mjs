@@ -5,7 +5,7 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
-const stateSource = fs.readFileSync(path.join(root, 'js', 'musicxml-output-state.js'), 'utf8');
+const stateSource = fs.readFileSync(path.join(root, 'js', 'musicxml', 'musicxml-output-state.js'), 'utf8');
 const { hasManualOutputEdits, confirmManualOutput } = await import(
   `data:text/javascript,${encodeURIComponent(stateSource)}`,
 );

@@ -2,7 +2,7 @@
 
 const assert = require("assert");
 global.window = global;
-require("../js/numeric-entry.js");
+require("../js/core/numeric-entry.js");
 
 const handlers = {};
 const container = {

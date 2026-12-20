@@ -4,7 +4,7 @@ const assert = require("assert");
 const fs = require("fs");
 const path = require("path");
 
-const check = require(path.join(__dirname, "..", "js", "measure-check.js"));
+const check = require(path.join(__dirname, "..", "js", "preview", "measure-check.js"));
 const fixture = JSON.parse(fs.readFileSync(path.join(__dirname, "fixtures", "meter-patterns.json"), "utf8"));
 
 const meters = fixture.ranges.flatMap(({ numerators, denominators }) => (

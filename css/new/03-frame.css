@@ -1,0 +1,41 @@
+/* 新表示：枠の見た目と狭い幅の折り返し。読み込み順は js/new/styles.js（番号順）で、後のファイルが前を上書きする。 */
+.app-header .header-actions button,.app-header .header-actions summary{white-space:nowrap!important}
+.kai-summary{font-size:13px;color:var(--muted);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-width:0}
+.kai-summary[hidden],.kai-guide[hidden]{display:none!important}
+.kai-guide .guide-quick-list{display:grid!important;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:4px!important;max-height:none!important}
+.kai-guide .guide-item>summary{width:100%!important;justify-content:flex-start}
+.kai-guide .correction-input-guide{margin:0!important}
+.lab-bar{flex-wrap:wrap}
+@media (max-width:999px){
+  .ui-settings>.ui-row{flex-wrap:wrap!important}
+  .ui-settings #settings-panel{order:3;flex:1 1 100%!important}
+  .ui-settings #settings-reset{margin-left:auto}
+  .ui-settings .ui-row #settings-shell{grid-template-columns:repeat(3,minmax(0,1fr))!important}
+}
+@media (max-width:1100px){
+  .lab-bar{column-gap:4px!important}
+  .ui .lab-bar button{padding-left:8px!important;padding-right:8px!important;min-width:0!important;font-size:13px!important}
+  .ui .lab-bar button.lab-refresh{width:auto!important;margin-right:0!important}
+  .ui .lab-bar .ui-tabs button{min-width:84px!important}
+  .lab-top{flex-wrap:wrap;row-gap:6px}
+  .lab-top .preview-controls{gap:4px 6px;min-width:0}
+}
+
+    .workspace{gap:16px!important}
+    .workspace>.ui:not(.lab-under){border:1px solid #cbd3df!important;border-radius:8px!important;padding:8px 10px}
+    .ui-row h2{font-size:17px!important}
+    .ui-settings #settings-panel{border:0!important;box-shadow:none!important;background:none!important}
+    .ui-settings #settings-panel::before,.ui-settings #settings-panel::after,.ui-settings #settings-shell::before,.ui-settings #settings-shell::after{display:none!important}
+    .ui-settings #settings-shell{border:0!important;background:none!important;box-shadow:none!important}
+
+.ui-settings .setting-value-stepper{height:auto!important;min-height:0!important;overflow:visible!important}
+@media(min-width:801px){
+  .lab-pair .correction-card{width:calc(var(--a10-correction-width,199px) - 3px)!important}
+  .ui button.lab-refresh,.gpt-editor .lab-bar button.lab-refresh{width:calc(var(--a10-correction-width,199px) - 3px)!important}
+  .gpt-editor .lab-bar .ui-tabs{margin-left:calc(var(--a10-correction-width,199px) - 3px)!important}
+  .ui .lab-tools{padding-left:calc(var(--a10-correction-width,199px) - 3px)!important}
+}
+.gpt-editor-help .status-support-panel .auxiliary-panel-heading{margin:0!important}
+@media(max-width:999px){
+  .gpt-layout .lab-score-panel{right:auto!important;left:0!important;max-width:calc(100vw - 40px)!important}
+}

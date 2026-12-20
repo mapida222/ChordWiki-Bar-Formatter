@@ -5,9 +5,9 @@ const fs = require("fs");
 const path = require("path");
 
 const root = path.join(__dirname, "..");
-const html = fs.readFileSync(path.join(root, "index.html"), "utf8");
-const css = fs.readFileSync(path.join(root, "style.css"), "utf8");
-const app = fs.readFileSync(path.join(root, "js/app.js"), "utf8");
+const html = fs.readFileSync(path.join(root, "old.html"), "utf8");
+const css = fs.readFileSync(path.join(root, "css", "style.css"), "utf8");
+const app = fs.readFileSync(path.join(root, "js/formatter/app.js"), "utf8");
 const help = html.match(/<dialog id="help-dialog"[\s\S]*?<\/dialog>/)?.[0] || "";
 
 assert(help.includes('<span class="help-chord">[C]</span>あいうえ<span class="help-chord">[G]</span>お　かき'));

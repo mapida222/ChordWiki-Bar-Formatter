@@ -1,7 +1,7 @@
 "use strict";
 const assert = require("assert");
-const preview = require("../js/chordwiki-preview.js");
-const embed = require("../js/chordwiki-embed.js");
+const preview = require("../js/preview/chordwiki-preview.js");
+const embed = require("../js/preview/chordwiki-embed.js");
 
 const payload = embed.createPayload("{t:タイトル}\n[C]歌詞----|");
 assert.strictEqual(payload.type, "chordwiki:render");

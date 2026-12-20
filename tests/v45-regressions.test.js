@@ -3,7 +3,7 @@
 const assert = require("assert");
 const fixture = require("./fixtures/v45-regressions.json");
 global.window = global;
-require("../js/converter.js");
+require("../js/core/converter.js");
 
 for (const testCase of fixture.conversionCases) {
   const result = CBFConverter.convertChordText(testCase.input, fixture.settings, []);

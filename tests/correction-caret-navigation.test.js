@@ -2,7 +2,7 @@
 
 const assert = require("assert");
 global.window = global;
-require("../js/correction-input.js");
+require("../js/core/correction-input.js");
 
 assert.strictEqual(CBFCorrectionInput.nextLineStart("4444\n8888", 4), 5);
 assert.strictEqual(CBFCorrectionInput.nextLineStart("4444\r\n8888", 4), 6);
