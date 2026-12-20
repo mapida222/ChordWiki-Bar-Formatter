@@ -37,6 +37,14 @@
   history.closest('details')?.addEventListener('toggle', () => {
     requestAnimationFrame(loadNearBottom);
   });
+  // 一般的なメニューと同じく、Escキーと欄の外のクリックで閉じる
+  const details = history.closest('details');
+  document.addEventListener?.('click', event => { if (details && !details.contains(event.target)) details.open = false; });
+  document.addEventListener?.('keydown', event => {
+    if (event.key !== 'Escape' || !details?.open) return;
+    details.open = false;
+    details.querySelector('summary')?.focus();
+  });
   window.addEventListener('resize', () => requestAnimationFrame(loadNearBottom));
   render();
   requestAnimationFrame(loadNearBottom);
