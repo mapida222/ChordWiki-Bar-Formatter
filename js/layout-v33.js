@@ -117,7 +117,7 @@ function switchFrame(w) {
     .lab-rows.lab-hide{display:none}
     .lab-body{height:${ROW}px!important;min-height:0!important;max-height:none!important;overflow:visible!important;white-space:nowrap;width:max-content;min-width:100%;box-sizing:border-box;padding:0 2em!important;border:0!important;background:transparent!important;border-bottom:1px solid #edf1f6!important;display:flex;flex-direction:column;justify-content:flex-end}
     .lab-body.lab-current{background:#fff6c2!important}
-    .lab-body>*{width:var(--lab-score-w,auto);min-width:0!important;margin:0 auto!important}
+    .lab-body>*{width:var(--lab-score-w,auto);min-width:0!important;margin:0!important}
     .lab-rows.lab-measure .lab-body>*{width:max-content!important}
     .lab-switch-button{border:0;border-radius:6px;padding:5px 0;width:190px;background:#17324d;color:#fff;cursor:pointer;white-space:nowrap}
   `;
@@ -127,7 +127,7 @@ function switchFrame(w) {
   const tail = d.createElement('div');
   card.append(list);
   let current = -1;
-  // 一番長い行の幅にそろえて、譜面全体を中央に置く（行の左端はそろえたまま）
+  // 一番長い行の幅を測る（曲名などの中央ぞろえと、枠の幅を合わせるのに使う）
   const center = () => {
     list.classList.add('lab-measure');
     const width = Math.max(0, ...[...list.querySelectorAll('.lab-body>*')].map((line) => line.offsetWidth));
