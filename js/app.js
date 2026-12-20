@@ -4261,7 +4261,9 @@
     let startY = 0;
     let startWidth = 0;
     let startHeight = 0;
-    const columnMode = handle.dataset.column || "none";
+    // Read at use time: the A-10 layout (?rowEditA10=1) puts the side column
+    // on the right and turns these corners to "inverse".
+    const columnModeOf = () => handle.dataset.column || "none";
     const panelName = handle.dataset.panel || "";
     const row = handle.dataset.row || "";
     const verticalTarget = panelName === "display"
@@ -4288,6 +4290,7 @@
       if (!handle.hasPointerCapture(event.pointerId)) return;
       const horizontalDelta = event.clientX - startX;
       const allowColumnResize = !window.matchMedia("(max-width: 699px)").matches;
+      const columnMode = columnModeOf();
       if (allowColumnResize && columnMode === "direct") setLeftColumnWidth(startWidth + horizontalDelta);
       if (allowColumnResize && columnMode === "inverse") setLeftColumnWidth(startWidth - horizontalDelta);
       if (panelName) setAuxiliaryPanelHeight(panelName, startHeight + event.clientY - startY);
@@ -4302,6 +4305,7 @@
     handle.addEventListener("keydown", (event) => {
       if (!["ArrowLeft", "ArrowRight", "ArrowUp", "ArrowDown"].includes(event.key)) return;
       event.preventDefault();
+      const columnMode = columnModeOf();
       if (["ArrowLeft", "ArrowRight"].includes(event.key) && columnMode !== "none" && !window.matchMedia("(max-width: 699px)").matches) {
         let delta = event.key === "ArrowLeft" ? -10 : 10;
         if (columnMode === "inverse") delta *= -1;
