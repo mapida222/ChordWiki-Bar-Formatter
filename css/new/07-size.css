@@ -1,0 +1,21 @@
+/* 新表示：左右の余白と大きさのつまみ、ボタンの高さ。読み込み順は js/new/styles.js（番号順）で、後のファイルが前を上書きする。 */
+html body .app-header,html body main,html body footer{padding-left:clamp(24px,var(--lab-side,32px),max(24px,calc((100vw - 760px) / 2)))!important;padding-right:clamp(24px,var(--lab-side,32px),max(24px,calc((100vw - 760px) / 2)))!important;box-sizing:border-box}
+html body #correction-text,html body .lab-pair .correction-card .editor-shell{overflow-x:hidden!important}
+.lab-grip{position:absolute;z-index:60;touch-action:none;outline:none}
+.lab-grip::before,.lab-grip::after{content:"";position:absolute;opacity:0;transition:opacity .12s}
+.lab-grip:hover::before,.lab-grip:hover::after,.lab-grip:focus-visible::before,.lab-grip:focus-visible::after,.lab-grip.dragging::before,.lab-grip.dragging::after{opacity:1}
+.lab-grip-bottom{left:10px;right:18px;bottom:-4px;height:9px;cursor:row-resize}
+.lab-grip-bottom::before{left:0;right:0;top:4px;height:1px;background:#a1a1aa}
+.lab-grip-bottom::after{left:50%;top:2px;width:28px;height:5px;margin-left:-14px;border-radius:3px;background:#a1a1aa}
+.lab-grip-right{top:10px;bottom:18px;right:0;width:7px;cursor:col-resize}
+.lab-grip-right::before{top:0;bottom:0;right:0;width:1px;background:#a1a1aa}
+.lab-grip-right::after{top:50%;right:0;width:4px;height:28px;margin-top:-14px;border-radius:3px;background:#a1a1aa}
+.lab-grip-corner{right:0;bottom:0;width:16px;height:16px;cursor:nwse-resize}
+.lab-grip.lab-grip-corner::after{right:2px;bottom:2px;width:12px;height:12px;opacity:1;background:linear-gradient(135deg,transparent calc(50% - .7px),#8b8b93 50%,transparent calc(50% + .7px),transparent calc(75% - .7px),#8b8b93 75%,transparent calc(75% + .7px))}
+.lab-grip.lab-grip-corner:hover::after,.lab-grip.lab-grip-corner:focus-visible::after,.lab-grip.lab-grip-corner.dragging::after{background:linear-gradient(135deg,transparent calc(50% - .7px),#2f6fb0 50%,transparent calc(50% + .7px),transparent calc(75% - .7px),#2f6fb0 75%,transparent calc(75% + .7px))}
+
+html body .ui.ui button:not(.context-help-button):not(.a10-switch):not(.ui-tabs>button):not(.ui.lab-under>button),html body .ui.ui summary:not(.guide-item>summary),html body .ui.ui select,html body .ui.ui a.realtime-editor-open:not(.ui.lab-under>a),html body .ui.ui-settings.s2-tidy .setting-value-stepper select,html body .ui.ui-settings.s2-tidy .setting-core>select{height:30px!important;min-height:30px!important;font-size:13px!important}
+html body .ui.ui .ui-tabs button{height:44px!important;min-height:44px!important;font-size:16px!important}
+html body .ui.ui.lab-under button,html body .ui.ui.lab-under a.realtime-editor-open{height:32px!important;min-height:32px!important;font-size:13px!important;padding:0 14px!important}
+html body .ui.ui h2{line-height:30px!important}
+html body .ui.ui:has(>.input-card) .ui-row h2{min-width:0!important}

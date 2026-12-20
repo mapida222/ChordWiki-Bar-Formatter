@@ -6,10 +6,10 @@ const path = require("path");
 
 const root = path.join(__dirname, "..");
 const html = fs.readFileSync(path.join(root, "musicxml-converter.html"), "utf8");
-const primitives = fs.readFileSync(path.join(root, "ui-primitives.css"), "utf8");
+const primitives = fs.readFileSync(path.join(root, "css", "ui-primitives.css"), "utf8");
 const packageJson = JSON.parse(fs.readFileSync(path.join(root, "package.json"), "utf8"));
 
-assert.match(html, /<link rel="stylesheet" href="ui-primitives\.css">/, "MusicXML must load the shared primitive stylesheet");
+assert.match(html, /<link rel="stylesheet" href="css\/ui-primitives\.css">/, "MusicXML must load the shared primitive stylesheet");
 
 for (const token of [
   "--ui-space-1",

@@ -2,8 +2,8 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 const root=new URL('../',import.meta.url);
 const asModule=text=>'data:text/javascript,'+encodeURIComponent(text);
-const converter=asModule(fs.readFileSync(new URL('js/chordtube-converter.js',root),'utf8'));
-const source=fs.readFileSync(new URL('js/chordtube-api.js',root),'utf8').replace("'./chordtube-converter.js'",JSON.stringify(converter));
+const converter=asModule(fs.readFileSync(new URL('js/chordtube/chordtube-converter.js',root),'utf8'));
+const source=fs.readFileSync(new URL('js/chordtube/chordtube-api.js',root),'utf8').replace("'./chordtube-converter.js'",JSON.stringify(converter));
 const savedDocument=globalThis.document,savedFetch=globalThis.fetch;
 try{
  globalThis.document={querySelector:()=>({content:''})};

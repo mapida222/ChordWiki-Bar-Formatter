@@ -1,5 +1,5 @@
-import {loadFile} from './musicxml-converter-page.js';
-import sampleXml from '../sample-conversion.musicxml?raw';
+import {loadFile} from '../musicxml/musicxml-converter-page.js';
+import sampleXml from '../../sample-conversion.musicxml?raw';
 const $=id=>document.getElementById(id),xml=$('panel-musicxml'),tube=$('panel-chordtube');
 const node=(tag,cls,text)=>{const n=document.createElement(tag);n.className=cls;if(text)n.textContent=text;return n;};
 const details=(title,cls='')=>{const d=node('details',cls);d.append(node('summary','',title));return d;};

@@ -4,7 +4,7 @@ const assert = require("assert");
 const fs = require("fs");
 const path = require("path");
 
-const source = fs.readFileSync(path.join(__dirname, "..", "js", "app.js"), "utf8");
+const source = fs.readFileSync(path.join(__dirname, "..", "js", "formatter", "app.js"), "utf8");
 const start = source.indexOf("function applyCorrectionHistory(value)");
 const end = source.indexOf("function undoCorrection()", start);
 const historyRestore = source.slice(start, end);

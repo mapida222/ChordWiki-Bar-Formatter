@@ -44,8 +44,6 @@
   const font = document.querySelector("#committed-font");
   const theme = document.querySelector("#committed-theme");
   const spelling = document.querySelector("#committed-spelling");
-  const textColoring = document.querySelector("#committed-text-coloring");
-  const boldCode = document.querySelector("#committed-bold-code");
   const scrollSync = document.querySelector("#committed-scroll-sync");
   const transpose = document.querySelector("#committed-transpose");
   const transposeDown = document.querySelector("#committed-transpose-down");
@@ -835,8 +833,8 @@
     fontSizeValue.textContent = `${fontSize.value}px`;
     document.documentElement.style.setProperty("--editor-font", font.value);
     document.documentElement.dataset.theme = theme.value === "dark-gray" ? "dark" : theme.value;
-    document.documentElement.classList.toggle("colorized-editors", textColoring.checked);
-    document.documentElement.classList.toggle("bold-chords", boldCode.checked);
+    // 文字色と太字コードは常に有効（設定は置かない）
+    document.documentElement.classList.add("colorized-editors", "bold-chords");
     applyLayoutMode();
     requestAnimationFrame(() => {
       setScrollProgress(text, textTopProgress, textLeftProgress);
@@ -844,13 +842,13 @@
       setActiveLine(activeLine);
     });
     updateTransposeButtons();
-    try { localStorage.setItem(displayKey, JSON.stringify({ fontSize: fontSize.value, font: font.value, theme: theme.value, spelling: spelling.value, textColoring: textColoring.checked, boldCode: boldCode.checked, scrollSync: scrollSync.checked, transpose: transpose.value, transposeApplied: transposeCommitted, appliedTranspose, layoutMode, layoutPreferenceVersion: 1, checkboxDefaultsVersion: 1, stackedLineHeight, sideLineHeight, stackedPaneSize, sidePaneSize })); } catch (_error) {}
+    try { localStorage.setItem(displayKey, JSON.stringify({ fontSize: fontSize.value, font: font.value, theme: theme.value, spelling: spelling.value, scrollSync: scrollSync.checked, transpose: transpose.value, transposeApplied: transposeCommitted, appliedTranspose, layoutMode, layoutPreferenceVersion: 1, checkboxDefaultsVersion: 1, stackedLineHeight, sideLineHeight, stackedPaneSize, sidePaneSize })); } catch (_error) {}
   };
   document.addEventListener("click", (event) => {
     if (helpPanel?.open && !helpPanel.contains(event.target)) helpPanel.open = false;
     if (settingsPanel?.open && !settingsPanel.contains(event.target)) settingsPanel.open = false;
   });
-  [fontSize, font, theme, spelling, textColoring, boldCode, scrollSync].forEach((control) => control.addEventListener("input", applyDisplaySettings));
+  [fontSize, font, theme, spelling, scrollSync].forEach((control) => control.addEventListener("input", applyDisplaySettings));
   const commitSpellingSelection = () => {
     const selectionStart = text.selectionStart;
     const selectionEnd = text.selectionEnd;
@@ -952,7 +950,7 @@
   });
   // Each editor owns its song. Shared storage is only a fallback for a new
   // tab; storage/BroadcastChannel events must never replace an open draft.
-  try { const saved = JSON.parse(localStorage.getItem(displayKey) || "null"); if (saved) { fontSize.value = saved.fontSize || fontSize.value; font.value = saved.font || font.value; theme.value = saved.theme === "dark-gray" ? "dark" : saved.theme || theme.value; spelling.value = ["preserve", "sharp", "flat"].includes(saved.spelling) ? saved.spelling : spelling.value; transpose.value = String(Math.max(window.ChordWikiTranspose.transposeMin, Math.min(window.ChordWikiTranspose.transposeMax, Number(saved.transpose) || 0))); transposeCommitted = saved.transposeApplied === true; appliedTranspose = transposeCommitted ? Number(saved.appliedTranspose ?? saved.transpose) || 0 : 0; const savedCheckboxDefaults = saved.checkboxDefaultsVersion === 1; textColoring.checked = savedCheckboxDefaults ? saved.textColoring !== false : true; boldCode.checked = savedCheckboxDefaults ? saved.boldCode !== false : true; scrollSync.checked = savedCheckboxDefaults ? saved.scrollSync !== false : true; layoutMode = saved.layoutPreferenceVersion === 1 && layoutModes.includes(saved.layoutMode) ? saved.layoutMode : "stacked"; stackedLineHeight = Math.max(1.4, Math.min(3.2, Number.parseFloat(saved.stackedLineHeight) || 1.65)); sideLineHeight = Math.max(1.4, Math.min(3.2, Number.parseFloat(saved.sideLineHeight) || 2.75)); stackedPaneSize = Math.max(6, Math.min(94, Number.parseFloat(saved.stackedPaneSize) || 48)); sidePaneSize = Math.max(6, Math.min(94, Number.parseFloat(saved.sidePaneSize) || 48)); } } catch (_error) {}
+  try { const saved = JSON.parse(localStorage.getItem(displayKey) || "null"); if (saved) { fontSize.value = saved.fontSize || fontSize.value; font.value = saved.font || font.value; theme.value = saved.theme === "dark-gray" ? "dark" : saved.theme || theme.value; spelling.value = ["preserve", "sharp", "flat"].includes(saved.spelling) ? saved.spelling : spelling.value; transpose.value = String(Math.max(window.ChordWikiTranspose.transposeMin, Math.min(window.ChordWikiTranspose.transposeMax, Number(saved.transpose) || 0))); transposeCommitted = saved.transposeApplied === true; appliedTranspose = transposeCommitted ? Number(saved.appliedTranspose ?? saved.transpose) || 0 : 0; scrollSync.checked = saved.checkboxDefaultsVersion === 1 ? saved.scrollSync !== false : true; layoutMode = saved.layoutPreferenceVersion === 1 && layoutModes.includes(saved.layoutMode) ? saved.layoutMode : "stacked"; stackedLineHeight = Math.max(1.4, Math.min(3.2, Number.parseFloat(saved.stackedLineHeight) || 1.65)); sideLineHeight = Math.max(1.4, Math.min(3.2, Number.parseFloat(saved.sideLineHeight) || 2.75)); stackedPaneSize = Math.max(6, Math.min(94, Number.parseFloat(saved.stackedPaneSize) || 48)); sidePaneSize = Math.max(6, Math.min(94, Number.parseFloat(saved.sidePaneSize) || 48)); } } catch (_error) {}
   applyDisplaySettings();
 
   let tabDraft = null;

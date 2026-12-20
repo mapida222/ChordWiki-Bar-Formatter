@@ -15,6 +15,7 @@ export default defineConfig({
     rollupOptions: {
       input: {
         main: resolve(__dirname, "index.html"),
+        old: resolve(__dirname, "old.html"),
         preview: resolve(__dirname, "chordwiki-preview.html"),
         committedPreview: resolve(__dirname, "committed-preview.html"),
         privacy: resolve(__dirname, "privacy.html"),

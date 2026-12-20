@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict';import fs from 'node:fs';
-import {prepareDurationChange} from '../js/chordtube-duration-controller.js';
+import {prepareDurationChange} from '../js/chordtube/chordtube-duration-controller.js';
 const source=JSON.parse(fs.readFileSync(new URL('fixtures/chordtube-ux/simple.json',import.meta.url),'utf8'));
 let prompts=0;const confirm=()=>{prompts++;return false;};
 assert.equal(prepareDurationChange({source,factor:2,current:'manual',generated:'original',confirm}),null);assert.equal(prompts,1);

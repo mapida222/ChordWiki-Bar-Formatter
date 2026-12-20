@@ -5,9 +5,9 @@ const fs = require("fs");
 const path = require("path");
 
 const root = path.join(__dirname, "..");
-const formatterHtml = fs.readFileSync(path.join(root, "index.html"), "utf8");
+const formatterHtml = fs.readFileSync(path.join(root, "old.html"), "utf8");
 const converterHtml = fs.readFileSync(path.join(root, "musicxml-converter.html"), "utf8");
-const formatterCss = fs.readFileSync(path.join(root, "style.css"), "utf8");
+const formatterCss = fs.readFileSync(path.join(root, "css", "style.css"), "utf8");
 
 assert.match(formatterHtml, /id="conversion-menu"/, "Formatter must expose the conversion menu");
 assert(formatterHtml.includes('href="musicxml-converter.html?tab=musicxml"') && formatterHtml.includes('href="musicxml-converter.html?tab=chordtube"'), "conversion menu links must select both tabs");

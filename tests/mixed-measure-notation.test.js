@@ -2,7 +2,7 @@
 
 const assert = require("assert");
 global.window = global;
-require("../js/converter.js");
+require("../js/core/converter.js");
 
 const settings = {
   hyphenUnit: 4,

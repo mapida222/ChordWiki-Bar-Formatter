@@ -2,7 +2,7 @@
 const assert = require("assert");
 const commonFixture = require("./fixtures/converter-common.json");
 global.window = global;
-require("../js/converter.js");
+require("../js/core/converter.js");
 
 const settings = { ...commonFixture.settings };
 

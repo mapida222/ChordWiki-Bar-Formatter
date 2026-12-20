@@ -3,7 +3,7 @@
 const assert = require("assert");
 const fs = require("fs");
 global.window = global;
-require("../js/converter.js");
+require("../js/core/converter.js");
 
 const analyze = CBFConverter.analyzeAuthoredMeasureCapacity;
 const source = "[C]---- ----|[G]---- ----|";
@@ -40,9 +40,9 @@ assert.strictEqual(analyze("{c:6/8拍子}\n[C]------|[F]------|", 8).detected, 6
 assert.strictEqual(analyze("{c:3+4+3+3/4拍子}\n[E]---|[G#m7]----|", 4, "4/4"), null);
 assert.strictEqual(analyze("(2/4)[N.C.]----|[C]---- ----|", 8, "4/4"), null);
 
-const index = fs.readFileSync(require("path").join(__dirname, "..", "index.html"), "utf8");
+const index = fs.readFileSync(require("path").join(__dirname, "..", "old.html"), "utf8");
 assert(index.includes('id="measure-capacity-warning"'));
-const app = fs.readFileSync(require("path").join(__dirname, "..", "js", "app.js"), "utf8");
+const app = fs.readFileSync(require("path").join(__dirname, "..", "js", "formatter", "app.js"), "utf8");
 assert(app.includes("analyzeAuthoredMeasureCapacity(elements.input.value, values.measureCapacity"));
 assert(!app.includes("analyzeAuthoredMeasureCapacity(elements.input.value, values.measureCapacity, targetMeter)"));
 assert(app.includes("判定できた小節の約${mismatch.percentage}%"));

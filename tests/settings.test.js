@@ -15,7 +15,7 @@ class MemoryStorage {
 const localStorage = new MemoryStorage();
 const context = { window: {}, localStorage };
 vm.runInNewContext(
-  fs.readFileSync(path.join(__dirname, "..", "js", "settings.js"), "utf8"),
+  fs.readFileSync(path.join(__dirname, "..", "js", "core", "settings.js"), "utf8"),
   context
 );
 const settings = context.window.CBFSettings;

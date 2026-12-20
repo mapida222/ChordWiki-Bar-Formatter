@@ -1,6 +1,6 @@
 "use strict";
 const assert = require("assert");
-const preview = require("../js/chordwiki-preview.js");
+const preview = require("../js/preview/chordwiki-preview.js");
 
 const source = [
   "#非表示コメント",

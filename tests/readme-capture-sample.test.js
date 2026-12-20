@@ -5,7 +5,7 @@ const fs = require("fs");
 const path = require("path");
 
 const root = path.join(__dirname, "..");
-const app = fs.readFileSync(path.join(root, "js/app.js"), "utf8");
+const app = fs.readFileSync(path.join(root, "js/formatter/app.js"), "utf8");
 const readme = fs.readFileSync(path.join(root, "README.md"), "utf8");
 const captureGuide = fs.readFileSync(path.join(root, "docs/README_CAPTURE_SAMPLE.md"), "utf8");
 

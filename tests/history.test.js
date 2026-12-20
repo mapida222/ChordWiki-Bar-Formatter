@@ -1,5 +1,5 @@
 "use strict";
-const historyApi = require("../js/history.js");
+const historyApi = require("../js/core/history.js");
 
 class MemoryStorage {
   constructor() { this.values = new Map(); }

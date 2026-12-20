@@ -5,9 +5,9 @@ const fs = require("fs");
 const path = require("path");
 
 const root = path.join(__dirname, "..");
-const app = fs.readFileSync(path.join(root, "js", "app.js"), "utf8");
-const css = fs.readFileSync(path.join(root, "style.css"), "utf8");
-const html = fs.readFileSync(path.join(root, "index.html"), "utf8");
+const app = fs.readFileSync(path.join(root, "js", "formatter", "app.js"), "utf8");
+const css = fs.readFileSync(path.join(root, "css", "style.css"), "utf8");
+const html = fs.readFileSync(path.join(root, "old.html"), "utf8");
 const entry = fs.readFileSync(path.join(root, "js", "entries", "main.js"), "utf8");
 
 assert(app.includes("function outputCodeOffsetAt(lineIndex, slotIndex)"), "the selected correction slot must map to an output code");
@@ -23,6 +23,6 @@ assert(app.includes('line.classList.toggle("compare-active", Number(line.dataset
 assert(app.includes("keepPreviewLineInView();"), "the score preview must follow the linked current line");
 assert(/style\.css\?v=\d{8}-\d+/.test(html), "the browser must load a versioned linked-code highlight stylesheet");
 assert(html.includes('type="module" src="/js/entries/main.js"'), "the browser must load the module entry");
-assert(entry.includes('await import("../app.js")'), "the browser must load the current linked-code mapping");
+assert(entry.includes('import "../formatter/app.js"'), "the browser must load the current linked-code mapping");
 
 console.log("PASS: ROW-011 selected correction slots highlight their matching output codes");

@@ -4,7 +4,7 @@ const assert = require("assert");
 const fs = require("fs");
 const path = require("path");
 global.window = global;
-require("../js/converter.js");
+require("../js/core/converter.js");
 
 const source = "[GM7][GM7][Am7][D7][GM7][GM7][Am7][D7]";
 const base = {
@@ -93,10 +93,10 @@ assert.strictEqual(
   "code-only authored syncopation keeps paired chords inside the same measure"
 );
 
-const guideText = fs.readFileSync(path.join(__dirname, "..", "index.html"), "utf8")
+const guideText = fs.readFileSync(path.join(__dirname, "..", "old.html"), "utf8")
   .replace(/<[^>]+>/g, "")
   .replace(/\s+/g, " ");
-const guideMarkup = fs.readFileSync(path.join(__dirname, "..", "index.html"), "utf8");
+const guideMarkup = fs.readFileSync(path.join(__dirname, "..", "old.html"), "utf8");
 assert(!guideText.includes("簡易版"));
 assert.strictEqual((guideMarkup.match(/<details class="guide-item">/g) || []).length, 10);
 assert(!/<details class="guide-item"\s+open/.test(guideMarkup));
@@ -139,7 +139,7 @@ assert.strictEqual(multiChordPickup.output, "[C][--][G/B][--][|][A][----][Bm][--
 const unevenMultiChordPickup = CBFConverter.convertChordText("[G/B]--[C]-|[A]----[Bm]----|", base, ["21/44"]);
 assert.strictEqual(unevenMultiChordPickup.output, "[G/B][--][C][-][|][A][----][Bm][----][|]");
 assert.strictEqual(CBFConverter.renderWithBeatCode("[G/B]--[C]-|[D]----[Em]----|", "3/44", base).ok, false, "a pickup marker cannot span multiple chord slots");
-const guideApp = fs.readFileSync(path.join(__dirname, "..", "js", "app.js"), "utf8");
+const guideApp = fs.readFileSync(path.join(__dirname, "..", "js", "formatter", "app.js"), "utf8");
 assert(guideApp.includes("すべてを閉じる▲"));
 assert(guideApp.includes("correctionGuideItems.forEach"));
 

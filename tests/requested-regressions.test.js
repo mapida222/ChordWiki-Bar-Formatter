@@ -3,7 +3,7 @@ const fs = require("fs");
 const vm = require("vm");
 
 global.window = {};
-vm.runInThisContext(fs.readFileSync("js/converter.js", "utf8"));
+vm.runInThisContext(fs.readFileSync("js/core/converter.js", "utf8"));
 
 const source = "歌詞\n[Fm7]い";
 const output = "小節線追加\n歌詞\n[|][Fm7][--][--]い[--][|]";
@@ -39,8 +39,8 @@ assert.strictEqual(
   "a one-chord one-character lyric must keep the lyric immediately after the first beat"
 );
 
-const app = fs.readFileSync("js/app.js", "utf8");
-const css = fs.readFileSync("style.css", "utf8");
+const app = fs.readFileSync("js/formatter/app.js", "utf8");
+const css = fs.readFileSync("css/style.css", "utf8");
 assert(app.includes('const PREVIEW_TRANSPOSE_STORAGE_KEY = "chordWikiBarFormatter.previewTranspose.v2"'));
 assert(css.includes(".settings-panel.settings-closed { height: auto; min-height: 0; overflow: visible; }"));
 assert(css.includes(".final-card .chordwiki-preview { padding-left: calc(14px + .5em); }"));

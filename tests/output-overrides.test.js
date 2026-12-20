@@ -1,9 +1,9 @@
 "use strict";
 
 const assert = require("assert");
-const overridesApi = require("../js/output-overrides.js");
+const overridesApi = require("../js/core/output-overrides.js");
 global.window = global;
-require("../js/converter.js");
+require("../js/core/converter.js");
 
 let sequence = 0;
 const createId = () => `line-${++sequence}`;

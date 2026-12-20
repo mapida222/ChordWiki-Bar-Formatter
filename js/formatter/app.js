@@ -2,7 +2,7 @@
   "use strict";
   const $ = (selector) => document.querySelector(selector);
   const elements = {
-    settingsGrid: $("#settings-grid"), settingsAdvanced: $("#settings-advanced"), settingsAdvancedGrid: $("#settings-advanced-grid"), settingsProfilePicker: $("#settings-profile-picker"), settingsRecommendationValues: $("#settings-recommendation-values"), customProfileNameField: $("#custom-profile-name-field"), customProfileName: $("#custom-profile-name"), settingsPanel: $("#settings-panel"), settingsShell: $("#settings-shell"), settingsBody: $("#settings-body"), settingsToggle: $("#settings-toggle"), settingsExampleToggle: $("#settings-example-toggle"), theme: $("#setting-theme"), fontSelect: $("#setting-editor-font"), fontSizeValue: $("#font-size-value"), scrollSync: $("#scroll-sync"), textColoring: $("#text-coloring"), boldCode: $("#bold-code"), addedBackground: $("#added-background"), plainEditBars: $("#plain-edit-bars"), finalBarsThrough: $("#final-bars-through"), previewTransposeMain: $("#preview-transpose-main"), previewTransposeMainDown: $("#preview-transpose-main-down"), previewTransposeMainUp: $("#preview-transpose-main-up"), previewSpellingMain: $("#preview-spelling-main"), previewTranspose: $("#preview-transpose"), previewTransposeDown: $("#preview-transpose-down"), previewTransposeUp: $("#preview-transpose-up"), previewSpelling: $("#preview-spelling"), previewDoubleSharp: $("#preview-double-sharp"), previewTheoretical: $("#preview-theoretical"), openScoreWindow: $("#open-score-window"),
+    settingsGrid: $("#settings-grid"), settingsAdvanced: $("#settings-advanced"), settingsAdvancedGrid: $("#settings-advanced-grid"), settingsProfilePicker: $("#settings-profile-picker"), settingsRecommendationValues: $("#settings-recommendation-values"), customProfileNameField: $("#custom-profile-name-field"), customProfileName: $("#custom-profile-name"), settingsPanel: $("#settings-panel"), settingsShell: $("#settings-shell"), settingsBody: $("#settings-body"), settingsToggle: $("#settings-toggle"), settingsExampleToggle: $("#settings-example-toggle"), theme: $("#setting-theme"), fontSelect: $("#setting-editor-font"), fontSizeValue: $("#font-size-value"), scrollSync: $("#scroll-sync"), addedBackground: $("#added-background"), plainEditBars: $("#plain-edit-bars"), finalBarsThrough: $("#final-bars-through"), previewTransposeMain: $("#preview-transpose-main"), previewTransposeMainDown: $("#preview-transpose-main-down"), previewTransposeMainUp: $("#preview-transpose-main-up"), previewSpellingMain: $("#preview-spelling-main"), previewTranspose: $("#preview-transpose"), previewTransposeDown: $("#preview-transpose-down"), previewTransposeUp: $("#preview-transpose-up"), previewSpelling: $("#preview-spelling"), previewDoubleSharp: $("#preview-double-sharp"), previewTheoretical: $("#preview-theoretical"), openScoreWindow: $("#open-score-window"),
     correctionCard: $(".correction-card"), correctionHeading: $(".correction-card .editor-heading"), correctionContext: $(".correction-context-bar"), outputHeading: $(".output-card .editor-heading"), outputSettingsToggle: $("#output-settings-toggle"), outputSettingsMobile: $("#output-settings-mobile"), previewSettingsToggle: $("#preview-settings-toggle"), previewSettingsMobile: $("#preview-settings-mobile"), removalControls: $(".removal-controls"), correction: $("#correction-text"), input: $("#input-text"), output: $("#output-text"), finalOutput: $("#final-output-text"), finalPreview: $("#final-score-preview"), committedOutput: $("#committed-output-text"),
     workspace: $(".workspace"), fontPanel: $(".font-panel"), displaySettingsShell: $("#display-settings-shell"), displaySettingsToggle: $("#display-settings-toggle"), correctionGuide: $(".correction-input-guide"), guideToggleAll: $("#guide-toggle-all"), correctionShell: $("#correction-shell"), inputShell: $("#input-shell"), outputShell: $("#output-shell"), finalOutputShell: $("#final-output-shell"),
     correctionLines: $("#correction-lines"), correctionModes: $("#correction-modes"), correctionGrid: $("#correction-grid"), inputLines: $("#input-lines"), outputLines: $("#output-lines"), finalOutputLines: $("#final-output-lines"), committedOutputLines: $("#committed-output-lines"),
@@ -11,7 +11,8 @@
     removalTargets: $("#hyphen-removal-targets"), removalLinked: $("#hyphen-removal-linked"), lyricHyphenMode: $("#lyric-hyphen-mode"), removalSummary: $("#removal-summary"), measureCapacityWarning: $("#measure-capacity-warning"), measureCapacityWarningText: $("#measure-capacity-warning-text"), measureCapacityWarningOpen: $("#measure-capacity-warning-open"), measureCapacityWarningDismiss: $("#measure-capacity-warning-dismiss"),
     statusDetail: $("#status-detail"), toast: $("#toast"), helpDialog: $("#help-dialog"), helpExamplePreview: $("#help-example-preview"), historyDialog: $("#history-dialog"), historyList: $("#history-list"), historyPreviewPanel: $("#history-preview-panel"), historyPreviewTabs: $("#history-preview-tabs"), historyTextPreview: $("#history-text-preview"), historyPreview: $("#history-score-preview"), historyPreviewTitle: $("#history-preview-title"), historyPreviewDate: $("#history-preview-date"), historyRestore: $("#history-restore"), historyCopyReport: $("#history-copy-report"), historyExportBackup: $("#history-export-backup"), historyImportBackup: $("#history-import-backup"), historyBackupFile: $("#history-backup-file"), historyDeleteAll: $("#history-delete-all"), keySettingsDialog: $("#key-settings-dialog"), keySettingsList: $("#key-settings-list"), keySettingsPreview: $("#key-settings-score-preview"), musicXmlHandoffDialog: $("#musicxml-handoff-dialog")
   };
-  elements.displaySettingsToggle.insertAdjacentElement("afterend", elements.fontPanel);
+  // 新表示（index.html）は置き場所をHTMLに書いてあるので動かさない
+  if (globalThis.CBFLayoutChoice?.enabled !== true) elements.displaySettingsToggle.insertAdjacentElement("afterend", elements.fontPanel);
   const correctionGuideItems = [...document.querySelectorAll(".guide-item")];
   const contextHelpButtons = [...document.querySelectorAll(".context-help-button")];
   let contextHelpHoverTimer;
@@ -170,8 +171,7 @@
   // ROW-042 (prototype): the A-10 one-table view of 03 and 04, opened with
   // ?rowEditA10=1. Each row shows whether it follows 自動 or not, and switches
   // between 自動 and 原文 with one press.
-  const rowEditA10Enabled = globalThis.CBFLayoutChoice?.enabled === true
-    || new URLSearchParams(globalThis.location?.search || "").get("rowEditA10") === "1";
+  const rowEditA10Enabled = globalThis.CBFLayoutChoice?.enabled === true;
   let rowCheckIndices = new Set();
   let lastGeneratedOutput = "";
   let sourceLineIdSequence = 0;
@@ -192,8 +192,6 @@
   const FONT_STORAGE_KEY = "chordWikiBarFormatter.editorFont.v1";
   const FONT_SIZE_STORAGE_KEY = "chordWikiBarFormatter.editorFontSize.v1";
   const SCROLL_SYNC_STORAGE_KEY = "chordWikiBarFormatter.scrollSync.v1";
-  const TEXT_COLORING_STORAGE_KEY = "chordWikiBarFormatter.textColoring.v1";
-  const BOLD_CODE_STORAGE_KEY = "chordWikiBarFormatter.boldCode.v1";
   const ADDED_BACKGROUND_STORAGE_KEY = "chordWikiBarFormatter.addedBackground.v1";
   const REMOVAL_STORAGE_KEY = "chordWikiBarFormatter.hyphenRemovalTargets.v3";
   const LYRIC_HYPHEN_MODE_STORAGE_KEY = "chordWikiBarFormatter.lyricHyphenMode.v1";
@@ -375,6 +373,8 @@
     const size = Math.max(10, Math.min(24, Number(value) || 14));
     document.documentElement.style.setProperty("--editor-font-size", `${size}px`);
     elements.fontSizeValue.value = String(size);
+    elements.fontSizeValue.setAttribute("aria-valuetext", `${size}px`);
+    $("#font-size-output").textContent = `${size}px`;
     localStorage.setItem(FONT_SIZE_STORAGE_KEY, String(size));
   }
   function cycleEditorFont(direction) {
@@ -1526,8 +1526,12 @@
     notify(`変換後から${targetRows}行分の行修正を復元しました。${unresolvedRows ? ` ${unresolvedRows}行は復元できないため空欄です。` : ""}`);
   }
   elements.correctionRebuildAll.addEventListener("click", rebuildCorrectionsFromOutput);
+  let supportShown = [];
+  let supportTimer = 0;
   function renderSupport(messages, correctionErrors = []) {
     const items = Array.isArray(messages) ? messages : [messages];
+    clearTimeout(supportTimer);
+    supportShown = items;
     elements.statusDetail.textContent = "";
     items.filter(Boolean).forEach((message) => {
       const row = document.createElement("div");
@@ -1548,6 +1552,16 @@
       });
       elements.statusDetail.append(row);
     });
+  }
+  // 入力中は注意を出さず、入力が止まってから出す（変換から0.7秒後＝打ち終わりの約0.8秒後）。
+  // 直して消える注意と「自動整形しました。」は、すぐ反映する。
+  function settleSupport(messages, correctionErrors) {
+    clearTimeout(supportTimer);
+    const kept = supportShown.filter((message) => messages.includes(message));
+    const done = messages.length === 1 && messages[0] === "自動整形しました。";
+    if (done || kept.length === messages.length) return renderSupport(messages, correctionErrors);
+    if (kept.length !== supportShown.length) renderSupport(kept, correctionErrors);
+    supportTimer = setTimeout(() => renderSupport(messages, correctionErrors), 700);
   }
   let resultAlignmentFrame;
   function syncResultRowAlignment() {
@@ -1605,8 +1619,8 @@
       editorFontStack: getComputedStyle(document.documentElement).getPropertyValue("--editor-font").trim(),
       editorFontSize: elements.fontSizeValue.value,
       scrollSync: scrollSyncEnabled,
-      textColoring: elements.textColoring.checked,
-      boldCode: elements.boldCode.checked
+      textColoring: true,
+      boldCode: true
     };
   }
   function publishScoreWindow() {
@@ -1760,8 +1774,8 @@
         editorFont: elements.fontSelect.value,
         editorFontSize: elements.fontSizeValue.value,
         scrollSync: elements.scrollSync.checked,
-        textColoring: elements.textColoring.checked,
-        boldCode: elements.boldCode.checked,
+        textColoring: true,
+        boldCode: true,
         addedBackground: elements.addedBackground.checked
       }
     };
@@ -2373,7 +2387,7 @@
     if (file.size > 20 * 1024 * 1024) throw new Error("20MBを超えるファイルは読み込めません。");
     return CBFBackupData.toSnapshot(CBFBackupData.parse(await file.text()));
   }
-  function convert({ refreshCorrections = false, preserveUserEdits = false, changedLineIndices = null, sourceChangedLineIndices = null, suppressMeasureCapacityWarning = false } = {}) {
+  function convert({ refreshCorrections = false, preserveUserEdits = false, changedLineIndices = null, sourceChangedLineIndices = null, suppressMeasureCapacityWarning = false, settle = false } = {}) {
     const settings = validatedSettings();
     if (!settings.valid) {
       updateMeasureCapacityWarning();
@@ -2453,10 +2467,11 @@
     elements.correctionCount.textContent = `${lineCount(elements.correction.value)}行`;
     updateLineNumbers(elements.correction, elements.correctionLines);
     updateCorrectionModes();
-    renderSupport(result.warnings, result.correctionErrors || []);
+    if (settle) settleSupport(result.warnings, result.correctionErrors || []);
+    else renderSupport(result.warnings, result.correctionErrors || []);
   }
   function scheduleConversion(refreshCorrections = false, changedLineIndices = null, sourceChangedLineIndices = null) {
-    renderSupport("解析中…");
+    clearTimeout(supportTimer);
     pendingCorrectionRefresh ||= refreshCorrections;
     if (changedLineIndices) changedLineIndices.forEach((lineIndex) => pendingCorrectionLineIndices.add(lineIndex));
     if (sourceChangedLineIndices) sourceChangedLineIndices.forEach((lineIndex) => pendingSourceLineIndices.add(lineIndex));
@@ -2472,7 +2487,8 @@
         refreshCorrections: refresh,
         preserveUserEdits: !refresh,
         changedLineIndices: changed?.size ? changed : null,
-        sourceChangedLineIndices: sourceChanged?.size ? sourceChanged : null
+        sourceChangedLineIndices: sourceChanged?.size ? sourceChanged : null,
+        settle: true
       });
     }, 100);
   }
@@ -2488,7 +2504,7 @@
       for (let index = 0; index < inputLineCount; index += 1) {
         if (!manualOutputLines.has(index)) changed.add(index);
       }
-      if (changed.size) convert({ preserveUserEdits: true, changedLineIndices: changed });
+      if (changed.size) convert({ preserveUserEdits: true, changedLineIndices: changed, settle: true });
       else validatedSettings();
     }, 100);
   }
@@ -2559,24 +2575,10 @@
   elements.fontSelect.addEventListener("change", () => { applyEditorFont(elements.fontSelect.value); updateFontCycleButtons(); publishScoreWindow(); markActivity(); });
   $("#font-previous").addEventListener("click", () => { cycleEditorFont(-1); publishScoreWindow(); markActivity(); });
   $("#font-next").addEventListener("click", () => { cycleEditorFont(1); publishScoreWindow(); markActivity(); });
-  $("#font-size-down").addEventListener("click", () => { applyEditorFontSize(Number.parseInt(elements.fontSizeValue.value, 10) - 1); publishScoreWindow(); markActivity(); });
-  $("#font-size-up").addEventListener("click", () => { applyEditorFontSize(Number.parseInt(elements.fontSizeValue.value, 10) + 1); publishScoreWindow(); markActivity(); });
-  elements.fontSizeValue.addEventListener("change", () => { applyEditorFontSize(elements.fontSizeValue.value); publishScoreWindow(); markActivity(); });
+  elements.fontSizeValue.addEventListener("input", () => { applyEditorFontSize(elements.fontSizeValue.value); publishScoreWindow(); markActivity(); });
   elements.scrollSync.addEventListener("change", () => {
     scrollSyncEnabled = elements.scrollSync.checked;
     localStorage.setItem(SCROLL_SYNC_STORAGE_KEY, String(scrollSyncEnabled));
-    publishScoreWindow();
-    markActivity();
-  });
-  elements.textColoring.addEventListener("change", () => {
-    document.documentElement.classList.toggle("colorized-editors", elements.textColoring.checked);
-    localStorage.setItem(TEXT_COLORING_STORAGE_KEY, String(elements.textColoring.checked));
-    publishScoreWindow();
-    markActivity();
-  });
-  elements.boldCode.addEventListener("change", () => {
-    document.documentElement.classList.toggle("bold-chords", elements.boldCode.checked);
-    localStorage.setItem(BOLD_CODE_STORAGE_KEY, String(elements.boldCode.checked));
     publishScoreWindow();
     markActivity();
   });
@@ -4111,12 +4113,6 @@
     elements.scrollSync.checked = true;
     scrollSyncEnabled = true;
     localStorage.setItem(SCROLL_SYNC_STORAGE_KEY, "true");
-    elements.textColoring.checked = true;
-    document.documentElement.classList.add("colorized-editors");
-    localStorage.setItem(TEXT_COLORING_STORAGE_KEY, "true");
-    elements.boldCode.checked = true;
-    document.documentElement.classList.add("bold-chords");
-    localStorage.setItem(BOLD_CODE_STORAGE_KEY, "true");
     elements.addedBackground.checked = true;
     localStorage.setItem(ADDED_BACKGROUND_STORAGE_KEY, "true");
     setDisplaySettingsOpen(false);
@@ -4419,10 +4415,8 @@
   applyEditorFontSize(localStorage.getItem(FONT_SIZE_STORAGE_KEY) || 14);
   scrollSyncEnabled = localStorage.getItem(SCROLL_SYNC_STORAGE_KEY) !== "false";
   elements.scrollSync.checked = scrollSyncEnabled;
-  elements.textColoring.checked = localStorage.getItem(TEXT_COLORING_STORAGE_KEY) !== "false";
-  document.documentElement.classList.toggle("colorized-editors", elements.textColoring.checked);
-  elements.boldCode.checked = localStorage.getItem(BOLD_CODE_STORAGE_KEY) !== "false";
-  document.documentElement.classList.toggle("bold-chords", elements.boldCode.checked);
+  // 文字色付けと太字コードは常に有効（設定は置かない）
+  document.documentElement.classList.add("colorized-editors", "bold-chords");
   elements.addedBackground.checked = localStorage.getItem(ADDED_BACKGROUND_STORAGE_KEY) !== "false";
   elements.plainEditBars.checked = localStorage.getItem(PLAIN_EDIT_BARS_STORAGE_KEY) === "true";
   elements.finalBarsThrough.checked = localStorage.getItem(FINAL_BARS_THROUGH_STORAGE_KEY) === "true";

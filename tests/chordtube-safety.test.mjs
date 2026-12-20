@@ -6,7 +6,7 @@ import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 import {fetchSourcePage,validateSourceUrl,isPublicAddress,parseChordTubeHtml,createChordTubeMiddleware,createQuota} from '../scripts/chordtube-backend.mjs';
-import {parseChordTubeJson} from '../js/chordtube-converter.js';
+import {parseChordTubeJson} from '../js/chordtube/chordtube-converter.js';
 
 const allowed='https://chordtube.net/videos/cw0Rel6q7oc';
 for(const url of ['https://example.com/videos/cw0Rel6q7oc','http://chordtube.net/videos/cw0Rel6q7oc','https://chordtube.net.evil.test/videos/cw0Rel6q7oc','https://chordtube.net@127.0.0.1/videos/cw0Rel6q7oc','https://chordtube.net:444/videos/cw0Rel6q7oc','https://chordtube.net./videos/cw0Rel6q7oc',allowed+'?next=https://example.com',allowed+'#fragment','https://chordtube.net/admin/anything'])assert.throws(()=>validateSourceUrl(url));
@@ -52,7 +52,7 @@ for(const invalid of [null,false,0,'',[],{}]){
 }
 try{
  globalThis.document={querySelector:()=>({content:'/chordtube-api'})};
- const source=fs.readFileSync(new URL('../js/chordtube-api.js',import.meta.url),'utf8').replace("'./chordtube-converter.js'",JSON.stringify(new URL('../js/chordtube-converter.js',import.meta.url).href));
+ const source=fs.readFileSync(new URL('../js/chordtube/chordtube-api.js',import.meta.url),'utf8').replace("'./chordtube-converter.js'",JSON.stringify(new URL('../js/chordtube/chordtube-converter.js',import.meta.url).href));
  const api=await import('data:text/javascript,'+encodeURIComponent(source));
  globalThis.fetch=async()=>new Response('x'.repeat(5_000_001),{headers:{'Content-Type':'application/json'}});
  await assert.rejects(api.requestChordTube('/fetch',{url:allowed}),/応答が大きすぎ/);

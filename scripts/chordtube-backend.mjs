@@ -3,7 +3,7 @@ import dns from 'node:dns';
 import net from 'node:net';
 import fs from 'node:fs';
 import path from 'node:path';
-import {parseChordTubeHtml} from '../js/chordtube-html.js';
+import {parseChordTubeHtml} from '../js/chordtube/chordtube-html.js';
 export {parseChordTubeHtml};
 
 const MAX_BYTES=5_000_000;

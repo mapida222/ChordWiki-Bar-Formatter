@@ -5,9 +5,9 @@ const fs = require("fs");
 const path = require("path");
 
 const root = path.resolve(__dirname, "..");
-const css = fs.readFileSync(path.join(root, "style.css"), "utf8");
-const app = fs.readFileSync(path.join(root, "js", "app.js"), "utf8");
-const html = fs.readFileSync(path.join(root, "index.html"), "utf8");
+const css = fs.readFileSync(path.join(root, "css", "style.css"), "utf8");
+const app = fs.readFileSync(path.join(root, "js", "formatter", "app.js"), "utf8");
+const html = fs.readFileSync(path.join(root, "old.html"), "utf8");
 
 assert(css.includes("@media (max-width: 699px)"), "narrow screens must use the linked-editor layout");
 assert(css.includes(".score-window-toolbar { grid-template-columns: minmax(0, 1fr);"), "the realtime editor toolbar must place controls below the title on mobile");

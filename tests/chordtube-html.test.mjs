@@ -1,9 +1,9 @@
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import vm from 'node:vm';
-const source=fs.readFileSync(new URL('../js/chordtube-html.js',import.meta.url),'utf8');
+const source=fs.readFileSync(new URL('../js/chordtube/chordtube-html.js',import.meta.url),'utf8');
 assert(!/node:|Buffer\.|fetch\(|eval\(|new Function/.test(source),'HTML parsing must run without Node, network or executing scripts');
-const {parseChordTubeHtml}=await import('../js/chordtube-html.js');
+const {parseChordTubeHtml}=await import('../js/chordtube/chordtube-html.js');
 const {parseChordTubeHtml:serverParser}=await import('../scripts/chordtube-backend.mjs');
 const html=fs.readFileSync(new URL('fixtures/unified-sample.html',import.meta.url),'utf8');
 const savedFetch=globalThis.fetch;
@@ -16,7 +16,7 @@ try {
  assert.throws(()=>parseChordTubeHtml('あ'.repeat(1_666_667)),/5MB/,'limit must count UTF-8 bytes');
  assert.throws(()=>parseChordTubeHtml(null),/HTMLテキスト/);
 } finally { globalThis.fetch=savedFetch; }
-const controller=fs.readFileSync(new URL('../js/conversion-tools-page.js',import.meta.url),'utf8');
+const controller=fs.readFileSync(new URL('../js/conversion/conversion-tools-page.js',import.meta.url),'utf8');
 const loadFunction=controller.match(/async function loadTube\(endpoint,body,label\)\{[\s\S]*?\n\}/)?.[0];
 assert(loadFunction);
 const elements={};let converted=null,requests=0;

@@ -28,7 +28,7 @@ function run(label, command, args) {
 }
 
 function checkStaticReleasePolicy() {
-  const htmlFiles = ["index.html", "chordwiki-preview.html", "committed-preview.html", "privacy.html"];
+  const htmlFiles = ["index.html", "old.html", "chordwiki-preview.html", "committed-preview.html", "privacy.html"];
   const requiredCspDirectives = ["object-src 'none'", "base-uri 'none'", "form-action 'none'"];
   const failures = [];
 
@@ -46,7 +46,7 @@ function checkStaticReleasePolicy() {
     }
   }
 
-  const sourceFiles = ["index.html", "chordwiki-preview.html", "committed-preview.html", "privacy.html"];
+  const sourceFiles = ["index.html", "old.html", "chordwiki-preview.html", "committed-preview.html", "privacy.html"];
   for (const file of sourceFiles) {
     const html = fs.readFileSync(path.join(root, file), "utf8");
     if (/href=["']javascript:/i.test(html)) failures.push(`${file}: javascript:リンクを検出`);
@@ -62,7 +62,7 @@ function checkStaticReleasePolicy() {
 }
 
 function checkBuildOutput() {
-  const required = ["index.html", "chordwiki-preview.html", "committed-preview.html", "privacy.html"];
+  const required = ["index.html", "old.html", "chordwiki-preview.html", "committed-preview.html", "privacy.html"];
   const missing = required.filter((file) => !fs.existsSync(path.join(root, "dist", file)));
   if (missing.length) {
     missing.forEach((file) => console.error(`FAIL: dist/${file} が生成されていない`));

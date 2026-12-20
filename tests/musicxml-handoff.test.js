@@ -6,11 +6,11 @@ const path = require("path");
 
 const root = path.join(__dirname, "..");
 const html = fs.readFileSync(path.join(root, "musicxml-converter.html"), "utf8");
-const formatterHtml = fs.readFileSync(path.join(root, "index.html"), "utf8");
+const formatterHtml = fs.readFileSync(path.join(root, "old.html"), "utf8");
 const previewHtml = fs.readFileSync(path.join(root, "committed-preview.html"), "utf8");
-const page = fs.readFileSync(path.join(root, "js", "musicxml-converter-page.js"), "utf8");
-const app = fs.readFileSync(path.join(root, "js", "app.js"), "utf8");
-const preview = fs.readFileSync(path.join(root, "js", "committed-preview-window.js"), "utf8");
+const page = fs.readFileSync(path.join(root, "js", "musicxml", "musicxml-converter-page.js"), "utf8");
+const app = fs.readFileSync(path.join(root, "js", "formatter", "app.js"), "utf8");
+const preview = fs.readFileSync(path.join(root, "js", "preview", "committed-preview-window.js"), "utf8");
 const vm = require('node:vm');
 const handoffFunction=app.match(/  function applyMusicXmlHandoff\(text\) \{[\s\S]*?\n  \}/)?.[0];
 assert(handoffFunction, 'Formatter must expose the handoff application function');
