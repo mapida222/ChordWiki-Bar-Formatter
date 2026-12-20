@@ -1283,8 +1283,8 @@ function addFrameGrips(w) {
     .lab-grip-right::before{top:0;bottom:0;right:0;width:1px;background:#a1a1aa}
     .lab-grip-right::after{top:50%;right:0;width:4px;height:28px;margin-top:-14px;border-radius:3px;background:#a1a1aa}
     .lab-grip-corner{right:0;bottom:0;width:16px;height:16px;cursor:nwse-resize}
-    .lab-grip.lab-grip-corner::after{right:3px;bottom:3px;width:7px;height:7px;border-right:2px solid #a1a1aa;border-bottom:2px solid #a1a1aa;border-radius:0 0 3px 0;opacity:.8}
-    .lab-grip.lab-grip-corner:hover::after,.lab-grip.lab-grip-corner:focus-visible::after,.lab-grip.lab-grip-corner.dragging::after{border-color:#2f6fb0;opacity:1}
+    .lab-grip.lab-grip-corner::after{right:2px;bottom:2px;width:12px;height:12px;opacity:1;background:linear-gradient(135deg,transparent calc(50% - .7px),#8b8b93 50%,transparent calc(50% + .7px),transparent calc(75% - .7px),#8b8b93 75%,transparent calc(75% + .7px))}
+    .lab-grip.lab-grip-corner:hover::after,.lab-grip.lab-grip-corner:focus-visible::after,.lab-grip.lab-grip-corner.dragging::after{background:linear-gradient(135deg,transparent calc(50% - .7px),#2f6fb0 50%,transparent calc(50% + .7px),transparent calc(75% - .7px),#2f6fb0 75%,transparent calc(75% + .7px))}
   `);
   frames.forEach((frame) => {
     [['bottom', false, true, 'の高さを調整'], ['right', true, false, 'の幅を調整'], ['corner', true, true, 'の幅と高さを調整']].forEach(([edge, x, y, text]) => {
