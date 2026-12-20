@@ -4123,6 +4123,7 @@
     setSettingsMode("compact");
     setSettingsExamplesOpen(false);
     positionSettingsPanel();
+    globalThis.CBFLayoutSizeReset?.();
     notify("レイアウトと表示設定を初期化しました。");
   }
   $("#reset-layout").addEventListener("click", () => {
