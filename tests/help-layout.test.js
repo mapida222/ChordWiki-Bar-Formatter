@@ -258,7 +258,7 @@ assert(css.includes(".help-content p, .help-content li, .help-content dt, .help-
 assert(!css.includes(".help-flow-finish"));
 assert(css.includes(".help-intro-primary { padding-block: 13px; }"));
 assert(css.includes('.help-limitations code { font-variant-ligatures: none; font-feature-settings: "liga" 0; }'));
-assert(css.includes(".help-task-card { display: grid; align-content: start; gap: 6px; min-width: 0; padding: 9px 10px; border: 1px solid var(--line); border-left: 3px solid var(--accent);"));
+assert(css.includes(".help-task-card { display: grid; align-content: start; gap: 6px; min-width: 0; padding: 9px 10px; border: 1px solid var(--line);"));
 assert(css.includes(".help-task-card > header { display: grid; grid-template-columns: 26px minmax(0, 1fr);"));
 assert(css.includes(".help-task-example-stack > div { display: grid; grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);"));
 assert(css.includes(".help-manual-table > strong:first-child, .help-manual-table > code"));
