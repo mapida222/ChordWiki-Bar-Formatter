@@ -170,7 +170,8 @@
   // ROW-042 (prototype): the A-10 one-table view of 03 and 04, opened with
   // ?rowEditA10=1. Each row shows whether it follows 自動 or not, and switches
   // between 自動 and 原文 with one press.
-  const rowEditA10Enabled = new URLSearchParams(globalThis.location?.search || "").get("rowEditA10") === "1";
+  const rowEditA10Enabled = globalThis.CBFLayoutChoice?.enabled === true
+    || new URLSearchParams(globalThis.location?.search || "").get("rowEditA10") === "1";
   let rowCheckIndices = new Set();
   let lastGeneratedOutput = "";
   let sourceLineIdSequence = 0;
@@ -1718,7 +1719,7 @@
       ? `歌詞行 ${result.hiddenLyricHyphens}個をすべて省略`
       : lyricHyphenMode === "show" || targets.length === 0 || targets.includes(0)
       ? "すべて表示"
-      : `削除 ${result.removedHyphens}個 / ${result.changedMeasures}小節`;
+      : `ハイフン省略：${result.removedHyphens}個（${result.changedMeasures}小節）`;
   }
   // This page opens its dialogs with showModal(), which puts them in the top layer, above any z-index.
   // Show the toast inside the open dialog so it is not hidden behind it; otherwise keep it in the page.

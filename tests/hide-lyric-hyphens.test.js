@@ -23,6 +23,13 @@ assert.strictEqual(hideAll(expressive).output, expressive);
 const codeOnly = CBFConverter.renderCompletedOutput("[|][C][----][|]", [0], 4, true);
 assert.strictEqual(codeOnly.output, "|[C]----|");
 
+// 歌詞のある行の中でも、歌詞のない小節はコードの長さが分かるようにハイフンを残す。
+const mixedLine = "[|][C][----]あい[|][Am][----][F][----][|]";
+for (const result of [hide(mixedLine), hideAll(mixedLine)]) {
+  assert.strictEqual(result.output, "[|][C]あい[|][Am][----][F][----][|]");
+  assert.strictEqual(result.hiddenLyricHyphens, 4);
+}
+
 const disabled = CBFConverter.renderCompletedOutput("[|][C][----]歌詞続く[|]", [0], 4, false);
 assert.strictEqual(disabled.output, "[|][C][----]歌詞続く[|]");
 

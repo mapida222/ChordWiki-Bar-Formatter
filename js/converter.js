@@ -2363,9 +2363,11 @@
     let hiddenHyphens = 0;
     const flush = () => {
       const chordCount = chordsOf(measure).length;
+      // 歌詞のある行の中でも、歌詞のない小節は長さが分かるように残す
+      const instrumental = isCodeOnlyMeasure(measure);
       measure.forEach((token) => {
         const pureHyphen = token.kind === "hyphen" && /^-+$/u.test(token.value.replace(/ /g, ""));
-        if (chordCount >= 1 && (includeDenseMeasures || chordCount < 3) && pureHyphen) hiddenHyphens += rhythmWidth(token);
+        if (!instrumental && chordCount >= 1 && (includeDenseMeasures || chordCount < 3) && pureHyphen) hiddenHyphens += rhythmWidth(token);
         else output.push(token);
       });
       measure = [];
