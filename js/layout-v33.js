@@ -115,9 +115,10 @@ function switchFrame(w) {
     #correction-modes>.correction-mode-row,#correction-grid>.correction-grid-row,.a10-output-rows>span,#correction-lines>span,#output-lines>span{height:${ROW}px!important}
     .lab-rows{position:absolute;z-index:30;overflow:auto;background:#fff;box-sizing:border-box;padding-top:14px}
     .lab-rows.lab-hide{display:none}
-    .lab-body{height:${ROW}px!important;min-height:0!important;max-height:none!important;overflow:visible!important;white-space:nowrap;width:max-content;min-width:100%;box-sizing:border-box;padding:0 10px 0 calc(10px + 1em)!important;border:0!important;background:transparent!important;border-bottom:1px solid #edf1f6!important;display:flex;flex-direction:column;justify-content:flex-end}
+    .lab-body{height:${ROW}px!important;min-height:0!important;max-height:none!important;overflow:visible!important;white-space:nowrap;width:max-content;min-width:100%;box-sizing:border-box;padding:0 2em!important;border:0!important;background:transparent!important;border-bottom:1px solid #edf1f6!important;display:flex;flex-direction:column;justify-content:flex-end}
     .lab-body.lab-current{background:#fff6c2!important}
-    .lab-body>*{margin:0!important}
+    .lab-body>*{width:var(--lab-score-w,auto);min-width:0!important;margin:0 auto!important}
+    .lab-rows.lab-measure .lab-body>*{width:max-content!important}
     .lab-switch-button{border:0;border-radius:6px;padding:5px 0;width:190px;background:#17324d;color:#fff;cursor:pointer;white-space:nowrap}
   `;
   d.head.append(style);
@@ -126,10 +127,21 @@ function switchFrame(w) {
   const tail = d.createElement('div');
   card.append(list);
   let current = -1;
+  // 一番長い行の幅にそろえて、譜面全体を中央に置く（行の左端はそろえたまま）
+  const center = () => {
+    list.classList.add('lab-measure');
+    const width = Math.max(0, ...[...list.querySelectorAll('.lab-body>*')].map((line) => line.offsetWidth));
+    list.classList.remove('lab-measure');
+    if (!width) return;
+    list.style.setProperty('--lab-score-w', `${width}px`);
+    // 枠の幅も譜面に合わせる（左右の余白は行の padding の2文字分）
+    w.CBFFitWidth?.(width + 2 * parseFloat(w.getComputedStyle(list.querySelector('.lab-body')).paddingLeft), list);
+  };
   const place = () => {
     const c = card.getBoundingClientRect();
     const r = out.getBoundingClientRect();
     Object.assign(list.style, { left: `${r.left - c.left - card.clientLeft}px`, top: `${r.top - c.top - card.clientTop}px`, width: `${r.width}px`, height: `${r.height}px` });
+    center();
     // テキスト側と同じ量までスクロールできるようにする
     // 末尾に余白を1行足し、最後の行まで余裕を持って送れるようにする
     tail.style.height = `${Math.max(0, out.scrollHeight - 14 - preview.children.length * ROW) + ROW}px`;
@@ -1215,6 +1227,30 @@ function addFrameGrips(w) {
     root.style.setProperty('--h-out', next);
     w.requestAnimationFrame(() => w.dispatchEvent(new w.Event('resize')));
   });
+  // 幅を自分で変えていなければ、枠を一番長い行が収まる幅にして中央に置く（狭い曲でも上の操作列が並ぶ960pxは保つ）
+  let need = 0;
+  let scoreList = null;
+  const fitWidth = () => {
+    const off = Number.isFinite(size.width) || !need || !scoreList?.clientWidth;
+    let width = 0;
+    if (!off) {
+      const outside = root.getBoundingClientRect().width - scoreList.clientWidth;
+      width = Math.ceil(Math.max(960, need + outside + (scoreList.offsetWidth - scoreList.clientWidth)));
+    }
+    const value = width ? `${width}px` : '';
+    if ((root.dataset.fit || '') === value) return;
+    root.dataset.fit = value;
+    [[root, value]].forEach(([element, max]) => {
+      if (max) {
+        element.style.setProperty('max-width', max, 'important');
+        element.style.setProperty('margin-left', 'auto', 'important');
+        element.style.setProperty('margin-right', 'auto', 'important');
+        element.style.setProperty('width', '100%', 'important');
+      } else ['max-width', 'margin-left', 'margin-right', 'width'].forEach((name) => element.style.removeProperty(name));
+    });
+    w.requestAnimationFrame(() => w.dispatchEvent(new w.Event('resize')));
+  };
+  w.CBFFitWidth = (width, list) => { need = width; scoreList = list; fitWidth(); };
   const apply = () => {
     frames.forEach((frame) => {
       if (Number.isFinite(size[frame.name])) root.style.setProperty(frame.prop, `${clamp(size[frame.name], frame.min, 4000)}px`);
@@ -1223,6 +1259,7 @@ function addFrameGrips(w) {
     });
     root.classList.toggle('lab-wide-set', Number.isFinite(size.width));
     if (Number.isFinite(size.width)) root.style.setProperty('--w-ui', `${clamp(size.width, 700, 4000)}px`);
+    fitWidth();
     w.dispatchEvent(new w.Event('resize'));
   };
   const save = () => {
