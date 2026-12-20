@@ -117,8 +117,8 @@ function switchFrame(w) {
     .lab-rows.lab-hide{display:none}
     .lab-body{height:${ROW}px!important;min-height:0!important;max-height:none!important;overflow:visible!important;white-space:nowrap;width:max-content;min-width:100%;box-sizing:border-box;padding:0 2em!important;border:0!important;background:transparent!important;border-bottom:1px solid #edf1f6!important;display:flex;flex-direction:column;justify-content:flex-end}
     .lab-body.lab-current{background:#fff6c2!important}
-    .lab-body>*{width:var(--lab-score-w,auto);min-width:0!important;margin:0 auto!important}
-    .lab-rows.lab-measure .lab-body>*{width:max-content!important}
+    .lab-body>*{width:var(--lab-score-w,auto);min-width:0!important;margin:0!important;zoom:var(--lab-zoom,1)}
+    .lab-rows.lab-measure .lab-body>*{width:max-content!important;zoom:1}
     .lab-switch-button{border:0;border-radius:6px;padding:5px 0;width:190px;background:#17324d;color:#fff;cursor:pointer;white-space:nowrap}
   `;
   d.head.append(style);
@@ -127,7 +127,7 @@ function switchFrame(w) {
   const tail = d.createElement('div');
   card.append(list);
   let current = -1;
-  // 一番長い行の幅にそろえて、譜面全体を中央に置く（行の左端はそろえたまま）
+  // 一番長い行の幅を測る（曲名などの中央ぞろえと、枠の幅を合わせるのに使う）
   const center = () => {
     list.classList.add('lab-measure');
     const width = Math.max(0, ...[...list.querySelectorAll('.lab-body>*')].map((line) => line.offsetWidth));
@@ -135,7 +135,11 @@ function switchFrame(w) {
     if (!width) return;
     list.style.setProperty('--lab-score-w', `${width}px`);
     // 枠の幅も譜面に合わせる（左右の余白は行の padding の2文字分）
-    w.CBFFitWidth?.(width + 2 * parseFloat(w.getComputedStyle(list.querySelector('.lab-body')).paddingLeft), list);
+    const margin = 2 * parseFloat(w.getComputedStyle(list.querySelector('.lab-body')).paddingLeft);
+    w.CBFFitWidth?.(width + margin, list);
+    // 窓が狭くて入りきらない時は、譜面の文字を縮めて横スクロールを出さない（5割まで）
+    const zoom = list.clientWidth ? Math.max(0.5, Math.min(1, Math.floor(((list.clientWidth - margin) / width) * 1000) / 1000)) : 1;
+    list.style.setProperty('--lab-zoom', zoom);
   };
   const place = () => {
     const c = card.getBoundingClientRect();
@@ -1227,7 +1231,7 @@ function addFrameGrips(w) {
     root.style.setProperty('--h-out', next);
     w.requestAnimationFrame(() => w.dispatchEvent(new w.Event('resize')));
   });
-  // 幅を自分で変えていなければ、枠を一番長い行が収まる幅にして中央に置く（狭い曲でも上の操作列が並ぶ960pxは保つ）
+  // 幅を自分で変えていなければ、枠を一番長い行が収まる幅にして中央に置く（狭い曲でも上の操作列が並ぶ760pxは保つ）
   let need = 0;
   let scoreList = null;
   const fitWidth = () => {
@@ -1235,7 +1239,7 @@ function addFrameGrips(w) {
     let width = 0;
     if (!off) {
       const outside = root.getBoundingClientRect().width - scoreList.clientWidth;
-      width = Math.ceil(Math.max(960, need + outside + (scoreList.offsetWidth - scoreList.clientWidth)));
+      width = Math.ceil(Math.max(760, need + outside + (scoreList.offsetWidth - scoreList.clientWidth)));
     }
     const value = width ? `${width}px` : '';
     if ((root.dataset.fit || '') === value) return;
@@ -1266,13 +1270,21 @@ function addFrameGrips(w) {
     try { w.localStorage.setItem(KEY, JSON.stringify(size)); } catch { /* 保存できなければ今の画面だけで使う */ }
   };
   addStyle(d, `
-    html body .app-header,html body main,html body footer{padding-left:24px!important;padding-right:24px!important;box-sizing:border-box}
+    html body .app-header,html body main,html body footer{padding-left:clamp(24px,3vw,64px)!important;padding-right:clamp(24px,3vw,64px)!important;box-sizing:border-box}
+    html body #correction-text,html body .lab-pair .correction-card .editor-shell{overflow-x:hidden!important}
     html body .workspace.lab-wide-set{width:var(--w-ui)!important;justify-self:start}
-    .lab-grip{position:absolute;z-index:60;touch-action:none}
-    .lab-grip:hover,.lab-grip:focus-visible,.lab-grip.dragging{background:#2f6fb066;outline:none}
-    .lab-grip-bottom{left:10px;right:18px;bottom:-5px;height:9px;cursor:row-resize}
+    .lab-grip{position:absolute;z-index:60;touch-action:none;outline:none}
+    .lab-grip::before,.lab-grip::after{content:"";position:absolute;opacity:0;transition:opacity .12s}
+    .lab-grip:hover::before,.lab-grip:hover::after,.lab-grip:focus-visible::before,.lab-grip:focus-visible::after,.lab-grip.dragging::before,.lab-grip.dragging::after{opacity:1}
+    .lab-grip-bottom{left:10px;right:18px;bottom:-4px;height:9px;cursor:row-resize}
+    .lab-grip-bottom::before{left:0;right:0;top:4px;height:1px;background:#a1a1aa}
+    .lab-grip-bottom::after{left:50%;top:2px;width:28px;height:5px;margin-left:-14px;border-radius:3px;background:#a1a1aa}
     .lab-grip-right{top:10px;bottom:18px;right:0;width:7px;cursor:col-resize}
-    .lab-grip-corner{right:0;bottom:-5px;width:20px;height:20px;cursor:nwse-resize;border-radius:4px;background:linear-gradient(135deg,transparent 45%,#8a93a0 45% 55%,transparent 55% 65%,#8a93a0 65% 75%,transparent 75%)}
+    .lab-grip-right::before{top:0;bottom:0;right:0;width:1px;background:#a1a1aa}
+    .lab-grip-right::after{top:50%;right:0;width:4px;height:28px;margin-top:-14px;border-radius:3px;background:#a1a1aa}
+    .lab-grip-corner{right:0;bottom:0;width:16px;height:16px;cursor:nwse-resize}
+    .lab-grip.lab-grip-corner::after{right:2px;bottom:2px;width:12px;height:12px;opacity:1;background:linear-gradient(135deg,transparent calc(50% - .7px),#8b8b93 50%,transparent calc(50% + .7px),transparent calc(75% - .7px),#8b8b93 75%,transparent calc(75% + .7px))}
+    .lab-grip.lab-grip-corner:hover::after,.lab-grip.lab-grip-corner:focus-visible::after,.lab-grip.lab-grip-corner.dragging::after{background:linear-gradient(135deg,transparent calc(50% - .7px),#2f6fb0 50%,transparent calc(50% + .7px),transparent calc(75% - .7px),#2f6fb0 75%,transparent calc(75% + .7px))}
   `);
   frames.forEach((frame) => {
     [['bottom', false, true, 'の高さを調整'], ['right', true, false, 'の幅を調整'], ['corner', true, true, 'の幅と高さを調整']].forEach(([edge, x, y, text]) => {
