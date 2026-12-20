@@ -101,7 +101,8 @@ assert.match(html, /class="editor-tools result-utility-tools"/, "color toggle an
 const resultUtilityStart = html.indexOf('class="editor-tools result-utility-tools"');
 const resultUtilityEnd = html.indexOf('</div>', resultUtilityStart);
 const resultUtilityMarkup = html.slice(resultUtilityStart, resultUtilityEnd);
-assert(resultUtilityMarkup.includes('id="text-coloring"') && resultUtilityMarkup.includes('id="copy-button"'), "color toggle and copy must remain together in the result utility group");
+assert(!html.includes('id="text-coloring"') && resultUtilityMarkup.includes('id="copy-button"'), "copy stays in the result utility group; coloring has no setting");
+assert.match(page, /classList\.add\('colorized-output'\)/, "output coloring is always on");
 assert.match(html, /<script type="module" src="js\/musicxml\/musicxml-theme\.js"><\/script>/, "MusicXML page must include saved theme initialization in the production bundle");
 assert.match(page, /import \{ confirmManualOutput \} from ['"]\.\/musicxml-output-state\.js['"]/, "output regeneration must use the shared edit-safety guard");
 assert.match(page, /generatedOutput/, "the page must retain the latest generated output as the manual-edit baseline");

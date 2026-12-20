@@ -34,7 +34,6 @@ const ABBREVIATION_DISPLAY = Object.freeze({
 const outputPreview = $('output-preview');
 const outputHighlight = $('output-highlight');
 const outputTextLayer = document.querySelector('.output-text-layer');
-const colorToggle = $('text-coloring');
 const inputCard = document.querySelector('.converter-input-card');
 const dropZone = $('drop-zone');
 const fileInput = $('file-input');
@@ -92,7 +91,7 @@ function syncOutputHighlight() {
 function renderOutput() {
   if (!outputPreview || !outputHighlight || !outputTextLayer) return;
   outputHighlight.innerHTML = colorizeOutput(outputPreview.value);
-  outputTextLayer.classList.toggle('colorized-output', colorToggle?.checked === true);
+  outputTextLayer.classList.add('colorized-output');
   syncOutputHighlight();
 }
 let latest = null;
@@ -238,7 +237,6 @@ outputPreview.addEventListener('scroll', syncOutputHighlight);
 if (typeof ResizeObserver !== 'undefined') new ResizeObserver(syncOutputHighlight).observe(outputPreview);
 outputPreview.addEventListener('input', renderOutput);
 outputPreview.addEventListener('input', refreshReportTools);
-colorToggle.addEventListener('change', renderOutput);
 renderOutput();
 refreshAbbreviationControls();
 
