@@ -1,0 +1,77 @@
+/* 新表示：画面の骨組みと、プレビューの行の並び。読み込み順は js/new/styles.js（番号順）で、後のファイルが前を上書きする。 */
+main,.workspace{max-width:none!important;width:auto!important}
+.workspace{display:grid!important;gap:12px!important;align-content:start!important;min-height:0!important;grid-template-rows:none!important;align-items:start!important;position:static!important;grid-template-areas:none!important}
+.left-lower-stack,.right-lower-stack{display:contents!important}
+.lab-col{display:flex;flex-direction:column;gap:12px;min-width:0}
+.lab-m{position:relative!important;inset:auto!important;width:auto!important;margin:0!important;min-width:0!important;transform:none!important;grid-area:auto!important}
+.frame-resize-edge,.frame-resize-corner,.column-resize-edge{display:none!important}
+.lab-col>*{flex-shrink:0;max-width:none!important;align-self:stretch!important;justify-self:stretch!important}
+#settings-panel{height:auto!important;min-height:0!important}
+.input-card{left:0!important;width:100%!important;box-sizing:border-box}
+.lab-pair{position:relative;min-width:0}
+.lab-pair .correction-card{position:absolute!important;left:0!important;top:39px!important;width:196px!important;height:var(--h-out)!important;margin:0!important;transform:none!important;z-index:3}
+.lab-pair .correction-card #correction-shell{height:100%!important;min-height:0!important}
+.lab-pair .output-card{height:auto!important}
+#output-shell{height:var(--h-out)!important;min-height:0!important}
+#input-shell{height:var(--h-in)!important;min-height:0!important}
+#final-output-shell{height:var(--h-fin)!important;min-height:0!important;overflow:auto}
+.lab-wide #settings-grid{grid-template-columns:repeat(3,minmax(0,1fr))!important}
+
+:root{--ui-line:#e4e4e7;--ui-ink:#18181b;--ui-sub:#71717a;--ui-soft:#f4f4f5}
+.workspace{grid-template-columns:minmax(0,1fr)!important;gap:10px!important;--h-in:170px;--h-out:max(380px,calc(100vh - 380px))}
+.ui button,.ui summary,.ui select,.ui a.realtime-editor-open{
+  height:36px!important;min-height:36px!important;box-sizing:border-box;border:1px solid var(--ui-line)!important;border-radius:6px!important;background:#fff!important;color:var(--ui-ink)!important;font:500 14px/1 system-ui,sans-serif!important;padding:0 12px!important;width:auto!important;display:inline-flex;align-items:center;justify-content:center;white-space:nowrap;cursor:pointer;flex:none}
+.ui button:hover,.ui summary:hover{background:var(--ui-soft)!important}
+.ui button:focus-visible,.ui select:focus-visible{outline:2px solid #a1a1aa!important;outline-offset:2px}
+.ui{border:1px solid var(--ui-line);border-radius:10px;background:#fff;padding:8px 10px;display:flex;flex-direction:column;gap:8px;min-width:0;position:relative}
+.ui-row{display:flex;flex-wrap:wrap;align-items:center;gap:8px;min-width:0}
+.ui-row h2{margin:0;font:700 16px system-ui,sans-serif;color:var(--ui-ink);min-width:9.5em}
+.ui-right{margin-left:auto!important}
+.ui button.ui-fixed{min-width:150px!important}
+.ui button.ui-primary{background:var(--ui-ink)!important;color:#fff!important}
+.ui .context-help-button{width:24px!important;height:24px!important;min-height:24px!important;border-radius:50%!important;padding:0!important}
+.ui .input-card>.editor-heading,.ui .output-card>.editor-heading,.ui #settings-panel>:not(#settings-shell),.ui-off{display:none!important}
+.ui .input-card::before,.ui .input-card::after,.ui .output-card::before,.ui .output-card::after{display:none!important}
+.ui .lab-pair .correction-card{top:0!important}
+.ui .preview-controls{display:flex!important;flex-wrap:wrap;align-items:center;gap:8px 12px;margin:0!important}
+.ui #preview-key-settings{display:none!important}
+.ui-settings #settings-panel{flex:1 1 420px;border:0!important;box-shadow:none!important;background:transparent!important;padding:0!important;margin:0!important;min-height:0!important;height:auto!important}
+.ui-settings #settings-shell{display:flex!important;flex-direction:row!important;flex-wrap:wrap;align-items:center;gap:6px 16px;margin:0!important;padding:0!important;height:auto!important;max-height:none!important}
+.ui-settings #settings-advanced-grid{display:grid!important;grid-template-columns:repeat(auto-fit,minmax(min(250px,100%),1fr))!important;gap:6px 16px!important;width:100%}
+.ui-settings #settings-panel{max-height:none!important}
+.ui-settings #settings-shell>:not(#settings-body){display:none!important}
+.ui-settings #settings-body,.ui-settings #settings-body>div{display:contents!important}
+.ui-settings #settings-grid{display:flex!important;flex-wrap:wrap;gap:4px 16px;width:auto!important}
+.ui-settings #settings-advanced{border:0!important;padding:0!important;margin:0!important}
+.ui-settings #settings-advanced[open]{display:contents!important}
+.ui-settings #settings-advanced[open]::details-content{display:contents}
+.ui-settings #settings-advanced-grid{flex:0 0 100%}
+.ui-tabs{display:inline-flex;background:var(--ui-soft);border-radius:10px;padding:4px;gap:4px}
+.ui .ui-tabs button{height:44px!important;min-width:150px!important;font-size:16px!important;font-weight:700!important;border:0!important;background:transparent!important;color:var(--ui-sub)!important}
+.ui .ui-tabs button[aria-pressed=true]{background:#fff!important;color:var(--ui-ink)!important;box-shadow:0 1px 4px #0003!important}
+.ui .correction-history-actions{display:flex!important;flex-wrap:wrap;gap:6px!important;width:auto!important;position:static!important}
+.lab-switch-button{display:none!important}
+.ui-over{position:absolute;left:0;right:0;z-index:70;background:#fff;border:1px solid var(--ui-line);border-radius:10px;box-shadow:0 12px 32px #0003;padding:14px;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(240px,100%),1fr));gap:12px;max-height:65vh;overflow:auto}
+.ui-over section{border:1px solid var(--ui-line);border-radius:8px;padding:10px;display:flex;flex-direction:column;gap:8px;align-items:flex-start;min-width:0}
+.ui-over h3{margin:0;font:700 14px system-ui,sans-serif}
+.ui-over p{margin:0;font:12px system-ui,sans-serif;color:var(--ui-sub)}
+.ui-over details{width:100%;position:static!important}
+.ui-over section>details>summary{display:none!important}
+.ui-over section>details>*{position:static!important;width:auto!important;box-shadow:none!important;border:0!important;padding:0!important}
+.ui-over .a10-filter{display:flex!important;flex-wrap:wrap;gap:6px;position:static!important}
+#copy-output::after{content:'移調前をコピー';margin-left:6px}
+#paste-input::after{content:'貼り付け';margin-left:6px}
+.ui-bottom{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(300px,100%),1fr));gap:10px;align-items:start}
+.ui-bottom .guide-quick-list{max-height:none!important}
+.ui-bottom .guide-item>summary{width:100%!important;height:auto!important;min-height:32px!important;justify-content:flex-start;gap:8px;white-space:normal}
+.app-logo{width:min(360px,42vw)!important}.app-header .eyebrow{font-size:clamp(.78rem,1.15vw,1.08rem)!important;white-space:normal!important}
+
+#correction-text,#correction-highlight,#correction-lines,#correction-lines>span,#correction-modes,#output-text,#output-highlight,#output-lines,#output-lines>span{line-height:44px!important}
+#correction-modes>.correction-mode-row,#correction-grid>.correction-grid-row,.a10-output-rows>span,#correction-lines>span,#output-lines>span{height:44px!important}
+.lab-rows{position:absolute;z-index:30;overflow:auto;background:#fff;box-sizing:border-box;padding-top:14px}
+.lab-rows.lab-hide{display:none}
+.lab-body{height:44px!important;min-height:0!important;max-height:none!important;overflow:visible!important;white-space:nowrap;width:max-content;min-width:100%;box-sizing:border-box;padding:0 2em!important;border:0!important;background:transparent!important;border-bottom:1px solid #edf1f6!important;display:flex;flex-direction:column;justify-content:flex-end}
+.lab-body.lab-current{background:#fff6c2!important}
+.lab-body>*{min-width:0!important;margin:0!important}
+.lab-rows.lab-measure .lab-body>*{width:max-content!important}
+.lab-switch-button{border:0;border-radius:6px;padding:5px 0;width:190px;background:#17324d;color:#fff;cursor:pointer;white-space:nowrap}
