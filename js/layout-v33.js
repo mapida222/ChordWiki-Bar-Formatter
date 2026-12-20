@@ -117,8 +117,8 @@ function switchFrame(w) {
     .lab-rows.lab-hide{display:none}
     .lab-body{height:${ROW}px!important;min-height:0!important;max-height:none!important;overflow:visible!important;white-space:nowrap;width:max-content;min-width:100%;box-sizing:border-box;padding:0 2em!important;border:0!important;background:transparent!important;border-bottom:1px solid #edf1f6!important;display:flex;flex-direction:column;justify-content:flex-end}
     .lab-body.lab-current{background:#fff6c2!important}
-    .lab-body>*{width:var(--lab-score-w,auto);min-width:0!important;margin:0!important;zoom:var(--lab-zoom,1)}
-    .lab-rows.lab-measure .lab-body>*{width:max-content!important;zoom:1}
+    .lab-body>*{min-width:0!important;margin:0!important}
+    .lab-rows.lab-measure .lab-body>*{width:max-content!important}
     .lab-switch-button{border:0;border-radius:6px;padding:5px 0;width:190px;background:#17324d;color:#fff;cursor:pointer;white-space:nowrap}
   `;
   d.head.append(style);
@@ -130,16 +130,18 @@ function switchFrame(w) {
   // 一番長い行の幅を測る（曲名などの中央ぞろえと、枠の幅を合わせるのに使う）
   const center = () => {
     list.classList.add('lab-measure');
-    const width = Math.max(0, ...[...list.querySelectorAll('.lab-body>*')].map((line) => line.offsetWidth));
+    const lines = [...list.querySelectorAll('.lab-body>*')];
+    const widths = lines.map((line) => line.offsetWidth);
     list.classList.remove('lab-measure');
+    const width = Math.max(0, ...widths);
     if (!width) return;
-    list.style.setProperty('--lab-score-w', `${width}px`);
-    // 枠の幅も譜面に合わせる（左右の余白は行の padding の2文字分）
     const margin = 2 * parseFloat(w.getComputedStyle(list.querySelector('.lab-body')).paddingLeft);
     w.CBFFitWidth?.(width + margin, list);
-    // 窓が狭くて入りきらない時は、譜面の文字を縮めて横スクロールを出さない（5割まで）
-    const zoom = list.clientWidth ? Math.max(0.5, Math.min(1, Math.floor(((list.clientWidth - margin) / width) * 1000) / 1000)) : 1;
-    list.style.setProperty('--lab-zoom', zoom);
+    // 文字の大きさは変えない。曲名などは見えている幅の中で中央ぞろえにし、入りきらない行は横に送って読む
+    const room = list.clientWidth - margin;
+    lines.forEach((line, i) => {
+      line.style.width = `${room > 0 && widths[i] > room ? widths[i] : Math.min(width, room > 0 ? room : width)}px`;
+    });
   };
   const place = () => {
     const c = card.getBoundingClientRect();
