@@ -5,10 +5,10 @@ const fs = require("fs");
 const path = require("path");
 
 const root = path.resolve(__dirname, "..");
-const windowScript = fs.readFileSync(path.join(root, "js", "committed-preview-window.js"), "utf8").replace(/\r\n/g, "\n");
+const windowScript = fs.readFileSync(path.join(root, "js", "preview", "committed-preview-window.js"), "utf8").replace(/\r\n/g, "\n");
 const html = fs.readFileSync(path.join(root, "committed-preview.html"), "utf8");
-const css = fs.readFileSync(path.join(root, "style.css"), "utf8");
-const preview = require(path.join(root, "js", "chordwiki-preview.js"));
+const css = fs.readFileSync(path.join(root, "css", "style.css"), "utf8");
+const preview = require(path.join(root, "js", "preview", "chordwiki-preview.js"));
 const entry = fs.readFileSync(path.join(root, "js", "entries", "committed-preview.js"), "utf8");
 
 
@@ -16,7 +16,7 @@ assert(windowScript.includes('if (!savedDraft && !text.value) { try { text.value
 
 assert(windowScript.includes('const keepExistingDraft = new URLSearchParams(window.location.search).get("draft") === "keep";'));
 assert(windowScript.includes('if (!tabDraft && !keepExistingDraft && !pendingReplace) { try { applyState(JSON.parse(localStorage.getItem(STATE_KEY) || "null")); } catch (_error) {} }'), "tab drafts must win over newer shared score state");
-const app = fs.readFileSync(path.join(root, "js", "app.js"), "utf8");
+const app = fs.readFileSync(path.join(root, "js", "formatter", "app.js"), "utf8");
 assert(app.includes('elements.openRealtimeEditor.href = "committed-preview.html?pending=replace";'));
 assert(app.includes("event.preventDefault();"), "cancel must prevent opening the realtime editor");
 assert(windowScript.includes('const pendingReplace = new URLSearchParams(window.location.search).get("pending") === "replace";'));
@@ -24,11 +24,11 @@ assert(windowScript.includes('id="committed-replace-dialog"') === false && html.
 assert(windowScript.includes('replaceDialog.returnValue === "yes"') && windowScript.includes("history.replaceState"), "cancel must leave the old draft and close the one-shot replacement prompt");
 assert(windowScript.includes("// numbers, syntax layer, or score preview. Always perform an initial render.\n  render();"));
 assert(html.includes('type="module" src="/js/entries/committed-preview.js?v=20260919-001"'));
-assert(/href="style\.css\?v=\d{8}-\d+"/.test(html), "the realtime editor stylesheet must have a cache version");
+assert(/href="css\/style\.css\?v=\d{8}-\d+"/.test(html), "the realtime editor stylesheet must have a cache version");
 assert(css.includes('.committed-window-editor, .committed-window-editor-wrap .editor-highlight { padding: 10px; }'), "realtime editor text and highlight layers must share mobile padding");
 assert(css.includes('font-variant-ligatures: none;'), "realtime editor text and highlight layers must use the same glyph shaping");
 assert(css.includes('.bold-chords .committed-window-editor-wrap .editor-highlight .syntax-chord { font-weight: 400; text-shadow: 0 0 .35px currentColor; }'), "realtime bold chords must not change the caret measurement width");
-assert(entry.includes('await import("../committed-preview-window.js")'));
+assert(entry.includes('await import("../preview/committed-preview-window.js")'));
 assert(html.includes('id="committed-layout-toggle"'));
 assert(html.includes('id="committed-position-toggle"') && html.includes(">コード位置調整モード(F2)</button>") && html.includes("F2で切替"), "realtime editor must expose chord position adjustment mode and its F2 shortcut");
 assert(!html.includes('id="committed-copy"'), "realtime editor must not add a separate copy button");
@@ -85,7 +85,7 @@ assert(
 );
 assert(css.includes("grid-template-columns: max-content 28px 28px;") && css.includes("select { width: max-content;"), "realtime transpose choices must use their text width instead of a wide fixed column");
 assert(css.includes(".cw-upper-token-level-2 { position: relative; top: -1.1em; }"));
-assert(entry.includes('import "../transposer.js"'));
+assert(entry.includes('import "../core/transposer.js"'));
 assert(windowScript.includes('window.ChordWikiTranspose.transposeText(text.value, previewTranspose, spelling.value)'));
 assert(windowScript.includes('const spelling = document.querySelector("#committed-spelling");') && windowScript.includes('const commitSpellingSelection = () => {') && windowScript.includes('spelling.addEventListener("change", commitSpellingSelection);'), "realtime note-name spelling must update the editor text");
 assert(windowScript.includes('const converted = window.ChordWikiTranspose?.transposeText(text.value, 0, spelling.value);') && windowScript.includes('text.value = converted;') && windowScript.includes('publishText();'), "realtime note-name spelling changes must publish the converted editor text");
@@ -360,7 +360,7 @@ assert.strictEqual(parentContext.elements.committedOutput.value, "曲Bの編集"
 // PREVIEW-012: replacement paste starts a new transpose baseline.
 {
   const vm = require("node:vm");
-  const transposer = require(path.join(root, "js", "transposer.js"));
+  const transposer = require(path.join(root, "js", "core", "transposer.js"));
   const start = windowScript.includes("  let pendingPasteResetTranspose")
     ? windowScript.indexOf("  let pendingPasteResetTranspose")
     : windowScript.indexOf('  text.addEventListener("beforeinput",');

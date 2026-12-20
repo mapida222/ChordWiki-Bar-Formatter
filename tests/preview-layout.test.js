@@ -3,7 +3,7 @@
 const assert = require("assert");
 const fs = require("fs");
 const path = require("path");
-const preview = require("../js/chordwiki-preview.js");
+const preview = require("../js/preview/chordwiki-preview.js");
 
 const html = preview.render("|[F#]----|[G#m]----|[E#m-5][(Fm-5)]----|");
 
@@ -26,7 +26,7 @@ const barBetweenRhythm = preview.render("|[A]---- ---[Asus4]-|-[A]--[Asus4]- -[A
 assert.strictEqual((barBetweenRhythm.match(/cw-bar-between-hyphens/g) || []).length, 2);
 assert(barBetweenRhythm.includes('<span class="cw-body">-<span class="cw-body-bar-token cw-bar-between-hyphens cw-bar-before-rhythm" data-token-type="bar">|</span>-</span>'));
 
-const css = fs.readFileSync(path.join(__dirname, "..", "style.css"), "utf8");
+const css = fs.readFileSync(path.join(__dirname, "..", "css", "style.css"), "utf8");
 const page = fs.readFileSync(path.join(__dirname, "..", "index.html"), "utf8");
 const entry = fs.readFileSync(path.join(__dirname, "..", "js", "entries", "main.js"), "utf8");
 assert(css.includes(".cw-score-line { display: block; width: max-content; min-width: 100%; margin: 1em 0;"));
@@ -47,7 +47,7 @@ assert(css.includes(".cw-score-line-has-lyrics .cw-body-bar-token-before-text { 
 assert(css.includes(".bars-through .cw-boundary { color: transparent; }"));
 assert(css.includes(".cw-bar-between-hyphens { margin-right: .6em; }"));
 assert(page.includes('type="module" src="/js/entries/main.js"'));
-assert(entry.includes('import "../chordwiki-preview.js"'));
+assert(entry.includes('import "../preview/chordwiki-preview.js"'));
 assert(css.includes(".cw-boundary-upper { top: -1.1em;"));
 assert(css.includes(".cw-boundary-leading { margin-right: .28em; }"));
 assert(css.includes(".cw-boundary-leading.cw-boundary-before-chord { margin-right: .08em; }"));

@@ -5,9 +5,9 @@ const fs = require("fs");
 const path = require("path");
 
 global.window = global;
-require("../js/converter.js");
+require("../js/core/converter.js");
 
-const app = fs.readFileSync(path.join(__dirname, "..", "js", "app.js"), "utf8");
+const app = fs.readFileSync(path.join(__dirname, "..", "js", "formatter", "app.js"), "utf8");
 const inputMatch = app.match(/const INITIAL_INPUT = \[(.*?)\]\.join\("\\n"\);/s);
 const correctionMatch = app.match(/const INITIAL_CORRECTION = (\[.*?\])\.join\("\\n"\);/s);
 const settingsMatch = app.match(/const INITIAL_SETTINGS = (\{.*?\});/s);

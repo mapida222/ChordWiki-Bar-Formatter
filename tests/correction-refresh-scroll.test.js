@@ -4,7 +4,7 @@ const assert = require("assert");
 const fs = require("fs");
 const path = require("path");
 
-const app = fs.readFileSync(path.join(__dirname, "..", "js", "app.js"), "utf8");
+const app = fs.readFileSync(path.join(__dirname, "..", "js", "formatter", "app.js"), "utf8");
 const handler = app.match(/elements\.correctionRefreshLine\.addEventListener\("click", \(\) => \{([\s\S]*?)\n  \}\);/);
 
 assert(handler, "the current-row refresh handler must exist");

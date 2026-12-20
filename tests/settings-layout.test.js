@@ -6,8 +6,8 @@ const path = require("path");
 
 const root = path.join(__dirname, "..");
 const html = fs.readFileSync(path.join(root, "index.html"), "utf8");
-const app = fs.readFileSync(path.join(root, "js", "app.js"), "utf8");
-const css = fs.readFileSync(path.join(root, "style.css"), "utf8");
+const app = fs.readFileSync(path.join(root, "js", "formatter", "app.js"), "utf8");
+const css = fs.readFileSync(path.join(root, "css", "style.css"), "utf8");
 
 assert(!html.includes('id="settings-profile-picker"'), "拍子プロファイルの選択UIは設定欄から削除する");
 assert(html.includes('id="settings-advanced-grid"'), "詳細設定用の表示領域が必要");

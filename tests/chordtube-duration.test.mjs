@@ -1,8 +1,8 @@
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
-import {scaleChordTubeData} from '../js/chordtube-duration.js';
-import {convertChordTube,validateChordTubeData} from '../js/chordtube-converter.js';
-import {sampleData} from '../js/chordtube-sample.js';
+import {scaleChordTubeData} from '../js/chordtube/chordtube-duration.js';
+import {convertChordTube,validateChordTubeData} from '../js/chordtube/chordtube-converter.js';
+import {sampleData} from '../js/chordtube/chordtube-sample.js';
 
 const fixture = name => JSON.parse(fs.readFileSync(new URL(`fixtures/chordtube-ux/${name}.json`,import.meta.url)));
 const make = (beats=4,den=4,count=4) => ({title:'音価検証',artist:'',credits:{},meta:{'テンポ':'120 BPM','拍子':`${beats}/${den}`},raw:{keys:[[0,0,'major']]},bars:Array.from({length:count},(_,i)=>({number:i+1,start:i*beats,beats,den,section:'',events:[{name:['C','G','Am','F'][i%4],left:0,right:0}]}))});

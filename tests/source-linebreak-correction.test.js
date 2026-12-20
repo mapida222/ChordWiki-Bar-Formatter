@@ -2,8 +2,8 @@
 
 const assert = require("assert");
 global.window = global;
-require("../js/correction-input.js");
-require("../js/converter.js");
+require("../js/core/correction-input.js");
+require("../js/core/converter.js");
 
 assert.deepStrictEqual(
   CBFCorrectionInput.redistributeForLineBreaks(["26"], [2], [1, 1]),
@@ -87,7 +87,7 @@ assert.deepStrictEqual(
   "line-break-only detection must remain true even when a malformed correction cannot be redistributed"
 );
 
-const app = require("fs").readFileSync(require("path").join(__dirname, "../js/app.js"), "utf8");
+const app = require("fs").readFileSync(require("path").join(__dirname, "../js/formatter/app.js"), "utf8");
 assert.ok(app.includes("Never leave orphan correction rows"), "output row edits need a final correction-row alignment guard");
 assert.ok(app.includes("alignedCorrectionLines.length !== currentLines.length"));
 assert.ok(app.includes("CBFConverter.alignLineIndices(previousLines, currentLines)"));

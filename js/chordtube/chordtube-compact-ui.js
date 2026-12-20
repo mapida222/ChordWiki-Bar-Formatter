@@ -1,6 +1,6 @@
 import {TUBE_VIEW_KEY,normalizeTubeView,mapOutputBars,safeSourceWarnings,uniqueWarningIndex} from './chordtube-view-state.js';
-import {LAYOUT_KEY} from './conversion-layout-state.js';
-import {colorizeOutput} from './conversion-syntax.js';
+import {LAYOUT_KEY} from '../conversion/conversion-layout-state.js';
+import {colorizeOutput} from '../conversion/conversion-syntax.js';
 export function setupCompactTube({getData,getGenerated}){
  const $=id=>document.getElementById(id),panel=$('panel-chordtube'),grid=$('chordtube-comparison'),output=$('tube-output');
  const node=(tag,cls,text)=>{const n=document.createElement(tag);n.className=cls;if(text!==undefined)n.textContent=text;return n;};

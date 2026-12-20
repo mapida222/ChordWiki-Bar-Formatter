@@ -1,7 +1,7 @@
 "use strict";
 
 const assert = require("assert");
-const api = require("../js/score-window-state.js");
+const api = require("../js/core/score-window-state.js");
 
 class MemoryStorage {
   constructor() { this.values = new Map(); }

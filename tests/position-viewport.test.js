@@ -2,7 +2,7 @@ const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const vm = require('node:vm');
 const path = require('node:path');
-const source = fs.readFileSync(process.argv[2] || path.join(__dirname, '..', 'js', 'committed-preview-window.js'), 'utf8').replace(/\r\n/g, '\n');
+const source = fs.readFileSync(process.argv[2] || path.join(__dirname, '..', 'js', 'preview', 'committed-preview-window.js'), 'utf8').replace(/\r\n/g, '\n');
 const selection = source.slice(source.indexOf('  const setActiveChord ='), source.indexOf('  const selectRelativeChord ='));
 const mode = source.slice(source.indexOf('  const setPositionMode ='), source.indexOf('  document.addEventListener("keydown", handlePositionShortcut'));
 const start = source.indexOf('  const preservePositionViewport =');

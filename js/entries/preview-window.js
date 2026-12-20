@@ -1,9 +1,9 @@
 import * as chordWikiParser from "@chordwiki/chordpro-parser";
-import "../transposer.js";
-import "../parser/formatter-notation.js";
-import "../parser/chordwiki-adapter.js";
-import "../renderer/old-chordwiki-renderer.js";
-import "../chordwiki-preview.js";
+import "../core/transposer.js";
+import "../core/parser/formatter-notation.js";
+import "../core/parser/chordwiki-adapter.js";
+import "../core/renderer/old-chordwiki-renderer.js";
+import "../preview/chordwiki-preview.js";
 
 globalThis.ChordWikiPreview.configureParser(chordWikiParser);
-await import("../preview-window.js");
+await import("../preview/preview-window.js");

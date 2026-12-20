@@ -3,7 +3,7 @@ import { createRequire } from "node:module";
 import * as chordWikiParser from "@chordwiki/chordpro-parser";
 
 const require = createRequire(import.meta.url);
-const preview = require("../js/chordwiki-preview.js");
+const preview = require("../js/preview/chordwiki-preview.js");
 preview.configureParser(chordWikiParser);
 
 const model = preview.parse([

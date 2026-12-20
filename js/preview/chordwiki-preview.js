@@ -1,8 +1,8 @@
 (function (root, factory) {
   const dependencies = typeof module === "object" && module.exports
     ? {
-        adapter: require("./parser/chordwiki-adapter.js"),
-        renderer: require("./renderer/old-chordwiki-renderer.js")
+        adapter: require("../core/parser/chordwiki-adapter.js"),
+        renderer: require("../core/renderer/old-chordwiki-renderer.js")
       }
     : { adapter: root.CBFChordWikiAdapter, renderer: root.CBFOldChordWikiRenderer };
   const api = factory(dependencies.adapter, dependencies.renderer);

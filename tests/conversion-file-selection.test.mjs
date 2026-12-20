@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict';
-import {selectConversionFile} from '../js/conversion-file-selection.js';
+import {selectConversionFile} from '../js/conversion/conversion-file-selection.js';
 for(const kind of ['xml','html']){
  assert.equal(selectConversionFile([],kind),null);
  assert.throws(()=>selectConversionFile([{name:'a.xml'},{name:'b.xml'}],kind),/1つ/);

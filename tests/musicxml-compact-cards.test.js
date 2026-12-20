@@ -6,10 +6,10 @@ const path = require("path");
 
 const root = path.join(__dirname, "..");
 const html = fs.readFileSync(path.join(root, "musicxml-converter.html"), "utf8");
-const css = fs.readFileSync(path.join(root, "musicxml-converter.css"), "utf8");
-const page = fs.readFileSync(path.join(root, "js", "musicxml-converter-page.js"), "utf8");
-const theme = fs.readFileSync(path.join(root, "js", "musicxml-theme.js"), "utf8");
-const converter = fs.readFileSync(path.join(root, "js", "musicxml-converter.js"), "utf8");
+const css = fs.readFileSync(path.join(root, "css", "musicxml-converter.css"), "utf8");
+const page = fs.readFileSync(path.join(root, "js", "musicxml", "musicxml-converter-page.js"), "utf8");
+const theme = fs.readFileSync(path.join(root, "js", "musicxml", "musicxml-theme.js"), "utf8");
+const converter = fs.readFileSync(path.join(root, "js", "musicxml", "musicxml-converter.js"), "utf8");
 
 assert.match(html, /id="source-toggle"[^>]*aria-expanded="true"/, "01 must be open by default and have a disclosure control");
 assert.match(html, /id="report-toggle"[^>]*aria-expanded="true"/, "02 must be open by default and have a disclosure control");
@@ -74,8 +74,8 @@ assert.match(html, /id="abbreviation-controls"/, "the result header must expose 
 assert.match(html, /id="musicxml-transpose"/, "the result header must expose a transpose selector");
 assert.match(html, /id="musicxml-transpose-down"/, "the result header must expose a transpose down button");
 assert.match(html, /id="musicxml-transpose-up"/, "the result header must expose a transpose up button");
-assert(!html.includes('<script src="js/transposer.js"></script>'), "MusicXML output must not depend on an unbundled transposer script path");
-assert.match(page, /import ['"]\.\/transposer\.js['"]/, "MusicXML page module must bundle the shared transposer");
+assert(!html.includes('<script src="js/core/transposer.js"></script>'), "MusicXML output must not depend on an unbundled transposer script path");
+assert.match(page, /import ['"]\.\.\/core\/transposer\.js['"]/, "MusicXML page module must bundle the shared transposer");
 assert.match(html, />略記切替<\/span>/, "abbreviation controls must have a clear label");
 assert.match(html, /data-abbreviation="major"/, "major abbreviation control must be present");
 assert.match(html, /data-abbreviation="major"[^>]*>M7<\/button>/, "major control must use the standard M7 form");
@@ -102,7 +102,7 @@ const resultUtilityStart = html.indexOf('class="editor-tools result-utility-tool
 const resultUtilityEnd = html.indexOf('</div>', resultUtilityStart);
 const resultUtilityMarkup = html.slice(resultUtilityStart, resultUtilityEnd);
 assert(resultUtilityMarkup.includes('id="text-coloring"') && resultUtilityMarkup.includes('id="copy-button"'), "color toggle and copy must remain together in the result utility group");
-assert.match(html, /<script type="module" src="js\/musicxml-theme\.js"><\/script>/, "MusicXML page must include saved theme initialization in the production bundle");
+assert.match(html, /<script type="module" src="js\/musicxml\/musicxml-theme\.js"><\/script>/, "MusicXML page must include saved theme initialization in the production bundle");
 assert.match(page, /import \{ confirmManualOutput \} from ['"]\.\/musicxml-output-state\.js['"]/, "output regeneration must use the shared edit-safety guard");
 assert.match(page, /generatedOutput/, "the page must retain the latest generated output as the manual-edit baseline");
 assert.match(page, /window\.confirm\(text\)/, "destructive output changes must ask for confirmation");

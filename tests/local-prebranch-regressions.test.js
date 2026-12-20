@@ -2,8 +2,8 @@
 
 const assert = require("assert");
 global.window = global;
-require("../js/converter.js");
-require("../js/correction-input.js");
+require("../js/core/converter.js");
+require("../js/core/correction-input.js");
 
 const base = {
   hyphenUnit: 4,

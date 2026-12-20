@@ -6,7 +6,7 @@ const path = require("path");
 
 const root = path.resolve(__dirname, "..");
 const html = fs.readFileSync(path.join(root, "index.html"), "utf8");
-const app = fs.readFileSync(path.join(root, "js", "app.js"), "utf8");
+const app = fs.readFileSync(path.join(root, "js", "formatter", "app.js"), "utf8");
 
 assert(html.includes('id="history-restore" class="history-restore-button" type="button" disabled>保存時の状態を復元</button>'));
 assert(html.includes("保存時の状態を復元"));
@@ -41,7 +41,7 @@ assert(app.includes("履歴を保存した時の作業状態を復元しまし�
 assert(app.includes("if (!elements.input.value.trim() || !elements.output.value.trim())"), "history must not save output without its source input");
 assert(!app.includes("adoptHistoryAsInput"), "legacy output-to-input adoption must no longer be used");
 
-const historyStore = fs.readFileSync(path.join(root, "js", "history.js"), "utf8");
+const historyStore = fs.readFileSync(path.join(root, "js", "core", "history.js"), "utf8");
 assert(historyStore.includes("committedOutputText: snapshot.committedOutputText == null ? undefined : String(snapshot.committedOutputText)"));
 assert(historyStore.includes("snapshot.committedOutputText != null ? { committedOutputText: String(snapshot.committedOutputText) }"));
 assert(historyStore.includes("sourceLineIds: Array.isArray(snapshot.sourceLineIds) ? snapshot.sourceLineIds : []"));

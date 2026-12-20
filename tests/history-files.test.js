@@ -3,8 +3,8 @@
 const assert = require("assert");
 const fs = require("fs");
 const path = require("path");
-const backupApi = require("../js/backup-data.js");
-const reportApi = require("../js/issue-report.js");
+const backupApi = require("../js/core/backup-data.js");
+const reportApi = require("../js/formatter/issue-report.js");
 
 const snapshot = {
   title: "song-001",
@@ -60,8 +60,8 @@ assert.throws(
 
 const root = path.join(__dirname, "..");
 const html = fs.readFileSync(path.join(root, "index.html"), "utf8");
-const css = fs.readFileSync(path.join(root, "style.css"), "utf8");
-const app = fs.readFileSync(path.join(root, "js", "app.js"), "utf8");
+const css = fs.readFileSync(path.join(root, "css", "style.css"), "utf8");
+const app = fs.readFileSync(path.join(root, "js", "formatter", "app.js"), "utf8");
 const entry = fs.readFileSync(path.join(root, "js", "entries", "main.js"), "utf8");
 assert(html.includes('id="history-copy-report"'));
 assert(html.includes('id="history-feedback"'));
@@ -80,10 +80,10 @@ assert(html.includes('id="history-import-backup"'));
 assert(!html.includes("テストデータ"));
 assert(!app.includes("CBFTestData"));
 assert(!app.includes("テストデータ"));
-assert(entry.includes('import "../backup-data.js"'));
-assert(entry.includes('import "../issue-report.js"'));
-assert(entry.indexOf('import "../history.js"') < entry.indexOf('import "../backup-data.js"'));
-assert(entry.indexOf('import "../issue-report.js"') < entry.indexOf('await import("../app.js")'));
+assert(entry.includes('import "../core/backup-data.js"'));
+assert(entry.includes('import "../formatter/issue-report.js"'));
+assert(entry.indexOf('import "../core/history.js"') < entry.indexOf('import "../core/backup-data.js"'));
+assert(entry.indexOf('import "../formatter/issue-report.js"') < entry.indexOf('await import("../formatter/app.js")'));
 assert(css.includes(".history-footer-actions"));
 assert(app.includes("CBFIssueReport.create(currentFileSnapshot())"));
 assert(app.includes("downloadBackup(currentFileSnapshot())"));

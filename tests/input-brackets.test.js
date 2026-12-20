@@ -1,8 +1,8 @@
 "use strict";
 const assert = require("assert");
 global.window = global;
-require("../js/converter.js");
-const { addMissingBrackets } = require("../js/input-brackets.js");
+require("../js/core/converter.js");
+const { addMissingBrackets } = require("../js/core/input-brackets.js");
 
 const source = [
   "C D/F# Em7 C on G /F# N.C.",

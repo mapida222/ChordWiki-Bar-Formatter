@@ -2,7 +2,7 @@
 
 const assert = require("assert");
 global.window = global;
-require("../js/correction-input.js");
+require("../js/core/correction-input.js");
 
 assert.deepStrictEqual(CBFCorrectionInput.whiteNoteEdit("4444", 4, 4), { start: 3, end: 4, replacement: "@", caret: 4 });
 assert.deepStrictEqual(CBFCorrectionInput.whiteNoteEdit("444^*4", 6, 6), { start: 3, end: 6, replacement: "@", caret: 4 });

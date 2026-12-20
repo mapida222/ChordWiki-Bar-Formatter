@@ -8,7 +8,7 @@ if (!Array.prototype.findLastIndex) {
     return -1;
   };
 }
-require("../js/converter.js");
+require("../js/core/converter.js");
 
 const assert = require("assert");
 

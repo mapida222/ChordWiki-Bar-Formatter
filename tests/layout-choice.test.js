@@ -5,7 +5,7 @@ const fs = require("fs");
 const path = require("path");
 const vm = require("vm");
 
-const source = fs.readFileSync(path.join(__dirname, "../js/layout-choice.js"), "utf8");
+const source = fs.readFileSync(path.join(__dirname, "../js/formatter/layout-choice.js"), "utf8");
 function load({ saved, width, broken = false }) {
   const store = new Map(saved ? [["chordWikiBarFormatter.screenDesign.v1", saved]] : []);
   const fail = () => { throw new Error("storage unavailable"); };
