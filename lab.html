@@ -727,6 +727,7 @@ function layout19(w, keepHeader = false) {
     if (!popup || popup.closed) return;
     const y = popup.scrollY;
     popup.document.body.replaceChildren(popup.document.importNode(preview, true));
+    pd.documentElement.dataset.theme = d.documentElement.dataset.theme;
     popup.scrollTo(0, y);
   };
   const popButton = button('別窓で表示 ⧉', () => {
@@ -887,6 +888,7 @@ function layout21(w) {
       else pre.textContent = q('#output-text').value;
       pd.body.replaceChildren(pre);
     }
+    pd.documentElement.dataset.theme = d.documentElement.dataset.theme;
     popup.scrollTo(0, y);
   };
   const pop = Object.assign(d.createElement('button'), { type: 'button', className: 'lab-pop ui-right' });
@@ -899,7 +901,7 @@ function layout21(w) {
     pd.documentElement.className = d.documentElement.className;
     pd.head.replaceChildren(...[...d.querySelectorAll('link[rel="stylesheet"]')].map((n) => Object.assign(pd.createElement('link'), { rel: 'stylesheet', href: n.href })));
     const own = pd.createElement('style');
-    own.textContent = 'html,body{height:auto!important;overflow:auto!important;background:#fff!important;margin:0}body{padding:16px!important}#final-score-preview{display:block!important;height:auto!important;max-height:none!important;overflow:visible!important;border:0!important}pre.lab-code{position:static!important;display:block!important;visibility:visible!important;width:auto!important;height:auto!important;overflow:visible!important;margin:0;padding:0!important;line-height:1.9!important;font-size:14px}';
+    own.textContent = 'html,body{height:auto!important;overflow:auto!important;background:#fff!important;margin:0}body{padding:16px!important}#final-score-preview{display:block!important;height:auto!important;max-height:none!important;overflow:visible!important;border:0!important}pre.lab-code{position:static!important;display:block!important;visibility:visible!important;width:auto!important;height:auto!important;overflow:visible!important;margin:0;padding:0!important;line-height:1.9!important;font-size:14px}html[data-theme=dark],html[data-theme=dark] body{background:#1b1e18!important;color:#f2f0e8!important;color-scheme:dark}';
     pd.head.append(own);
     pd.title = kind === 'preview' ? '譜面プレビュー' : '変換後テキスト';
     paint();
@@ -909,6 +911,7 @@ function layout21(w) {
     pop.textContent = textShown() ? 'プレビューを別窓 ⧉' : 'テキストを別窓 ⧉';
     headLabel.textContent = textShown() ? '変換後テキスト' : '変換後プレビュー';
   };
+  new w.MutationObserver(() => { if (popup && !popup.closed) popup.document.documentElement.dataset.theme = d.documentElement.dataset.theme; }).observe(d.documentElement, { attributes: true, attributeFilter: ['data-theme'] });
   new w.MutationObserver(label).observe(list, { attributes: true, attributeFilter: ['class'] });
   new w.MutationObserver(paint).observe(preview, { childList: true });
   new w.MutationObserver(paint).observe(code, { childList: true, subtree: true });

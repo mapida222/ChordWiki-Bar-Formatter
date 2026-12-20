@@ -34,9 +34,34 @@ window.labFixes = function labFixes(w, v) {
       html body .workspace>.ui:not(.lab-under){border-left-width:1px!important;border-left-color:#cbd3df!important}
     `;
     d.head.append(hs);
+    darkSection(d);
+    const gutter = d.createElement('style');
+    gutter.id = 'lab-gutter-style';
+    // 閉じたときだけスクロールバー用の幅が確保され、開くと2・3番が数pxずれるのを防ぐ
+    gutter.textContent = 'html body .ui-settings.s2-tidy.s2-aligned #settings-body{scrollbar-gutter:auto!important;overflow:visible!important}';
+    d.head.append(gutter);
   }
   w.dispatchEvent(new w.Event('resize'));
 };
+
+// ダークモード（v33）：試作の各案が白を固定指定しているので、data-theme=dark のときだけ上書きする。ライトの表示は変えない。
+function darkSection(d) {
+  const style = d.createElement('style');
+  style.id = 'lab-dark-style';
+  const D = 'html[data-theme="dark"] body';
+  style.textContent = `
+    html[data-theme="dark"]{--ui-line:var(--line-strong,#62695c);--ui-ink:var(--text);--ui-sub:var(--muted);--ui-soft:#2a2f26;color-scheme:dark}
+    ${D} .workspace>.ui.ui:not(.lab-under),${D} section.ui.ui:not(.lab-under),${D} .ui .lab-score-panel,${D} .ui-over,${D} .lab-drawer.ui-pop,${D} .ui .lab-rows,${D} .ui .lab-body{background:var(--panel)!important;color:var(--text)!important;border-color:var(--ui-line)!important}
+    ${D} .ui.ui.ui :is(button,summary,select,input:not([type=checkbox]):not([type=radio])){background-color:var(--panel)!important;color:var(--text)!important;border-color:var(--ui-line)!important}
+    ${D} .ui.ui.ui :is(button,summary):not(:disabled):hover{background-color:var(--ui-soft)!important}
+    ${D} .ui.ui.ui .lab-bar .ui-tabs button{background-color:var(--ui-soft)!important;color:var(--muted)!important}
+    ${D} .ui.ui.ui .lab-bar .ui-tabs button[aria-pressed="true"]{background-color:#47565c!important;color:#fff!important}
+    ${D} .ui.ui.ui a.realtime-editor-open{background-color:var(--panel)!important;color:var(--text)!important;border-color:var(--ui-line)!important}
+    ${D} .ui.ui.ui.ui button.ui-primary{background-color:var(--text)!important;color:var(--bg)!important;border-color:var(--text)!important}
+    ${D} .ui .ui-row h2,${D} .ui label,${D} .ui .preview-control>span,${D} .ui .final-bar-setting>span{color:var(--text)!important}
+  `;
+  d.head.append(style);
+}
 
 // ② 設定（案33＝案23改の整理版）：見出しの右隣に「詳細設定」、右端に「初期値に戻す」、1〜3番を1段目、4〜7番を2段目（案24の並び）。要素は作り直さず移すだけなので、元のクリック処理はそのまま働く。
 function tidySection2(w) {
