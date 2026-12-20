@@ -1268,11 +1268,18 @@ function addFrameGrips(w) {
   addStyle(d, `
     html body .app-header,html body main,html body footer{padding-left:24px!important;padding-right:24px!important;box-sizing:border-box}
     html body .workspace.lab-wide-set{width:var(--w-ui)!important;justify-self:start}
-    .lab-grip{position:absolute;z-index:60;touch-action:none}
-    .lab-grip:hover,.lab-grip:focus-visible,.lab-grip.dragging{background:#2f6fb066;outline:none}
-    .lab-grip-bottom{left:10px;right:18px;bottom:-5px;height:9px;cursor:row-resize}
+    .lab-grip{position:absolute;z-index:60;touch-action:none;outline:none}
+    .lab-grip::before,.lab-grip::after{content:"";position:absolute;opacity:0;transition:opacity .12s}
+    .lab-grip:hover::before,.lab-grip:hover::after,.lab-grip:focus-visible::before,.lab-grip:focus-visible::after,.lab-grip.dragging::before,.lab-grip.dragging::after{opacity:1}
+    .lab-grip-bottom{left:10px;right:18px;bottom:-4px;height:9px;cursor:row-resize}
+    .lab-grip-bottom::before{left:0;right:0;top:4px;height:1px;background:#a1a1aa}
+    .lab-grip-bottom::after{left:50%;top:2px;width:28px;height:5px;margin-left:-14px;border-radius:3px;background:#a1a1aa}
     .lab-grip-right{top:10px;bottom:18px;right:0;width:7px;cursor:col-resize}
-    .lab-grip-corner{right:0;bottom:-5px;width:20px;height:20px;cursor:nwse-resize;border-radius:4px;background:linear-gradient(135deg,transparent 45%,#8a93a0 45% 55%,transparent 55% 65%,#8a93a0 65% 75%,transparent 75%)}
+    .lab-grip-right::before{top:0;bottom:0;right:0;width:1px;background:#a1a1aa}
+    .lab-grip-right::after{top:50%;right:0;width:4px;height:28px;margin-top:-14px;border-radius:3px;background:#a1a1aa}
+    .lab-grip-corner{right:0;bottom:0;width:16px;height:16px;cursor:nwse-resize}
+    .lab-grip.lab-grip-corner::after{right:3px;bottom:3px;width:7px;height:7px;border-right:2px solid #a1a1aa;border-bottom:2px solid #a1a1aa;border-radius:0 0 3px 0;opacity:.8}
+    .lab-grip.lab-grip-corner:hover::after,.lab-grip.lab-grip-corner:focus-visible::after,.lab-grip.lab-grip-corner.dragging::after{border-color:#2f6fb0;opacity:1}
   `);
   frames.forEach((frame) => {
     [['bottom', false, true, 'の高さを調整'], ['right', true, false, 'の幅を調整'], ['corner', true, true, 'の幅と高さを調整']].forEach(([edge, x, y, text]) => {
