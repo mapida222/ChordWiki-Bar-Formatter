@@ -352,75 +352,209 @@ function pro(d, w, v, ws, m, pair, fin, el) {
 
 
 // 切替：修正値の列と行の位置は元のまま、右の「変換後テキスト」の中身だけをプレビューに入れ替える
+// ③の修正値・テキスト・譜面を「物理行番号」で揃える。試作の表示のみ。
 function switchFrame(w) {
   const d = w.document;
-  const card = d.querySelector('.output-card');
-  const out = d.querySelector('#output-text');
-  const corr = d.querySelector('#correction-text');
-  const preview = d.querySelector('#final-score-preview');
+  const q = s => d.querySelector(s);
+  const card = q('.output-card');
+  const out = q('#output-text');
+  const corr = q('#correction-text');
+  const preview = q('#final-score-preview');
+  const final = q('#final-output-text');
+  const corrCard = corr.closest('.correction-card');
+  const corrShell = q('#correction-shell');
+  const outShell = q('#output-shell');
+  const gutter = q('#correction-lines');
+  const grid = q('#correction-grid');
+  const modes = q('#correction-modes');
   const ROW = 44;
+  const split = text => String(text || '').split(/\r\n|\r|\n/);
   const style = d.createElement('style');
+  style.id = 'lab-row-sync-style';
   style.textContent = `
     #correction-text,#correction-highlight,#correction-lines,#correction-lines>span,#correction-modes,#output-text,#output-highlight,#output-lines,#output-lines>span{line-height:${ROW}px!important}
     #correction-modes>.correction-mode-row,#correction-grid>.correction-grid-row,.a10-output-rows>span,#correction-lines>span,#output-lines>span{height:${ROW}px!important}
-    .lab-rows{position:absolute;z-index:30;overflow:auto;background:#fff;box-sizing:border-box;padding-top:14px}
+    #correction-shell{--correction-row-height:${ROW}px}
+    #correction-text,#output-text{overflow:scroll!important;padding-bottom:var(--lab-scroll-padding,14px)!important;scrollbar-gutter:stable}
+    html body .lab-pair.lab-row-sync .correction-card{top:var(--lab-corr-top,0px)!important;height:var(--lab-corr-height,var(--h-out))!important}
+    html body .lab-pair.lab-row-sync #correction-shell{height:100%!important}
+    .lab-rows{position:absolute;inset:0;z-index:30;overflow:scroll;background:var(--panel,#fff);box-sizing:border-box;padding:14px 0 0;scrollbar-gutter:stable}
     .lab-rows.lab-hide{display:none}
-    .lab-body{height:${ROW}px!important;min-height:0!important;max-height:none!important;overflow:visible!important;white-space:nowrap;width:max-content;min-width:100%;box-sizing:border-box;padding:0 10px!important;border:0!important;background:transparent!important;border-bottom:1px solid #edf1f6!important;display:flex;flex-direction:column;justify-content:flex-end}
-    .lab-body.lab-current{background:#fff6c2!important}
+    .lab-body{height:${ROW}px!important;min-height:0!important;max-height:none!important;overflow:visible!important;white-space:nowrap;width:max-content;min-width:100%;box-sizing:border-box;padding:0 10px!important;border:0!important;background:transparent!important;border-bottom:1px solid color-mix(in srgb,var(--line) 58%,transparent)!important;display:flex;flex-direction:column;justify-content:flex-end}
+    .lab-body.lab-current{background:color-mix(in srgb,var(--focus) 18%,var(--panel))!important}
     .lab-body>*{margin:0!important}
     .lab-switch-button{border:0;border-radius:6px;padding:5px 0;width:190px;background:#17324d;color:#fff;cursor:pointer;white-space:nowrap}
   `;
   d.head.append(style);
+  corrCard.closest('.lab-pair')?.classList.add('lab-row-sync');
   const list = d.createElement('div');
   list.className = 'lab-rows';
+  list.setAttribute('aria-label', '変換後プレビュー');
+  list.tabIndex = 0;
   const tail = d.createElement('div');
-  card.append(list);
+  tail.setAttribute('aria-hidden', 'true');
+  out.parentElement.append(list); // テキストと同一の表示領域
   let current = -1;
-  const place = () => {
-    const c = card.getBoundingClientRect();
-    const r = out.getBoundingClientRect();
-    Object.assign(list.style, { left: `${r.left - c.left - card.clientLeft}px`, top: `${r.top - c.top - card.clientTop}px`, width: `${r.width}px`, height: `${r.height}px` });
-    // テキスト側と同じ量までスクロールできるようにする
-    tail.style.height = `${Math.max(0, out.scrollHeight - 14 - preview.children.length * ROW)}px`;
-    if (Math.abs(list.scrollTop - out.scrollTop) > 1) list.scrollTop = out.scrollTop;
-  };
-  const draw = () => {
-    const lines = [...preview.children].map((line, i) => {
+  let top = out.scrollTop;
+  let frame = 0;
+  let pendingDraw = true;
+  let placing = false;
+  const expected = new WeakMap();
+  const maxTop = el => Math.max(0, el.scrollHeight - el.clientHeight);
+  const activeList = () => !list.classList.contains('lab-hide');
+  const rowCount = () => Math.max(split(out.value).length, split(corr.value).length, split(final.value).length);
+
+  function setTop(el, value) {
+    const next = Math.max(0, Math.min(value, maxTop(el)));
+    if (Math.abs(el.scrollTop - next) <= .5) return;
+    expected.set(el, next);
+    el.scrollTop = next;
+    expected.set(el, el.scrollTop);
+  }
+  function syncTop(value) {
+    top = Math.max(0, Math.min(value, maxTop(corr), maxTop(out), activeList() ? maxTop(list) : Infinity));
+    setTop(corr, top);
+    setTop(out, top);
+    if (activeList()) setTop(list, top);
+  }
+  function onScroll(el) {
+    if (placing || (el === list && !activeList())) return;
+    const goal = expected.get(el);
+    expected.delete(el);
+    if (goal != null && Math.abs(el.scrollTop - goal) <= 1) return;
+    // 横スクロールで縦位置を変えない。縦は割合ではなく同じ行の同じpx位置。
+    if (Math.abs(el.scrollTop - top) > .5) syncTop(el.scrollTop);
+  }
+  [corr, out, list].forEach(el => el.addEventListener('scroll', () => onScroll(el), {passive:true}));
+
+  // 製品の行数表示は末尾の空行を省略するため、タイトル・命令行等の
+  // 修正値が空の行も、試作では対になる空欄として末尾まで見せる。
+  function extendRows(container, spacerClass, make, count) {
+    if (!container) return;
+    const real = [...container.children].filter(el => !el.classList.contains(spacerClass));
+    const extras = real.slice(count).filter(el => el.dataset.labPlaceholder);
+    extras.forEach(el => el.remove());
+    const length = real.length - extras.length;
+    for (let i = length; i < count; i++) {
+      const el = make(i);
+      el.dataset.labPlaceholder = 'true';
+      container.insertBefore(el, container.querySelector('.' + spacerClass));
+    }
+  }
+  function alignGutter(count) {
+    extendRows(gutter, 'line-number-spacer', i => {
+      const span = d.createElement('span');
+      span.textContent = String(i + 1);
+      return span;
+    }, count);
+    extendRows(grid, 'correction-grid-spacer', () => {
+      const el = d.createElement('div');
+      el.className = 'correction-grid-row';
+      el.append(d.createElement('span'), d.createElement('span'));
+      return el;
+    }, count);
+    extendRows(modes, 'correction-mode-spacer', () => {
+      const el = d.createElement('span');
+      el.className = 'correction-mode-row';
+      el.setAttribute('aria-hidden','true');
+      return el;
+    }, count);
+  }
+
+  function previewText() {
+    // 製品renderFinalPreviewと同じ移調パラメータを使う。
+    if (!w.ChordWikiTranspose) return final.value;
+    return w.ChordWikiTranspose.transposeText(final.value, q('#preview-transpose').value,
+      q('#preview-spelling').value, q('#preview-theoretical').checked, [], '##');
+  }
+  function draw() {
+    const lines = split(previewText());
+    const count = rowCount();
+    const rows = Array.from({length:count}, (_, i) => {
       const row = d.createElement('div');
       row.className = 'lab-body chordwiki-preview' + (i === current ? ' lab-current' : '');
-      row.append(line.cloneNode(true));
+      row.dataset.sourceLine = String(i);
+      // 1物理行ずつ同じ製品レンダラーで描画する。非表示命令・コメントも
+      // 行自体は消さず空欄を確保するので、後続の譜面行が前にずれない。
+      if (i < lines.length) row.innerHTML = w.ChordWikiPreview.render(lines[i]);
       return row;
     });
-    list.replaceChildren(...lines, tail);
-    place();
-  };
-  const follow = () => { if (Math.abs(list.scrollTop - out.scrollTop) > 1) list.scrollTop = out.scrollTop; };
-  out.addEventListener('scroll', follow);
-  corr.addEventListener('scroll', () => w.requestAnimationFrame(follow));
-  list.addEventListener('scroll', () => {
-    if (Math.abs(out.scrollTop - list.scrollTop) <= 1) return;
-    out.scrollTop = list.scrollTop;
-    out.dispatchEvent(new w.Event('scroll'));
-  });
-  const mark = () => {
-    current = corr.value.slice(0, corr.selectionStart).split('\n').length - 1;
-    [...list.children].forEach((row, i) => row.classList.toggle('lab-current', i === current));
-  };
-  for (const ev of ['click', 'keyup', 'input']) corr.addEventListener(ev, mark);
+    list.classList.toggle('bars-through', preview.classList.contains('bars-through'));
+    const left = list.scrollLeft;
+    list.replaceChildren(...rows, tail);
+    list.scrollLeft = left;
+    alignGutter(count);
+  }
+
+  function place() {
+    placing = true;
+    const pair = corrCard.closest('.lab-pair');
+    if (pair) {
+      const p = pair.getBoundingClientRect();
+      const o = outShell.getBoundingClientRect();
+      corrCard.style.setProperty('--lab-corr-top', (o.top - p.top - pair.clientTop) + 'px');
+      corrCard.style.setProperty('--lab-corr-height', o.height + 'px');
+    }
+    const count = rowCount(), base = 14;
+    const visible = activeList();
+    // 同じ44px行・同じ下余白・同じスクロールバーの条件をそろえる。
+    // textareaの物理行数が違う場合だけ不足分を余白で補う（修正値は変更しない）。
+    for (const el of [out,corr]) {
+      el.style.setProperty('--lab-scroll-padding', (base + Math.max(0,count - split(el.value).length)*ROW) + 'px');
+    }
+    tail.style.height = base + 'px';
+    const common = Math.max(maxTop(corr),maxTop(out),visible ? maxTop(list) : 0);
+    for (const el of [out,corr]) {
+      const missing = common - maxTop(el);
+      if (missing > .5) {
+        const used = parseFloat(w.getComputedStyle(el).paddingBottom) || base;
+        el.style.setProperty('--lab-scroll-padding', (used + missing) + 'px');
+      }
+    }
+    if (visible) {
+      const missing = common - maxTop(list);
+      if (missing > .5) tail.style.height = (base + missing) + 'px';
+    }
+    syncTop(top);
+    placing = false;
+  }
+  function schedule(redraw = false) {
+    pendingDraw ||= redraw;
+    if (frame) return;
+    frame = w.requestAnimationFrame(() => {
+      frame = 0;
+      if (pendingDraw) {pendingDraw = false;draw();}
+      else alignGutter(rowCount());
+      place();
+    });
+  }
+
+  function mark() {
+    current = split(corr.value.slice(0,corr.selectionStart)).length - 1;
+    list.querySelectorAll('.lab-body').forEach(row => row.classList.toggle('lab-current', Number(row.dataset.sourceLine) === current));
+  }
+  for (const ev of ['click','keyup','input']) corr.addEventListener(ev,mark);
+  corr.addEventListener('input', () => schedule(true));
+  out.addEventListener('input', () => schedule(true));
   const button = d.createElement('button');
   button.type = 'button';
   button.className = 'lab-switch-button';
   const label = () => { button.textContent = list.classList.contains('lab-hide') ? 'プレビュー表示に切替' : 'テキスト表示に切替'; };
-  button.onclick = () => { list.classList.toggle('lab-hide'); label(); draw(); };
+  button.onclick = () => {
+    top = out.scrollTop;
+    list.classList.toggle('lab-hide');
+    label();
+    schedule(true);
+  };
   (card.querySelector('.editor-heading .editor-tools') || card.querySelector('.editor-heading')).prepend(button);
-  new w.MutationObserver(draw).observe(preview, { childList: true });
-  w.addEventListener('resize', () => w.requestAnimationFrame(place));
-  new w.ResizeObserver(place).observe(card);
+  new w.MutationObserver(() => schedule(true)).observe(preview,{childList:true});
+  const gutterObserver = new w.MutationObserver(() => schedule());
+  [gutter,grid,modes].filter(Boolean).forEach(el => gutterObserver.observe(el,{childList:true}));
+  w.addEventListener('resize', () => schedule());
+  new w.ResizeObserver(() => schedule()).observe(outShell);
   label();
-  w.dispatchEvent(new w.Event('resize'));
-  w.requestAnimationFrame(draw);
+  schedule(true);
 }
-
 // 案17：05をなくして03を全幅に。設定は上の帯、記号は右の引き出し、05の操作は03の上へ移す
 function fullWidth(w, d, ws, m, pair, extra, el) {
   const style = d.createElement('style');
