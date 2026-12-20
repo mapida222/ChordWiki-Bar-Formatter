@@ -35,6 +35,9 @@ window.labFixes = function labFixes(w, v) {
     `;
     d.head.append(hs);
     darkSection(d);
+    rowLabelsAndTabs(d);
+    keepCorrectionLayers(d);
+    keepScrollOnRowSwitch(d);
     const gutter = d.createElement('style');
     gutter.id = 'lab-gutter-style';
     // 閉じたときだけスクロールバー用の幅が確保され、開くと2・3番が数pxずれるのを防ぐ
@@ -55,12 +58,133 @@ function darkSection(d) {
     ${D} .ui.ui.ui :is(button,summary,select,input:not([type=checkbox]):not([type=radio])){background-color:var(--panel)!important;color:var(--text)!important;border-color:var(--ui-line)!important}
     ${D} .ui.ui.ui :is(button,summary):not(:disabled):hover{background-color:var(--ui-soft)!important}
     ${D} .ui.ui.ui .lab-bar .ui-tabs button{background-color:var(--ui-soft)!important;color:var(--muted)!important}
-    ${D} .ui.ui.ui .lab-bar .ui-tabs button[aria-pressed="true"]{background-color:#47565c!important;color:#fff!important}
     ${D} .ui.ui.ui a.realtime-editor-open{background-color:var(--panel)!important;color:var(--text)!important;border-color:var(--ui-line)!important}
     ${D} .ui.ui.ui.ui button.ui-primary{background-color:var(--text)!important;color:var(--bg)!important;border-color:var(--text)!important}
     ${D} .ui .ui-row h2,${D} .ui label,${D} .ui .preview-control>span,${D} .ui .final-bar-setting>span{color:var(--text)!important}
   `;
   d.head.append(style);
+}
+
+// 行のラベルを全行に出し、プレビュー／テキストのタブと見出しの帯をテーマごとの淡い色にそろえる
+function rowLabelsAndTabs(d) {
+  const style = d.createElement('style');
+  style.id = 'lab-rows-tabs-style';
+  const row = 'html.row-edit-a10 body .correction-mode-row';
+  const head = 'html body :is(.output-column-headings,.correction-column-headings)';
+  const tab = 'html body .ui.ui.ui .lab-bar .ui-tabs button[aria-pressed="true"]';
+  style.textContent = `
+    /* 全行に状態を出す（自動／修正／原文／直接編集／要確認）。切り替えボタンは触れた時と選択行だけ（今までどおり） */
+    ${row}[data-a10-tag="auto"]::after{content:attr(data-lab-state);order:1;box-sizing:border-box;width:42px;font-size:10px;line-height:14px;text-align:center;border-radius:4px;color:var(--muted)}
+    ${row}[data-lab-state="修正"][data-a10-tag="auto"]::after{color:#2f6fb0;background:#eaf2fa}
+    html[data-theme="dark"].row-edit-a10 body .correction-mode-row[data-lab-state="修正"][data-a10-tag="auto"]::after{color:#9cc7ee;background:#22303a}
+    /* 選択中の行も状態を出したままにする。切り替えボタン（原文へ／自動へ）はマウスを乗せた時だけ */
+    /* ボタンはラベルと同じ位置にいつも置き、普段は透明にする（出し入れすると最初のクリックが外れる） */
+    ${row}{position:relative}
+    ${row} .a10-tag.a10-tag{display:inline-block!important}
+    ${row}:hover:has(.a10-switch)::after,${row}:has(.a10-switch:focus-visible)::after{visibility:hidden}
+    ${row}:hover:has(.a10-switch) .a10-tag,${row}:has(.a10-switch:focus-visible) .a10-tag{visibility:hidden}
+    ${row} .a10-switch.a10-switch.a10-switch{font-size:0!important}
+    ${row} .a10-switch::after{content:"原文へ";font-size:10px}
+    ${row} .a10-switch[data-a10-switch="auto"]::after{content:"自動へ"}
+    /* ボタンと札を同じ大きさにし、文字を縦横中央にする */
+    ${row} .a10-switch.a10-switch.a10-switch{display:inline-flex!important;align-items:center;justify-content:center;gap:0;position:absolute;right:2px;top:calc(50% - 9px);opacity:0;cursor:pointer}
+    ${row}:hover .a10-switch.a10-switch.a10-switch,${row} .a10-switch.a10-switch.a10-switch:focus-visible{opacity:1}
+    ${row} .a10-switch.a10-switch.a10-switch{height:18px!important;line-height:1!important;padding:0!important;box-sizing:border-box}
+    ${row} .a10-switch::after{line-height:1;display:block}
+    /* 状態ごとの色：自動=灰、修正=青、原文=紫、直接編集=緑、要確認=黄 */
+    ${row}[data-a10-tag="auto"]::after{color:#5b6270!important;background:#eef0f3!important}
+    ${row}[data-lab-state="修正"][data-a10-tag="auto"]::after{color:#1d5fa8!important;background:#dcecfb!important}
+    ${row}[data-a10-tag="source"] .a10-tag{color:#6b3fa0!important;background:#efe5fa!important}
+    ${row}[data-a10-tag="direct"] .a10-tag{color:#1f7a45!important;background:#ddf3e4!important}
+    ${row}[data-a10-tag="check"] .a10-tag{color:#8a5a00!important;background:#fbf0d0!important}
+    html[data-theme="dark"].row-edit-a10 body .correction-mode-row[data-a10-tag="auto"]::after{color:#b6bcc6!important;background:#2b2e33!important}
+    html[data-theme="dark"].row-edit-a10 body .correction-mode-row[data-lab-state="修正"][data-a10-tag="auto"]::after{color:#a8d0f5!important;background:#1e3a52!important}
+    html[data-theme="dark"].row-edit-a10 body .correction-mode-row[data-a10-tag="source"] .a10-tag{color:#d3b8f0!important;background:#372a4a!important}
+    html[data-theme="dark"].row-edit-a10 body .correction-mode-row[data-a10-tag="direct"] .a10-tag{color:#a6e3bb!important;background:#1f3d2b!important}
+    html[data-theme="dark"].row-edit-a10 body .correction-mode-row[data-a10-tag="check"] .a10-tag{color:#f2c66d!important;background:#3a2e12!important}
+    /* ラベルの列は札とボタンが欠けない最小の幅にする */
+    html.row-edit-a10 body .correction-card .editor-shell{--correction-mode-width:46px}
+    ${row} :is(.a10-tag,.a10-switch){width:42px!important;padding:1px 0!important;font-size:10px!important;letter-spacing:0!important;line-height:14px!important;height:auto!important;min-height:0!important;text-align:center;white-space:nowrap;overflow:hidden}
+    ${row} .a10-switch{color:#2f6fb0!important;background:#eaf2fa!important;border-color:#c5daee!important}
+    html[data-theme="dark"].row-edit-a10 body .correction-mode-row .a10-switch{color:#9cc7ee!important;background:#22303a!important;border-color:#3b5468!important}
+    html.row-edit-a10 body .correction-modes{padding-left:0!important;padding-right:2px!important}
+    /* 選択行は塗らずに下線で示す */
+    /* 移調・音名・キー詳細・小節線は右に寄せ、譜面の表示設定の隣に置く */
+    html body .ui.ui .lab-top{justify-content:flex-end!important}
+    html body .ui.ui .lab-top>h2{margin-right:auto!important}
+    html body .ui.ui .lab-top .preview-controls{margin-left:0!important;justify-content:flex-end!important}
+    html body .ui.ui .lab-top .lab-group.ui-right{margin-left:0!important}
+    html body .ui.ui .lab-top .final-bar-setting{order:-1}
+    html.row-edit-a10 body .lab-body .compare-active{background:transparent!important;box-shadow:none!important}
+    html body .lab-body.lab-current,html[data-theme="dark"] body .ui.ui .lab-body.lab-current{background:transparent!important;box-shadow:inset 0 -2px 0 #2f6fb0!important}
+    html[data-theme="dark"] body .ui.ui .lab-body.lab-current{box-shadow:inset 0 -2px 0 #9cc7ee!important}
+    html{--lab-head-bg:#d6e4f0;--lab-head-fg:#17324d}
+    html[data-theme="dark"]{--lab-head-bg:#343c30;--lab-head-fg:#f2f0e8}
+    ${head},${head} *{background-color:var(--lab-head-bg)!important;color:var(--lab-head-fg)!important}
+    ${tab}{background:var(--lab-head-bg)!important;color:var(--lab-head-fg)!important;border:1px solid var(--line-strong,#c8d3df)!important;border-bottom:0!important;box-shadow:none!important}
+  `;
+  d.head.append(style);
+  // 修正値が入っている行は「修正」、入っていない行は「自動」
+  const w = d.defaultView;
+  const input = d.querySelector('#correction-text');
+  const list = d.querySelector('#correction-modes');
+  if (!input || !list) return;
+  // 「自動へ」で自動の値が書き込まれた行は、直すまで「自動」
+  const autoValues = new Map();
+  d.addEventListener('click', (event) => {
+    const button = event.target.closest?.('.a10-switch[data-a10-switch="auto"]');
+    if (!button) return;
+    const index = Number(button.dataset.line);
+    w.setTimeout(() => { autoValues.set(index, input.value.split('\n')[index]); mark(); }, 0);
+  }, true);
+  const mark = () => {
+    const values = input.value.split('\n');
+    list.querySelectorAll('.correction-mode-row').forEach((r, i) => {
+      const state = (values[i] || '').trim() && autoValues.get(i) !== values[i] ? '修正' : '自動';
+      if (r.dataset.labState !== state) r.dataset.labState = state;
+    });
+  };
+  input.addEventListener('input', () => w.setTimeout(mark, 0));
+  new w.MutationObserver(mark).observe(list, { childList: true, subtree: true, attributes: true, attributeFilter: ['data-a10-tag', 'data-mode', 'title'] });
+  mark();
+}
+
+// 修正値の欄は入力欄と色付けの層が重なっている。層だけがスクロール位置を引きずると数字が二重に見えるので、毎回そろえる
+function keepCorrectionLayers(d) {
+  const w = d.defaultView;
+  const input = d.querySelector('#correction-text');
+  const layer = d.querySelector('#correction-highlight');
+  if (!input || !layer) return;
+  let queued = false;
+  const sync = () => {
+    queued = false;
+    // 「自動へ」は入力欄の値だけを書き換え、層を描き直さない。中身が違うと数字が重なって見える
+    const trim = (text) => text.replace(/[\r\n]+$/, '');
+    if (trim(layer.textContent) !== trim(input.value)) layer.textContent = input.value;
+    const want = `translate(${-input.scrollLeft}px, ${-input.scrollTop}px)`;
+    if (layer.style.transform !== want) layer.style.transform = want;
+  };
+  const queue = () => { if (!queued) { queued = true; w.requestAnimationFrame(sync); } };
+  for (const ev of ['scroll', 'input', 'focus', 'click', 'keyup']) input.addEventListener(ev, queue, { passive: true });
+  d.addEventListener('click', queue, true);
+  new w.MutationObserver(queue).observe(layer, { attributes: true, attributeFilter: ['style'], childList: true, subtree: true, characterData: true });
+  queue();
+}
+
+// 行のラベル（原文へ／自動へ）を押すと、製品は隠れたテキスト欄へカーソルを移してその行までスクロールする。
+// 試作ではプレビューを見ているので位置が飛ぶ。押した処理の間だけ、テキスト欄のフォーカスとスクロールを止める
+function keepScrollOnRowSwitch(d) {
+  const w = d.defaultView;
+  const output = d.querySelector('#output-text');
+  if (!output) return;
+  const scrollTop = Object.getOwnPropertyDescriptor(w.Element.prototype, 'scrollTop');
+  d.addEventListener('click', (event) => {
+    if (!event.target.closest?.('.a10-switch')) return;
+    output.focus = () => {};
+    output.setSelectionRange = () => {};
+    Object.defineProperty(output, 'scrollTop', { configurable: true, get: () => scrollTop.get.call(output), set: () => {} });
+    w.setTimeout(() => { delete output.focus; delete output.setSelectionRange; delete output.scrollTop; }, 0);
+  }, true);
 }
 
 // ② 設定（案33＝案23改の整理版）：見出しの右隣に「詳細設定」、右端に「初期値に戻す」、1〜3番を1段目、4〜7番を2段目（案24の並び）。要素は作り直さず移すだけなので、元のクリック処理はそのまま働く。

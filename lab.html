@@ -21,8 +21,12 @@ const names = ['現在(#129)', '案1 3列コックピット', '案2 1列＋記�
 // 画面に出すのは上位4案と改良版だけ（ほかは ?v= で開ける）
 names[33] = '案23改 整理版（v33）';
 const shown = [33, 27, 31, 28, 29, 30, 25, 24, 23, 26];
-const v = Number(new URLSearchParams(location.search).get('v') || 0);
+const v = Number(new URLSearchParams(location.search).get('v') || 33);
+// 新表示（v33）と旧表示（今の公開版と同じ画面）の選択。全体の表示設定の中のボタンで切り替える
+const UI_KEY = 'cbf.lab.ui';
+const old = v === 33 && localStorage.getItem(UI_KEY) === 'old';
 const nav = document.getElementById('nav');
+if (v === 33) nav.style.display = 'none';
 shown.forEach((i) => {
   const n = names[i];
   const b = document.createElement('button');
@@ -32,8 +36,17 @@ shown.forEach((i) => {
   nav.append(b);
 });
 const frame = document.getElementById('app');
-frame.onload = () => { if (v) setTimeout(() => { apply(frame.contentWindow, v); if (frame.contentWindow.innerWidth >= 700 && v >= 19) window.labFixes(frame.contentWindow, v); }, 500); };
-frame.src = 'index.html?rowEditA10=1';
+function addUiSwitch(w) {
+  const d = w.document;
+  const host = d.querySelector('#display-settings-body');
+  if (!host || d.getElementById('lab-ui-switch')) return;
+  const b = Object.assign(d.createElement('button'), { type: 'button', id: 'lab-ui-switch', className: 'text-button', textContent: old ? '新表示へ戻す' : '旧表示へ戻す' });
+  b.style.cssText = 'display:block;margin:8px 0 0 auto';
+  b.onclick = () => { localStorage.setItem(UI_KEY, old ? 'new' : 'old'); location.reload(); };
+  host.append(b);
+}
+frame.onload = () => { setTimeout(() => { if (!old) { apply(frame.contentWindow, v); if (frame.contentWindow.innerWidth >= 700 && v >= 19) window.labFixes(frame.contentWindow, v); } if (v === 33) addUiSwitch(frame.contentWindow); }, 500); };
+frame.src = old ? 'index.html' : 'index.html?rowEditA10=1';
 
 const BASE = `
   .app-header{padding-block:0!important;min-height:0!important}
@@ -407,6 +420,8 @@ function switchFrame(w) {
     [...list.children].forEach((row, i) => row.classList.toggle('lab-current', i === current));
   };
   for (const ev of ['click', 'keyup', 'input']) corr.addEventListener(ev, mark);
+  // 入力で次の行へ自動で移った時も下線が追いかけるようにする
+  d.addEventListener('selectionchange', () => { if (d.activeElement === corr) mark(); });
   const button = d.createElement('button');
   button.type = 'button';
   button.className = 'lab-switch-button';
