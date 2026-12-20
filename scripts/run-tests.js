@@ -22,7 +22,7 @@ for (const test of tests) {
 }
 
 for (const file of [
-  "js/formatter/analytics.js", "js/formatter/app.js", "js/core/converter.js", "js/core/numeric-entry.js", "js/formatter/row-edit-test.js", "js/formatter/layout-choice.js", "js/new/row-edit.js", "js/new/screen.js", "js/new/frame-grips.js", "js/new/index.js", "js/new/keyboard.js", "js/new/popup.js", "js/new/preview-rows.js", "js/new/row-state.js", "js/new/settings-columns.js", "js/new/ui-switch.js", "js/formatter/mobile-correction-focus.js",
+  "js/formatter/analytics.js", "js/formatter/app.js", "js/core/converter.js", "js/core/numeric-entry.js", "js/formatter/row-edit-test.js", "js/formatter/layout-choice.js", "js/new/row-edit.js", "js/new/screen.js", "js/new/frame-grips.js", "js/new/index.js", "js/new/keyboard.js", "js/new/popup.js", "js/new/preview-rows.js", "js/new/row-state.js", "js/new/settings-columns.js", "js/new/ui-switch.js", "js/ui/theme-toggle.js", "js/formatter/mobile-correction-focus.js",
   "js/core/parser/formatter-notation.js", "js/core/parser/chordwiki-adapter.js",
   "js/core/renderer/old-chordwiki-renderer.js", "js/preview/chordwiki-preview.js",
   "js/entries/main.js", "public/route.js", "js/entries/preview-window.js", "js/entries/committed-preview.js"

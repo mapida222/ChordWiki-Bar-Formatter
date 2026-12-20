@@ -11,3 +11,7 @@ import "../preview/committed-measure-check-panel.js?v=20260919-001";
 
 globalThis.ChordWikiPreview.configureParser(chordWikiParser);
 await import("../preview/committed-preview-window.js");
+
+// 保存された表示設定を読んだ後で、全ページ共通のテーマに合わせる
+const { setUpThemeToggle } = await import("../ui/theme-toggle.js");
+setUpThemeToggle(window);

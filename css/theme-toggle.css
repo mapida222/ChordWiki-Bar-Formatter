@@ -1,0 +1,20 @@
+/* ヘッダーの太陽・月の切り替え（全ページ共通）。色は各ページの変数を使う。 */
+.theme-toggle { display: inline-flex; flex: 0 0 auto; align-items: stretch; min-height: 29px; border: 1px solid var(--line); border-radius: 4px; overflow: hidden; background: var(--panel); }
+.theme-toggle button { display: inline-flex; align-items: center; justify-content: center; min-width: 32px; margin: 0; padding: 0 7px; border: 0; border-radius: 0; color: var(--muted, var(--text)); background: transparent; cursor: pointer; }
+.theme-toggle button + button { border-left: 1px solid var(--line); }
+.theme-toggle button:hover { background: var(--accent-soft); }
+.theme-toggle button[aria-pressed="true"] { color: var(--text); background: var(--accent-soft); }
+.theme-toggle button:focus-visible { outline: 2px solid var(--accent); outline-offset: -2px; }
+.theme-toggle svg { width: 16px; height: 16px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+/* ヘッダーでは中身の幅だけにする（並びの余った幅へ広げない） */
+.header-secondary-actions > .theme-toggle { width: max-content; justify-self: start; align-self: center; }
+/* 全体の表示設定の「テーマ」：左右に並べて文字も出す */
+.theme-toggle-wide { display: grid; grid-template-columns: 1fr 1fr; }
+.theme-toggle-wide button { gap: 6px; font: inherit; }
+/* ヘッダーのボタン4つの並びへ、切り替えの列を足す（足さないと2段になる） */
+body .app-header .header-secondary-actions:has(> .theme-toggle) { grid-template-columns: repeat(3, minmax(0, 1fr)) max-content minmax(0, 1fr); }
+body .app-header .header-secondary-actions > .theme-toggle button { width: 32px; min-width: 32px; padding: 0; }
+/* スマホ幅：切り替えの分だけボタンが細くなるので、長い名前は2行にする */
+@media (max-width: 699px) {
+  body .app-header .header-secondary-actions:has(> .theme-toggle) > .help-open-button { white-space: normal; word-break: keep-all; overflow-wrap: anywhere; }
+}

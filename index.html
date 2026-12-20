@@ -28,6 +28,7 @@
   <link rel="stylesheet" href="css/new/05-panels.css">
   <link rel="stylesheet" href="css/new/06-theme-rows.css">
   <link rel="stylesheet" href="css/new/07-size.css">
+  <link rel="stylesheet" href="css/theme-toggle.css">
 </head>
 <body>
   <header class="app-header">
@@ -137,14 +138,16 @@
         <button id="history-save" class="help-open-button" type="button" title="04. 変換後の表示を保存">履歴に追加</button>
         <button id="history-open" class="help-open-button" type="button">使用履歴</button>
         <button id="help-open" class="help-open-button" type="button">ヘルプ・使い方</button>
+        <div class="theme-toggle" role="group" aria-label="テーマ"><button type="button" data-theme-choice="light" aria-label="ライト" title="ライト" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/></svg></button><button type="button" data-theme-choice="dark" aria-label="ダーク" title="ダーク" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/></svg></button></div>
         <button id="display-settings-toggle" class="help-open-button display-settings-trigger" type="button" aria-expanded="false" aria-controls="display-settings-shell">表示設定▼</button>
       </div>
     <aside class="font-panel" aria-label="表示設定">
         <div id="display-settings-shell" class="display-settings-shell display-collapsed">
         <div id="display-settings-body" class="display-settings-body">
         <div class="display-setting-row">
-          <label for="setting-theme">テーマ</label>
-          <select id="setting-theme">
+          <span>テーマ</span>
+          <div class="theme-toggle theme-toggle-wide" role="group" aria-label="テーマ"><button type="button" data-theme-choice="light" aria-label="ライト" title="ライト" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/></svg><span>ライト</span></button><button type="button" data-theme-choice="dark" aria-label="ダーク" title="ダーク" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/></svg><span>ダーク</span></button></div>
+          <select id="setting-theme" hidden>
             <option value="light" selected="">ライト</option>
             <option value="dark">ダーク</option>
           </select>
@@ -169,31 +172,12 @@
         </div>
         <div class="display-setting-row font-size-row">
           <span>フォントサイズ</span>
-          <div class="stepper" role="group" aria-label="フォントサイズ変更">
-            <select id="font-size-value" aria-label="フォントサイズ">
-              <option value="10">10px</option>
-              <option value="11">11px</option>
-              <option value="12">12px</option>
-              <option value="13">13px</option>
-              <option value="14" selected="">14px</option>
-              <option value="15">15px</option>
-              <option value="16">16px</option>
-              <option value="17">17px</option>
-              <option value="18">18px</option>
-              <option value="19">19px</option>
-              <option value="20">20px</option>
-              <option value="21">21px</option>
-              <option value="22">22px</option>
-              <option value="23">23px</option>
-              <option value="24">24px</option>
-            </select>
-            <button id="font-size-down" type="button" aria-label="文字を小さくする">▼</button>
-            <button id="font-size-up" type="button" aria-label="文字を大きくする">▲</button>
+          <div class="font-size-slider">
+            <input id="font-size-value" type="range" min="10" max="24" step="1" value="14" aria-label="フォントサイズ">
+            <output id="font-size-output" for="font-size-value">14px</output>
           </div>
         </div>
         <label class="sync-setting"><span>スクロール同期</span><input id="scroll-sync" type="checkbox" checked=""></label>
-        <label class="sync-setting"><span>文字色付け</span><input id="text-coloring" type="checkbox"></label>
-        <label class="sync-setting"><span>太字コード</span><input id="bold-code" type="checkbox" checked=""></label>
         <p class="display-memory-note">前回入力値は記憶されます。</p>
         <button id="reset-layout" class="text-button layout-reset-button" type="button">レイアウトと表示を初期化</button>
         <button type="button" id="layout-switch" class="text-button" style="display:block;margin:8px 0 0 auto">旧表示へ戻す</button></div>
