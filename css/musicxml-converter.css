@@ -64,8 +64,6 @@
 .output-highlight .syntax-bracket,.output-highlight .syntax-chord{color:var(--syntax-chord)}
 .output-highlight .syntax-key{color:var(--syntax-key)}
 .output-highlight .syntax-directive{color:var(--syntax-directive)}
-.output-color-setting{display:inline-flex;align-items:center;gap:4px;color:var(--text);font-size:.68rem;font-weight:800;white-space:nowrap;cursor:pointer}
-.output-color-setting input{margin:0;accent-color:var(--result-line)}
 .output-card .editor-tools,.output-card .editor-tools button{cursor:auto}.help-open-button:disabled{cursor:not-allowed;opacity:.45}
 .output-card #copy-button{min-height:28px;padding:4px 8px;border-radius:4px;font-size:.7rem;line-height:1.1}
 @media(max-width:800px){.converter-grid{grid-template-columns:1fr}.converter-input-card{order:1}.report-card{order:2}.output-card{grid-column:auto;order:3}.converter-output-followup{order:4}.metrics,.metrics.has-lyrics{grid-template-columns:repeat(2,minmax(0,1fr))}.report-card .editor-heading{flex-wrap:wrap;row-gap:5px}.report-tools{flex-basis:100%;order:2}.report-tools.is-open{align-items:stretch;flex-wrap:wrap}.report-tools-panel{flex:1 1 100%;order:3;padding:3px 0 0}.report-tool-group{flex-basis:100%}.output-card .editor-heading{flex-wrap:wrap}.musicxml-transpose-control{order:2}.abbreviation-controls{order:3;flex-basis:100%;justify-content:flex-start;padding-inline:0}.output-card .editor-tools{order:4;flex-basis:100%;justify-content:flex-start}}

@@ -106,7 +106,8 @@ assert(html.includes('id="committed-spelling"') && html.includes('<option value=
 assert(html.indexOf('id="committed-transpose-up"') < html.indexOf('id="committed-spelling"') && html.indexOf('id="committed-spelling"') < html.indexOf('id="committed-layout-toggle"'), "realtime note-name spelling must sit immediately to the right of transpose controls");
 assert(html.includes('<span>移調</span><span class="committed-transpose-stepper">') && html.includes('aria-label="プレビューを半音下げる">▼') && html.includes('aria-label="プレビューを半音上げる">▲'), "realtime transpose and note-name controls must stay inline without opening a side settings panel");
 assert(css.includes('.committed-transpose-control, .committed-spelling-control { display: flex;') && css.includes('.committed-transpose-stepper { display: grid;'), "realtime transpose and spelling controls must use the compact inline toolbar layout");
-assert(html.includes('id="committed-bold-code" type="checkbox" checked'));
+assert(!html.includes('id="committed-bold-code"') && !html.includes('id="committed-text-coloring"'), "文字色と太字コードの設定は置かない");
+assert(windowScript.includes('classList.add("colorized-editors", "bold-chords")'), "文字色と太字コードは常に有効");
 assert(windowScript.includes("function alignCurrentLineRule() {"));
 assert(windowScript.includes('layer.style.setProperty("--current-line-rule", `${y}px`);'));
 assert(windowScript.includes("if (previewRow) previewRow.dataset.sourceLine = String(sourceLineIndex);"));

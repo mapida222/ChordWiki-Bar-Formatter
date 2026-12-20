@@ -69,7 +69,7 @@ function saveName(title){return (title||'chordwiki').replace(/[<>:"/\\|?*\x00-\x
 
 // Keep the existing MusicXML controller and converter as owners of their state.
 const xmlSettings=$('musicxml-settings').querySelector('.settings-row');
-for(const n of [document.querySelector('.musicxml-transpose-control'),$('abbreviation-controls'),document.querySelector('.output-color-setting')])xmlSettings.append(n);
+for(const n of [document.querySelector('.musicxml-transpose-control'),$('abbreviation-controls')])xmlSettings.append(n);
 const xmlSave=node('button','help-open-button','TXT保存');xmlSave.type='button';xmlSave.id='musicxml-save';xmlSave.addEventListener('click',()=>download('musicxml-chordwiki.txt',$('output-preview').value));document.querySelector('.result-utility-tools').append(xmlSave);
 document.addEventListener('musicxml-result',e=>{
  const result=e.detail?.result;showResult(xmlPanel,Boolean(result));
