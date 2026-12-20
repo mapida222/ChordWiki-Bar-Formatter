@@ -11,7 +11,8 @@
     removalTargets: $("#hyphen-removal-targets"), removalLinked: $("#hyphen-removal-linked"), lyricHyphenMode: $("#lyric-hyphen-mode"), removalSummary: $("#removal-summary"), measureCapacityWarning: $("#measure-capacity-warning"), measureCapacityWarningText: $("#measure-capacity-warning-text"), measureCapacityWarningOpen: $("#measure-capacity-warning-open"), measureCapacityWarningDismiss: $("#measure-capacity-warning-dismiss"),
     statusDetail: $("#status-detail"), toast: $("#toast"), helpDialog: $("#help-dialog"), helpExamplePreview: $("#help-example-preview"), historyDialog: $("#history-dialog"), historyList: $("#history-list"), historyPreviewPanel: $("#history-preview-panel"), historyPreviewTabs: $("#history-preview-tabs"), historyTextPreview: $("#history-text-preview"), historyPreview: $("#history-score-preview"), historyPreviewTitle: $("#history-preview-title"), historyPreviewDate: $("#history-preview-date"), historyRestore: $("#history-restore"), historyCopyReport: $("#history-copy-report"), historyExportBackup: $("#history-export-backup"), historyImportBackup: $("#history-import-backup"), historyBackupFile: $("#history-backup-file"), historyDeleteAll: $("#history-delete-all"), keySettingsDialog: $("#key-settings-dialog"), keySettingsList: $("#key-settings-list"), keySettingsPreview: $("#key-settings-score-preview"), musicXmlHandoffDialog: $("#musicxml-handoff-dialog")
   };
-  elements.displaySettingsToggle.insertAdjacentElement("afterend", elements.fontPanel);
+  // 新表示（index.html）は置き場所をHTMLに書いてあるので動かさない
+  if (globalThis.CBFLayoutChoice?.enabled !== true) elements.displaySettingsToggle.insertAdjacentElement("afterend", elements.fontPanel);
   const correctionGuideItems = [...document.querySelectorAll(".guide-item")];
   const contextHelpButtons = [...document.querySelectorAll(".context-help-button")];
   let contextHelpHoverTimer;
@@ -170,8 +171,7 @@
   // ROW-042 (prototype): the A-10 one-table view of 03 and 04, opened with
   // ?rowEditA10=1. Each row shows whether it follows 自動 or not, and switches
   // between 自動 and 原文 with one press.
-  const rowEditA10Enabled = globalThis.CBFLayoutChoice?.enabled === true
-    || new URLSearchParams(globalThis.location?.search || "").get("rowEditA10") === "1";
+  const rowEditA10Enabled = globalThis.CBFLayoutChoice?.enabled === true;
   let rowCheckIndices = new Set();
   let lastGeneratedOutput = "";
   let sourceLineIdSequence = 0;

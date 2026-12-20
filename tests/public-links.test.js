@@ -5,7 +5,7 @@ const fs = require("fs");
 const path = require("path");
 
 const root = path.join(__dirname, "..");
-const html = fs.readFileSync(path.join(root, "index.html"), "utf8");
+const html = fs.readFileSync(path.join(root, "old.html"), "utf8");
 const css = fs.readFileSync(path.join(root, "css", "style.css"), "utf8");
 const analytics = fs.readFileSync(path.join(root, "js", "formatter", "analytics.js"), "utf8");
 const readme = fs.readFileSync(path.join(root, "README.md"), "utf8");
@@ -23,7 +23,7 @@ assert(html.includes("https://anipu.web.fc2.com/helper/lyricker.html"));
 assert(html.includes("worris様"));
 assert(html.includes("fluno様"));
 assert(html.includes('src="logo/260810_chordwiki_logo.png"'));
-for (const page of ["index.html", "privacy.html", "chordwiki-preview.html", "committed-preview.html"]) {
+for (const page of ["index.html", "old.html", "privacy.html", "chordwiki-preview.html", "committed-preview.html"]) {
   const markup = fs.readFileSync(path.join(root, page), "utf8");
   assert(markup.includes('href="logo/260810_favicon_touka.png"'), `${page} must use the redesigned transparent formatter favicon`);
 }

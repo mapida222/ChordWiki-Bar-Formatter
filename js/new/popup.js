@@ -1,5 +1,5 @@
 // 「別窓」：画面に出ていない側（プレビューかテキスト）を別のウィンドウに出し、修正に合わせて書き換える
-export function createPopupButton(w, rows, headLabel) {
+export function connectPopupButton(w, rows, headLabel, pop) {
   const d = w.document;
   const preview = d.querySelector('#final-score-preview');
   const code = d.querySelector('#output-highlight');
@@ -20,7 +20,6 @@ export function createPopupButton(w, rows, headLabel) {
     pd.documentElement.dataset.theme = d.documentElement.dataset.theme;
     popup.scrollTo(0, y);
   };
-  const pop = Object.assign(d.createElement('button'), { type: 'button', className: 'lab-pop ui-right' });
   pop.onclick = () => {
     kind = rows.textShown() ? 'preview' : 'text';
     popup = w.open('', 'cbf-other', 'width=760,height=900');
@@ -45,5 +44,4 @@ export function createPopupButton(w, rows, headLabel) {
   new w.MutationObserver(paint).observe(preview, { childList: true });
   new w.MutationObserver(paint).observe(code, { childList: true, subtree: true });
   label();
-  return pop;
 }

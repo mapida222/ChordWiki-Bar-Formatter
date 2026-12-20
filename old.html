@@ -1,0 +1,790 @@
+<!doctype html>
+<html lang="ja">
+<head>
+  <meta charset="utf-8">
+  <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
+  <meta http-equiv="Pragma" content="no-cache">
+  <meta http-equiv="Expires" content="0">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' https://www.googletagmanager.com https://*.googlesyndication.com https://*.doubleclick.net https://*.google.com; style-src 'self' 'unsafe-inline'; img-src 'self' data: https://*.googlesyndication.com https://*.doubleclick.net https://*.google.com; connect-src 'self' https://www.google-analytics.com https://region1.google-analytics.com https://*.googlesyndication.com https://*.doubleclick.net https://*.google.com; frame-src https://*.googlesyndication.com https://*.doubleclick.net https://*.google.com; object-src 'none'; base-uri 'none'; form-action 'none'">
+  <meta name="google-adsense-account" content="ca-pub-4561699699325989">
+  <meta name="referrer" content="no-referrer">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <script src="./route.js"></script>
+  <link rel="canonical" href="https://chordwikibarformatter.com/">
+  <meta name="description" content="ChordWikiのコード譜を小節単位に整形するブラウザアプリ">
+  <!-- Google tag (gtag.js) -->
+  <script async src="https://www.googletagmanager.com/gtag/js?id=G-5584BE36ZV"></script>
+  <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-4561699699325989" crossorigin="anonymous"></script>
+  <title>ChordWiki Bar Formatter (コバッター) ～演奏しやすいリズム付きコード譜へ～</title>
+  <link rel="icon" type="image/png" href="logo/260810_favicon_touka.png">
+  <link rel="stylesheet" href="css/style.css?v=20261213-003">
+  <link rel="stylesheet" href="css/style-row-edit-test.css?v=20260801-3">
+  <link rel="stylesheet" href="css/row-edit-a10.css?v=20261219-012">
+  <link rel="stylesheet" href="css/conversion-menu.css">
+</head>
+<body>
+  <header class="app-header">
+    <div>
+      <p class="eyebrow">ChordWiki Bar Formatter (コバッター)　～演奏しやすいリズム付きコード譜へ～</p>
+      <h1 class="app-logo"><a href="https://mapida222.github.io/ChordWiki-Bar-Formatter/" aria-label="ChordWiki Bar Formatter トップページ"><img src="logo/260810_chordwiki_logo.png" alt="ChordWiki Bar Formatter"></a></h1>
+    </div>
+    <div class="header-actions">
+      <div class="header-realtime-row">
+        <details class="header-notice">
+          <summary class="header-notice-summary">
+            <span class="header-notice-label">更新履歴</span>
+            <span class="header-notice-latest"><time datetime="2026-12-20">2026/12/20</time> <span class="header-notice-category">[Formatter]</span> <span class="header-notice-content">レイアウトを新表示にしました（全体の表示設定＞「旧表示へ戻す」で戻せます）</span></span>
+            <span class="header-notice-caret" aria-hidden="true">▼</span>
+          </summary>
+          <div class="header-notice-history" aria-label="更新履歴" role="region" tabindex="0">
+            <section class="header-notice-group" aria-labelledby="notice-date-2026-12-20">
+              <h3 class="header-notice-date" id="notice-date-2026-12-20"><time datetime="2026-12-20">2026/12/20</time></h3>
+              <ul class="header-notice-items">
+                <li class="header-notice-entry"><span class="header-notice-category">Formatter</span><span class="header-notice-content">レイアウトを新表示にしました（全体の表示設定＞「旧表示へ戻す」で戻せます）</span></li>
+              </ul>
+            </section>
+            <section class="header-notice-group" aria-labelledby="notice-date-2026-11-24">
+              <h3 class="header-notice-date" id="notice-date-2026-11-24"><time datetime="2026-11-24">2026/11/24</time></h3>
+              <ul class="header-notice-items">
+                <li class="header-notice-entry"><span class="header-notice-category">Editor</span><span class="header-notice-content">新規譜面の貼り付け時に移調設定をリセットするように変更</span></li>
+                <li class="header-notice-entry"><span class="header-notice-category">Editor</span><span class="header-notice-content">コード位置の調整時に意図せずスクロールする問題を修正</span></li>
+                <li class="header-notice-entry"><span class="header-notice-category">Formatter</span><span class="header-notice-content">英単語の途中にハイフンや小節線が挿入される問題を修正</span></li>
+              </ul>
+            </section>
+            <section class="header-notice-group" aria-labelledby="notice-date-2026-09-30">
+              <h3 class="header-notice-date" id="notice-date-2026-09-30"><time datetime="2026-09-30">2026/09/30</time></h3>
+              <ul class="header-notice-items">
+                <li class="header-notice-entry"><span class="header-notice-category">変換ツール</span><span class="header-notice-content">MusicXML変換ページを新設</span></li>
+              </ul>
+            </section>
+            <section class="header-notice-group" aria-labelledby="notice-date-2026-09-22">
+              <h3 class="header-notice-date" id="notice-date-2026-09-22"><time datetime="2026-09-22">2026/09/22</time></h3>
+              <ul class="header-notice-items">
+                <li class="header-notice-entry"><span class="header-notice-category">Formatter</span><span class="header-notice-content">行修正時に歌詞の空白と位置が崩れる問題を修正</span></li>
+              </ul>
+            </section>
+            <section class="header-notice-group" aria-labelledby="notice-date-2026-09-20">
+              <h3 class="header-notice-date" id="notice-date-2026-09-20"><time datetime="2026-09-20">2026/09/20</time></h3>
+              <ul class="header-notice-items">
+                <li class="header-notice-entry"><span class="header-notice-category">Editor</span><span class="header-notice-content">左右の矢印キー移動時に横スクロールを滑らかに追従</span></li>
+                <li class="header-notice-entry"><span class="header-notice-category">Formatter</span><span class="header-notice-content">譜面貼り替え後に前譜面の手修正が残る問題と空白行を修正</span></li>
+              </ul>
+            </section>
+            <section class="header-notice-group" aria-labelledby="notice-date-2026-09-19">
+              <h3 class="header-notice-date" id="notice-date-2026-09-19"><time datetime="2026-09-19">2026/09/19</time></h3>
+              <ul class="header-notice-items">
+                <li class="header-notice-entry"><span class="header-notice-category">Editor</span><span class="header-notice-content">枠の下端クリックで選択行が中央へ戻る動きを修正</span></li>
+                <li class="header-notice-entry"><span class="header-notice-category">Formatter</span><span class="header-notice-content">歌詞の認識文字列が90%以上変わったときだけ、設定変更を案内</span></li>
+                <li class="header-notice-entry"><span class="header-notice-category">Formatter</span><span class="header-notice-content">6/8拍子の省略数を3・6、空白区切りを拍子標準に</span></li>
+                <li class="header-notice-entry"><span class="header-notice-category">Editor</span><span class="header-notice-content">拍子注記が小節線の前や角括弧内にある譜面もチェック</span></li>
+              </ul>
+            </section>
+            <section class="header-notice-group" aria-labelledby="notice-date-2026-09-07">
+              <h3 class="header-notice-date" id="notice-date-2026-09-07"><time datetime="2026-09-07">2026/09/07</time></h3>
+              <ul class="header-notice-items">
+                <li class="header-notice-entry"><span class="header-notice-category">Editor</span><span class="header-notice-content">コード位置調整モードにショートカットを追加</span></li>
+                <li class="header-notice-entry"><span class="header-notice-category">Editor</span><span class="header-notice-content">編集・プレビューの表示入替に対応</span></li>
+              </ul>
+            </section>
+            <section class="header-notice-group" aria-labelledby="notice-date-2026-09-05">
+              <h3 class="header-notice-date" id="notice-date-2026-09-05"><time datetime="2026-09-05">2026/09/05</time></h3>
+              <ul class="header-notice-items">
+                <li class="header-notice-entry"><span class="header-notice-category">Formatter</span><span class="header-notice-content">更新履歴を設置</span></li>
+                <li class="header-notice-entry"><span class="header-notice-category">Formatter・Editor</span><span class="header-notice-content">太字表示の不具合・カーソル位置ずれを修正</span></li>
+                <li class="header-notice-entry"><span class="header-notice-category">Editor</span><span class="header-notice-content">小節チェック機能を追加</span></li>
+                <li class="header-notice-entry"><span class="header-notice-category">Editor</span><span class="header-notice-content">コード位置調整モードを追加</span></li>
+              </ul>
+            </section>
+            <section class="header-notice-group" aria-labelledby="notice-date-2026-09-02">
+              <h3 class="header-notice-date" id="notice-date-2026-09-02"><time datetime="2026-09-02">2026/09/02</time></h3>
+              <ul class="header-notice-items">
+                <li class="header-notice-entry"><span class="header-notice-category">公開</span><span class="header-notice-content">v1.4.0を公開</span></li>
+              </ul>
+            </section>
+            <section class="header-notice-group" aria-labelledby="notice-date-2026-08-17">
+              <h3 class="header-notice-date" id="notice-date-2026-08-17"><time datetime="2026-08-17">2026/08/17</time></h3>
+              <ul class="header-notice-items">
+                <li class="header-notice-entry"><span class="header-notice-category">公開</span><span class="header-notice-content">v1.3.0を公開</span></li>
+              </ul>
+            </section>
+            <section class="header-notice-group" aria-labelledby="notice-date-2026-08-03">
+              <h3 class="header-notice-date" id="notice-date-2026-08-03"><time datetime="2026-08-03">2026/08/03</time></h3>
+              <ul class="header-notice-items">
+                <li class="header-notice-entry"><span class="header-notice-category">公開</span><span class="header-notice-content">v1.2.0を公開</span></li>
+              </ul>
+            </section>
+            <section class="header-notice-group" aria-labelledby="notice-date-2026-08-02">
+              <h3 class="header-notice-date" id="notice-date-2026-08-02"><time datetime="2026-08-02">2026/08/02</time></h3>
+              <ul class="header-notice-items">
+                <li class="header-notice-entry"><span class="header-notice-category">公開</span><span class="header-notice-content">v1.1.0を公開</span></li>
+                <li class="header-notice-entry"><span class="header-notice-category">初回公開</span><span class="header-notice-content">v1.0.0を公開</span></li>
+              </ul>
+            </section>
+            <div id="header-notice-status" class="header-notice-status" role="status"></div>
+          </div>
+        </details>
+        <details id="conversion-menu" class="conversion-menu"><summary id="header-musicxml-converter" class="help-open-button">変換ツール <span aria-hidden="true">▼</span></summary><nav class="conversion-menu-items" aria-label="変換ツール"><a href="musicxml-converter.html?tab=chordtube"><strong>ChordTube変換</strong><small>解析済みのコード進行から変換</small></a><a href="musicxml-converter.html?tab=musicxml"><strong>MusicXML変換</strong><small>楽譜ファイルから変換</small></a></nav></details>
+        <a id="header-realtime-editor" class="help-open-button" href="committed-preview.html" target="_blank" rel="opener">リアルタイムエディター</a>
+      </div>
+      <div class="header-secondary-actions">
+        <button id="history-save" class="help-open-button" type="button" title="04. 変換後の表示を保存">履歴に追加</button>
+        <button id="history-open" class="help-open-button" type="button">使用履歴</button>
+        <button id="help-open" class="help-open-button" type="button">ヘルプ・使い方</button>
+        <button id="display-settings-toggle" class="help-open-button display-settings-trigger" type="button" aria-expanded="false" aria-controls="display-settings-shell">表示設定▼</button>
+      </div>
+    </div>
+  </header>
+
+  <main>
+    <section class="workspace" aria-label="コード譜変換エリア">
+      <section id="settings-panel" class="settings-panel settings-compact settings-examples-closed" aria-labelledby="settings-title">
+        <div class="editor-heading settings-panel-heading">
+          <div class="settings-heading-copy">
+            <h2 id="settings-title" class="compact-editor-title">02. 初期設定 <span>/ SETTINGS</span></h2>
+          </div>
+          <div class="settings-heading-actions">
+            <span class="context-help"><button class="context-help-button" type="button" aria-label="初期設定の説明" aria-expanded="false" aria-controls="help-tip-settings">?</button><span id="help-tip-settings" class="context-help-popover" role="tooltip" hidden><strong class="context-help-title">02. 初期設定</strong>曲の拍子に合わせて、<br>自動で補うハイフン数と1小節分の長さを設定します。</span></span>
+          </div>
+        </div>
+        <aside class="font-panel" aria-label="表示設定">
+        <div id="display-settings-shell" class="display-settings-shell display-collapsed">
+        <div id="display-settings-body" class="display-settings-body">
+        <div class="display-setting-row">
+          <label for="setting-theme">テーマ</label>
+          <select id="setting-theme">
+            <option value="light" selected>ライト</option>
+            <option value="dark">ダーク</option>
+          </select>
+        </div>
+        <div class="display-setting-row">
+          <label for="setting-editor-font">表示フォント</label>
+          <div class="selection-stepper">
+          <select id="setting-editor-font">
+          <option value="browser">ブラウザ標準</option>
+          <option value="system-ui">system-ui</option>
+          <option value="meiryo">メイリオ / Meiryo</option>
+          <option value="biz-udp">BIZ UDPゴシック</option>
+          <option value="ms-gothic">MS Gothic</option>
+          <option value="segoe-ui">Segoe UI</option>
+          <option value="verdana">Verdana</option>
+          <option value="consolas">Consolas</option>
+          <option value="courier-new">Courier New</option>
+          </select>
+          <button id="font-next" type="button" aria-label="次のフォント">▼</button>
+          <button id="font-previous" type="button" aria-label="前のフォント">▲</button>
+          </div>
+        </div>
+        <div class="display-setting-row font-size-row">
+          <span>フォントサイズ</span>
+          <div class="stepper" role="group" aria-label="フォントサイズ変更">
+            <select id="font-size-value" aria-label="フォントサイズ">
+              <option value="10">10px</option>
+              <option value="11">11px</option>
+              <option value="12">12px</option>
+              <option value="13">13px</option>
+              <option value="14" selected>14px</option>
+              <option value="15">15px</option>
+              <option value="16">16px</option>
+              <option value="17">17px</option>
+              <option value="18">18px</option>
+              <option value="19">19px</option>
+              <option value="20">20px</option>
+              <option value="21">21px</option>
+              <option value="22">22px</option>
+              <option value="23">23px</option>
+              <option value="24">24px</option>
+            </select>
+            <button id="font-size-down" type="button" aria-label="文字を小さくする">▼</button>
+            <button id="font-size-up" type="button" aria-label="文字を大きくする">▲</button>
+          </div>
+        </div>
+        <label class="sync-setting"><span>スクロール同期</span><input id="scroll-sync" type="checkbox" checked></label>
+        <label class="sync-setting"><span>文字色付け</span><input id="text-coloring" type="checkbox"></label>
+        <label class="sync-setting"><span>太字コード</span><input id="bold-code" type="checkbox" checked></label>
+        <p class="display-memory-note">前回入力値は記憶されます。</p>
+        <button id="reset-layout" class="text-button layout-reset-button" type="button">レイアウトと表示を初期化</button>
+        </div>
+        </div>
+        </aside>
+        <div id="settings-shell" class="settings-shell">
+        <p id="settings-current-summary" class="settings-current-summary" aria-live="polite"></p>
+        <div class="settings-primary-actions">
+          <button id="settings-toggle" class="text-button" type="button" aria-expanded="true" aria-controls="settings-body">設定を閉じる▼</button>
+          <button id="settings-example-toggle" class="text-button settings-example-toggle" type="button" aria-expanded="false">説明・使用例▼</button>
+        </div>
+        <div id="settings-body" tabindex="0" role="region" aria-label="初期設定の項目">
+          <div id="settings-grid" class="settings-grid"></div>
+          <details id="settings-advanced" class="settings-advanced">
+            <summary>詳細設定▼</summary>
+            <div id="settings-advanced-grid" class="settings-grid settings-grid-advanced"></div>
+          </details>
+        </div>
+        <div class="settings-footer-actions">
+          <label id="custom-profile-name-field" class="custom-profile-name-field" hidden>
+            <span>カスタム名</span>
+            <input id="custom-profile-name" type="text" maxlength="24" placeholder="カスタム" autocomplete="off">
+            <small>Enterで反映</small>
+          </label>
+          <button id="settings-reset" class="text-button settings-reset-button" type="button">初期値に戻す</button>
+        </div>
+        </div>
+        <div class="column-resize-edge settings-column-resize-edge" data-column="direct" role="separator" aria-label="初期設定枠の右端を左右に調整" aria-orientation="vertical" tabindex="0"></div>
+        <div class="column-resize-edge editor-column-resize-edge settings-left-resize-edge" data-column="inverse" role="separator" aria-label="初期設定枠の左端を左右に調整" aria-orientation="vertical" tabindex="0"></div>
+        <div class="frame-resize-edge frame-resize-edge-top" data-panel="settings" data-edge="top" role="separator" aria-label="初期設定枠の上端を上下に調整" aria-orientation="horizontal" tabindex="0"></div>
+        <div class="frame-resize-edge" data-panel="settings" data-edge="bottom" role="separator" aria-label="初期設定枠の下端を上下に調整" aria-orientation="horizontal" tabindex="0"></div>
+      </section>
+
+      <div id="mobile-correction-placeholder" hidden></div>
+      <article class="editor-card correction-card">
+        <div id="mobile-correction-focus" hidden>
+          <div class="mobile-correction-heading"><strong id="mobile-correction-row" role="status"></strong><button id="mobile-correction-done" type="button">完了</button></div>
+          <section class="mobile-correction-result-wrap" aria-label="編集中の行の変換結果"><span class="mobile-correction-label">変換後</span><div id="mobile-correction-preview" class="score-preview"></div><pre id="mobile-correction-result"></pre></section>
+          <label class="mobile-correction-label" for="correction-text">修正値</label>
+        </div>
+        <div class="editor-heading">
+          <div class="heading-with-help"><h2 class="compact-editor-title"><label for="correction-text">03. 行修正 <span>/ ROW EDIT</span></label></h2><span class="context-help"><button class="context-help-button" type="button" aria-label="行修正の説明" aria-expanded="false" aria-controls="help-tip-correction">?</button><span id="help-tip-correction" class="context-help-popover" role="tooltip" hidden><strong class="context-help-title">03. 行修正</strong>1行のコード順に対応する数字や記号を上書きして、音の長さや小節位置を調整します。<br>入力例と記号の意味は、下の「行修正で使える記号」で確認できます。<br>「?」は自動変換できなかった位置です。手動で変換・調整をしてください。</span></span></div>
+          <div class="editor-tools">
+            <span id="correction-count" class="counter">0行</span>
+          </div>
+        </div>
+        <div class="correction-context-bar">
+          <div class="correction-history-actions" role="group" aria-label="行修正の操作">
+            <button id="correction-undo" type="button" disabled title="元に戻す（Ctrl+Z）">↶ 戻す</button>
+            <button id="correction-redo" type="button" disabled title="やり直す（Ctrl+Y）">↷ 進む</button>
+            <button id="correction-refresh-line" type="button" title="現在位置と同じ変換後の1行を読み取り、行修正値を更新">↻ この行を更新</button>
+            <button id="correction-rebuild-all" class="correction-rebuild-button" type="button" title="変換後の全行から行修正を作り直す">↻ 変換後から行修正を復元</button>
+            <span class="context-help"><button class="context-help-button" type="button" aria-label="この行を更新と行修正を復元の説明" aria-expanded="false" aria-controls="help-tip-correction-rebuild">?</button><span id="help-tip-correction-rebuild" class="context-help-popover" role="tooltip" hidden><strong class="context-help-title">03. 行修正の操作</strong><b>この行を更新</b>：現在位置と同じ変換後の1行を読み取り、<br>行修正値を更新します。<br><b>変換後から行修正を復元</b>：変換後の全行から行修正値を推論し直します。<br>現在の行修正値は置き換わりますが、変換後の表示内容は維持されます。<br>コード・白玉がない行は空欄になります。</span></span>
+          </div>
+          <span id="correction-position" class="correction-position" aria-live="polite" hidden></span>
+        </div>
+        <div id="correction-shell" class="editor-shell">
+          <div class="correction-column-headings" aria-hidden="true"><span>No.</span><span>修正値</span><span>採用中</span></div>
+          <div id="correction-lines" class="line-numbers" aria-hidden="true"></div>
+          <div class="editor-text-layer"><pre id="correction-highlight" class="editor-highlight" aria-hidden="true"></pre><textarea id="correction-text" wrap="off" spellcheck="false" placeholder="&#10;&#10;&#10;&#10;&#10;88448&#10;3535&#10;8@4@4&#10;&#10;4444&#10;4s4@4x&#10;4/^3^3^2/44&#10;4*s4*3*3*^24"></textarea></div>
+          <div id="correction-modes" class="correction-modes" aria-label="行ごとの採用方法"></div>
+          <div id="correction-grid" class="correction-grid" aria-hidden="true"></div>
+        </div>
+        <div class="frame-resize-corner two-axis" data-row="bottom" data-column="direct" role="separator" aria-label="行修正枠の幅と高さを調整" tabindex="0"></div>
+        <div class="column-resize-edge" data-column="direct" role="separator" aria-label="行修正枠の右端を左右に調整" aria-orientation="vertical" tabindex="0"></div>
+        <div class="column-resize-edge editor-column-resize-edge correction-left-resize-edge" data-column="inverse" role="separator" aria-label="行修正枠の左端を左右に調整" aria-orientation="vertical" tabindex="0"></div>
+        <div class="frame-resize-edge frame-resize-edge-top" data-row="bottom" data-edge="top" role="separator" aria-label="行修正枠の上端を上下に調整" aria-orientation="horizontal" tabindex="0"></div>
+        <div class="frame-resize-edge" data-row="bottom" data-edge="bottom" role="separator" aria-label="行修正枠の下端を上下に調整" aria-orientation="horizontal" tabindex="0"></div>
+      </article>
+
+      <div class="left-lower-stack">
+      <aside class="correction-input-guide" aria-labelledby="correction-input-guide-title">
+        <header class="auxiliary-panel-heading guide-panel-heading">
+          <h3 id="correction-input-guide-title">行修正で使える記号 <span>/ ROW EDIT SYMBOLS</span></h3>
+          <button id="guide-toggle-all" class="guide-toggle-all" type="button" aria-expanded="false">詳細を全て表示▼</button>
+        </header>
+        <div class="correction-input-guide-body">
+          <section class="guide-quick" aria-label="行修正で使える記号の説明">
+            <div class="guide-quick-list">
+              <details class="guide-item">
+                <summary><code class="guide-input">0～9</code><span>ハイフン数</span><span class="guide-item-arrow" aria-hidden="true">▼</span></summary>
+                <div class="guide-item-detail"><p><strong class="guide-detail-label">意味</strong><span class="guide-detail-value">コード直後に入れるハイフンの数です。値は左のコードから順に対応し、不足した右端は自動値を使います。1文字だけでも全コードへ繰り返しません。</span></p><p><strong class="guide-detail-label">入力⇒結果①</strong><span class="guide-detail-value"><code class="guide-input">4</code><span class="guide-arrow">⇒</span><code class="guide-output">[----]</code></span></p><p><strong class="guide-detail-label">入力⇒結果②</strong><span class="guide-detail-value"><code class="guide-input">4444</code><span class="guide-arrow">⇒</span><code class="guide-output">[C][----][G][----][Am][----][F][----]</code></span></p></div>
+              </details>
+              <details class="guide-item">
+                <summary><code class="guide-input">a～i</code><span>10以上のハイフン数</span><span class="guide-item-arrow" aria-hidden="true">▼</span></summary>
+                <div class="guide-item-detail"><p class="guide-detail-heading">文字列説明：</p><p><strong class="guide-detail-label">意味</strong><span class="guide-detail-value">1文字で10個以上のハイフン数を指定します。</span></p><p><strong class="guide-detail-label">入力→結果</strong><span class="guide-detail-value"><code class="guide-input">a</code><span class="guide-arrow">→</span><code class="guide-output">[----------]</code></span></p><p><strong class="guide-detail-label">対応</strong><span class="guide-detail-value"><code class="guide-input">a=10、b=11、c=12、d=13、e=14、f=15、g=16、h=24、i=32</code></span></p></div>
+              </details>
+              <details class="guide-item">
+                <summary><code class="guide-input">*</code><span>=：ハイフンの半分音価</span><span class="guide-item-arrow" aria-hidden="true">▼</span></summary>
+                <div class="guide-item-detail"><p class="guide-detail-heading">文字列説明：</p><p><strong class="guide-detail-label">意味</strong><span class="guide-detail-value"><code class="guide-output">=</code>はハイフン1個の半分の音価です。</span></p><p><strong class="guide-detail-label">入力→結果</strong><span class="guide-detail-value"><code class="guide-input">*4</code><span class="guide-arrow">→</span><code class="guide-output">[====]</code></span></p></div>
+              </details>
+              <details class="guide-item">
+                <summary><code class="guide-input">^</code><span>&gt;：アクセント</span><span class="guide-item-arrow" aria-hidden="true">▼</span></summary>
+                <div class="guide-item-detail"><p class="guide-detail-heading">文字列説明：</p><p><strong class="guide-detail-label">意味</strong><span class="guide-detail-value">ハイフン表記の先頭へアクセントを付けます。</span></p><p><strong class="guide-detail-label">入力→結果①</strong><span class="guide-detail-value"><code class="guide-input">^4</code><span class="guide-arrow">→</span><code class="guide-output">[&gt;---]</code></span></p><p><strong class="guide-detail-label">入力→結果②</strong><span class="guide-detail-value"><code class="guide-input">^^4</code><span class="guide-arrow">→</span><code class="guide-output">[&gt;&gt;--]</code></span></p><p><strong class="guide-detail-label">組合せ</strong><span class="guide-detail-value"><code class="guide-input">^*4</code><span class="guide-arrow">→</span><code class="guide-output">[≧===]</code></span></p></div>
+              </details>
+              <details class="guide-item">
+                <summary><code class="guide-input">@</code><span>○：白玉</span><span class="guide-item-arrow" aria-hidden="true">▼</span></summary>
+                <div class="guide-item-detail"><p class="guide-detail-heading">文字列説明：</p><p><strong class="guide-detail-label">意味</strong><span class="guide-detail-value">対象コードへ白玉<code class="guide-output">[○]</code>を付けます。白玉だけの<code class="guide-input">@</code>では次の位置までの長さが決められないため、後ろへ長さを続けて指定できます。</span></p><p><strong class="guide-detail-label">入力→結果①</strong><span class="guide-detail-value"><code class="guide-input">@</code><span class="guide-arrow">→</span><code class="guide-output">[○]</code></span></p><p><strong class="guide-detail-label">入力→結果②</strong><span class="guide-detail-value"><code class="guide-input">@0</code><span class="guide-arrow">→</span><code class="guide-output">[|][○]</code><span class="guide-arrow">（白玉だけで長さを決めないときは、小節線で区切る）</span></span></p><p><strong class="guide-detail-label">入力→結果③</strong><span class="guide-detail-value"><code class="guide-input">@4</code><span class="guide-arrow">→</span><code class="guide-output">[○][----]</code><span class="guide-arrow">（白玉の後を4個分進める）</span></span></p><p><strong class="guide-detail-label">解除</strong><span class="guide-detail-value">選択中の文字をBackspaceかDeleteで削除します。値が不足した右端は自動値になります。</span></p></div>
+              </details>
+              <details class="guide-item">
+                <summary><code class="guide-input">s</code><span>-：ハイフンシンコペーション</span><span class="guide-item-arrow" aria-hidden="true">▼</span></summary>
+                <div class="guide-item-detail"><p><strong class="guide-detail-label">意味</strong><span class="guide-detail-value">次のコードをハイフン1個分早く鳴らします。小節線の位置は動かしません。行頭にも入力できます。</span></p><p><strong class="guide-detail-label">結果</strong><span class="guide-detail-value"><code class="guide-output">-|----</code></span></p><p><strong class="guide-detail-label">入力→結果</strong><span class="guide-detail-value"><code class="guide-input">4s4</code><span class="guide-arrow">→</span><code class="guide-output">[C][---][G][-][----]</code></span></p><p><strong class="guide-detail-label">削除</strong><span class="guide-detail-value"><code class="guide-input">4s4</code>の右の拍でBackspaceかDeleteを押すと<code class="guide-input">s</code>だけ消えて<code class="guide-input">44</code>になります。左の拍なら数字だけを削除して<code class="guide-input">s4</code>を残します。</span></p></div>
+              </details>
+              <details class="guide-item">
+                <summary><code class="guide-input">*s</code><span>=：イコールシンコペーション</span><span class="guide-item-arrow" aria-hidden="true">▼</span></summary>
+                <div class="guide-item-detail"><p><strong class="guide-detail-label">意味</strong><span class="guide-detail-value">次のコードを<code class="guide-output">=</code>1個分早く鳴らします。小節線の位置は動かしません。行頭にも入力できます。</span></p><p><strong class="guide-detail-label">結果</strong><span class="guide-detail-value"><code class="guide-output">=|----</code></span></p><p><strong class="guide-detail-label">入力→結果</strong><span class="guide-detail-value"><code class="guide-input">*s44*s44</code><span class="guide-arrow">→</span><code class="guide-output">[A]=|----[Bm7]---=[C#m7]=|----[D]----|</code></span></p></div>
+              </details>
+              <details class="guide-item">
+                <summary><code class="guide-input">/</code><span>アウフタクト・小節またぎ</span><span class="guide-item-arrow" aria-hidden="true">▼</span></summary>
+                <div class="guide-item-detail"><p class="guide-detail-heading">文字列説明：</p><p><strong class="guide-detail-label">意味</strong><span class="guide-detail-value">アウフタクト部分の指定の後ろへ<code class="guide-input">/</code>を置き、そこから通常小節へ切り替えます。アウフタクト内にコードが複数ある場合は、コードごとの指定を続けて書きます。</span></p><p><strong class="guide-detail-label">入力→結果</strong><span class="guide-detail-value"><code class="guide-input">22/44</code><span class="guide-arrow">→</span><code class="guide-output">[C][--][G/B][--][|][A][----][Bm][----][|]</code></span></p></div>
+              </details>
+              <details class="guide-item">
+                <summary><code class="guide-input">|</code><span>小節頭を指定</span><span class="guide-item-arrow" aria-hidden="true">▼</span></summary>
+                <div class="guide-item-detail"><p><strong class="guide-detail-label">意味</strong><span class="guide-detail-value"><code class="guide-input">|</code>の位置へ優先的に小節線を加え、直後のコードを小節頭にします。</span></p><p><strong class="guide-detail-label">入力→結果</strong><span class="guide-detail-value"><code class="guide-input">22|44</code><span class="guide-arrow">→</span><code class="guide-output">[G][--][G#dim][--][|][C][----][G/B][----][|]</code></span></p></div>
+              </details>
+              <details class="guide-item">
+                <summary><code class="guide-input">x</code><span>小節線消去</span><span class="guide-item-arrow" aria-hidden="true">▼</span></summary>
+                <div class="guide-item-detail"><p><strong class="guide-detail-label">意味</strong><span class="guide-detail-value">対象コードの前または後ろにある小節線<code class="guide-output">[|]</code>を消します。</span></p><p><strong class="guide-detail-label">入力→結果</strong><span class="guide-detail-value"><code class="guide-input">42x</code><span class="guide-arrow">→</span><code class="guide-output">[|][G][----][C][--]</code></span></p><p><strong class="guide-detail-label">補足</strong><span class="guide-detail-value">この指定では、「1小節＝ハイフン8個」の区切りより小節線消去を優先します。</span></p></div>
+              </details>
+            </div>
+          </section>
+        </div>
+        <div class="column-resize-edge guide-column-resize-edge" role="separator" aria-label="行修正で使える記号枠の幅を調整" aria-orientation="vertical" tabindex="0"></div>
+      </aside>
+
+      <aside class="status-support-panel" aria-labelledby="status-support-title">
+        <header class="auxiliary-panel-heading">
+          <h3 id="status-support-title">ひとことサポート <span>/ SUPPORT</span></h3>
+        </header>
+        <div id="status-detail" class="status-detail" role="status" aria-live="polite">入力内容はリアルタイムで右側へ反映されます。</div>
+      </aside>
+
+      <section class="community-panel" aria-label="関連リンク">
+        <header class="auxiliary-panel-heading community-panel-heading">
+          <h3>関連ツール <span>/ RELATED TOOLS</span></h3>
+        </header>
+        <nav class="community-tools" aria-label="関連ツール">
+          <small>関連ツール</small>
+          <a href="https://ja.chordwiki.org/" target="_blank" rel="noopener noreferrer"><strong>ChordWiki</strong><span>（worris様）</span></a>
+          <a href="https://www.chordlistener.com/editor/" target="_blank" rel="noopener noreferrer"><strong>ChordWiki 用コード譜エディター</strong><span>（ぐらふぃーむ様）</span></a>
+          <a href="https://anipu.web.fc2.com/helper/lyricker.html" target="_blank" rel="noopener noreferrer"><strong>りりか</strong><span>（fluno様）</span></a>
+        </nav>
+      </section>
+      </div>
+
+      <article class="editor-card input-card">
+        <div class="editor-heading">
+          <h2 class="compact-editor-title"><label for="input-text">01. 変換前 <span>/ SOURCE</span></label></h2>
+          <div class="editor-tools">
+            <span id="input-count" class="counter">0文字 / 0行</span>
+            <button id="add-input-brackets" class="sample-header-button bracket-header-button" type="button" title="角括弧のないコード・アクセント・白玉へ[]を追加"><span>コードに[]を追加</span></button>
+            <button id="insert-input-sample" class="sample-header-button" type="button" title="入力サンプルを貼り付け"><span class="inline-tool-icon"><span class="paste-icon" aria-hidden="true"></span></span><span>入力サンプル</span></button>
+            <button id="paste-input" class="icon-button" type="button" aria-label="クリップボードから変換前へ貼り付け" title="貼り付け"><span class="paste-icon" aria-hidden="true"></span></button>
+          </div>
+        </div>
+        <div id="input-shell" class="editor-shell">
+          <div id="input-lines" class="line-numbers" aria-hidden="true"></div>
+          <div class="editor-text-layer"><pre id="input-highlight" class="editor-highlight" aria-hidden="true"></pre><textarea id="input-text" wrap="off" spellcheck="false" placeholder="{title:変換テスト用サンプル}&#10;{subtitle:これは実在する楽曲ではありません}&#10;{comment:ChordWiki Bar Formatterの機能確認用ダミー歌詞です}&#10;{c:BPM=100　　4/4拍子　-：8分音符　＝：16分音符　&gt;：8分音符アクセント　≧：16分音符アクセント　○：白玉}&#10;{key:C}&#10;[C]ChordPro形式の[G]テキストを貼ると　[Am]自動[G]で小節線[F]と長さ記号を追記します&#10;[E]原曲と異[Am]なる部分は　[F]行修正の[D/F#]数値を変えて&#10;[Gsus4]ハイフン数を[G]合わせます　[G#dim]&#10;&#10;[Am]＝(イコール)表示は*([G#aug]アスタリスク)で、[C/G]＞(アクセント)は[F#m7-5]^(キャレット)で&#10;[F]入力[G]できま[C]す&#10;[F]細かい部分は[G]手動修正が[E7]必[E7/G#]要[Am7]です🙏🏻&#10;[F]編集[G]お疲れ[Csus4]様で[C]す！（ありが[N.C.]とう！）"></textarea></div>
+        </div>
+        <div class="column-resize-edge editor-column-resize-edge" data-column="direct" role="separator" aria-label="変換前枠の左端を左右に調整" aria-orientation="vertical" tabindex="0"></div>
+        <div class="column-resize-edge input-right-resize-edge" data-column="inverse" role="separator" aria-label="変換前枠の右端を左右に調整" aria-orientation="vertical" tabindex="0"></div>
+        <div class="frame-resize-edge frame-resize-edge-top" data-row="top" data-edge="top" role="separator" aria-label="変換前枠の上端を上下に調整" aria-orientation="horizontal" tabindex="0"></div>
+        <div class="frame-resize-edge" data-row="top" data-edge="bottom" role="separator" aria-label="変換前枠の下端を上下に調整" aria-orientation="horizontal" tabindex="0"></div>
+        <div class="frame-resize-corner two-axis" data-row="top" data-column="direct" role="separator" aria-label="変換前枠の幅と高さを調整" tabindex="0"></div>
+      </article>
+
+      <div class="correction-symbol-toolbar" role="group" aria-label="行修正の記号入力補助">
+        <span>入力</span>
+        <button type="button" data-correction-symbol="*" title="イコールの半分音価">*</button>
+        <button type="button" data-correction-symbol="^" title="アクセント">^</button>
+        <button type="button" data-correction-symbol="@" title="白玉">@</button>
+        <button type="button" data-correction-symbol="s" title="シンコペーション">s</button>
+        <button id="mobile-correction-more" type="button" aria-expanded="false" aria-controls="mobile-correction-symbols">その他</button>
+        <div id="mobile-correction-symbols">
+        <button type="button" data-correction-symbol="|" title="小節頭">|</button>
+        <button type="button" data-correction-symbol="x" title="小節線を消去">x</button>
+        <button type="button" data-correction-backspace title="1文字削除">BS</button>
+        <button type="button" data-correction-move="ArrowLeft" title="カーソルを左へ">←</button>
+        <button type="button" data-correction-move="ArrowRight" title="カーソルを右へ">→</button>
+        <button type="button" data-correction-move="ArrowDown" title="カーソルを下へ">↓</button>
+        <button type="button" data-correction-move="ArrowUp" title="カーソルを上へ">↑</button>
+        <button class="mobile-only-symbol" type="button" data-correction-symbol="/" title="小節またぎ">/</button>
+        <button class="mobile-only-symbol" type="button" data-correction-symbol="a" title="ハイフン10個">a</button>
+        <button class="mobile-only-symbol" type="button" data-correction-symbol="b" title="ハイフン11個">b</button>
+        <button class="mobile-only-symbol" type="button" data-correction-symbol="c" title="ハイフン12個">c</button>
+        <button class="mobile-only-symbol" type="button" data-correction-symbol="d" title="ハイフン13個">d</button>
+        <button class="mobile-only-symbol" type="button" data-correction-symbol="e" title="ハイフン14個">e</button>
+        <button class="mobile-only-symbol" type="button" data-correction-symbol="f" title="ハイフン15個">f</button>
+        <button class="mobile-only-symbol" type="button" data-correction-symbol="g" title="ハイフン16個">g</button>
+        <button class="mobile-only-symbol" type="button" data-correction-symbol="h" title="ハイフン24個">h</button>
+        <button class="mobile-only-symbol" type="button" data-correction-symbol="i" title="ハイフン32個">i</button>
+        </div>
+      </div>
+
+      <article class="editor-card output-card">
+        <div class="editor-heading">
+          <h2 class="compact-editor-title"><label for="output-text">04. 変換後 <span>/ RESULT</span></label></h2>
+          <div class="editor-tools">
+            <span id="output-count" class="counter">0文字 / 0行</span>
+            <button id="output-settings-toggle" class="mobile-heading-toggle" type="button" aria-expanded="true">表示設定▲</button>
+            <button id="copy-output" class="icon-button" type="button" aria-label="変換結果をコピー" title="変換結果をコピー"><span class="copy-icon" aria-hidden="true"></span></button>
+          </div>
+        </div>
+        <div id="measure-capacity-warning" class="measure-capacity-warning" role="status" aria-live="polite" hidden>
+          <span id="measure-capacity-warning-text"></span>
+          <div class="measure-capacity-warning-actions">
+            <button id="measure-capacity-warning-open" type="button">設定を変更</button>
+            <button id="measure-capacity-warning-dismiss" type="button">変更しない</button>
+          </div>
+        </div>
+        <details id="output-settings-mobile" class="output-settings-mobile" open>
+          <summary>表示設定</summary>
+          <div class="output-settings-row">
+          <div class="output-quick-settings">
+          <label class="output-diff-setting"><input id="added-background" type="checkbox" checked> <span>差分背景</span></label>
+          <label class="output-bar-setting"><input id="plain-edit-bars" type="checkbox"> <span>小節線[|]にカッコをつけない</span></label>
+          <span class="diff-legend" hidden title="変換時に自動追加された小節線・拍記号"><i aria-hidden="true"></i>自動追加</span>
+          </div>
+          <div class="removal-controls">
+          <span class="removal-label-with-help"><label for="lyric-hyphen-mode">歌詞行のハイフン</label><span class="context-help"><button class="context-help-button" type="button" aria-label="歌詞行のハイフン省略の説明" aria-expanded="false" aria-controls="help-tip-lyric-hyphens">?</button><span id="help-tip-lyric-hyphens" class="context-help-popover" role="tooltip" hidden><strong class="context-help-title">04. 変換後：歌詞行のハイフン</strong>歌詞行に付いたハイフンの表示方法を選びます。<br>「省略しない」：すべてのハイフンを表示します。<br>「指定数だけ省略」：入力した長さだけ省略します。複数指定はカンマ区切りで入力します（例：4,8）。<br>「できるだけ省略」：コードチェンジの位置が必要な箇所を残して省略します。<br>「すべて省略」：タイミング情報も含めて省略します。<br>「できるだけ省略」と「すべて省略」でも、歌詞のない小節のハイフンは残します。</span></span></span>
+          <select id="lyric-hyphen-mode" aria-describedby="removal-summary">
+            <option value="show">省略しない</option>
+            <option value="target" selected>指定数だけ省略（カスタム・おすすめ）</option>
+            <option value="minimize">できるだけ省略</option>
+            <option value="all">すべて省略</option>
+          </select>
+          <input id="hyphen-removal-targets" type="text" value="4" inputmode="numeric" autocomplete="off" aria-label="省略するハイフン数（複数指定はカンマ区切り）" aria-describedby="removal-summary">
+          <label class="removal-linked-setting" title="初期設定の「コード直後のハイフン数」を省略対象に使います"><input id="hyphen-removal-linked" type="checkbox" checked> <span>初期設定値を使う</span></label>
+          </div>
+          </div>
+        </details>
+        <p class="output-edit-guidance">改行・ふりがな・コードの編集は、変換前で行うことをおすすめします。</p>
+        <div id="output-shell" class="editor-shell">
+          <div class="output-column-headings" aria-hidden="true"><span>No.</span><span>変換後テキスト</span></div>
+          <span id="removal-summary" role="status" aria-live="polite"></span>
+          <div id="output-lines" class="line-numbers" aria-hidden="true"></div>
+          <div class="editor-text-layer"><pre id="output-highlight" class="editor-highlight" aria-hidden="true"></pre><textarea id="output-text" wrap="off" spellcheck="false" placeholder="{title:変換テスト用サンプル}&#10;{subtitle:これは実在する楽曲ではありません}&#10;{comment:ChordWiki Bar Formatterの機能確認用ダミー歌詞です}&#10;{c:BPM=100　　4/4拍子　-：8分音符　＝：16分音符　&gt;：8分音符アクセント　≧：16分音符アクセント　○：白玉}&#10;{key:C}&#10;[|][C]ChordPro形式の[|][G]テキストを貼ると　[|][Am]自動[G]で小節線[|][F]と長さ記号を追記します[|]&#10;[|][E][---]原曲と異[Am][-]な[----]る部分は　[|][F][---]行修正の[D/F#][-]数[----]値を変えて[|]&#10;[|][Gsus4]ハイフン数を[|][G][----]合わせます　[G#dim][----][|]&#10;&#10;[|][Am]＝(イコール)表示は*([G#aug]アスタリスク)で、[|][C/G]＞(アクセント)は[F#m7-5]^(キャレット)で[|]&#10;[|][F][----][--]入力[G][--]できま[|][C][----]す[----][|]&#10;[|][F][---=]細かい部分は[G][=]手[----]動修正が[|][E7][---]必[E7/G#][---]要[Am7][--]で[|][----][----]す🙏🏻[|]&#10;[|][F]編集[G]お疲れ[|][Csus4][----]様で[C][&gt;-]す！（ありが[N.C.][--]とう！）[|]"></textarea></div>
+        </div>
+        <div class="column-resize-edge editor-column-resize-edge" data-column="direct" role="separator" aria-label="変換後枠の左端を左右に調整" aria-orientation="vertical" tabindex="0"></div>
+        <div class="column-resize-edge output-right-resize-edge" data-column="inverse" role="separator" aria-label="変換後枠の右端を左右に調整" aria-orientation="vertical" tabindex="0"></div>
+        <div class="frame-resize-edge frame-resize-edge-top" data-row="bottom" data-edge="top" role="separator" aria-label="変換後枠の上端を上下に調整" aria-orientation="horizontal" tabindex="0"></div>
+        <div class="frame-resize-edge" data-row="bottom" data-edge="bottom" role="separator" aria-label="変換後枠の下端を上下に調整" aria-orientation="horizontal" tabindex="0"></div>
+        <div class="frame-resize-corner two-axis" data-row="bottom" data-column="direct" role="separator" aria-label="変換後枠の幅と高さを調整" tabindex="0"></div>
+      </article>
+
+      <div class="output-symbol-toolbar" role="group" aria-label="変換後の入力補助">
+        <span>入力</span>
+        <button type="button" data-output-insert="[" title="[を入力">[</button>
+        <button type="button" data-output-insert="]" title="]を入力">]</button>
+        <button type="button" data-output-insert="|" title="|を入力">|</button>
+        <button type="button" data-output-insert="-" title="-を入力">-</button>
+        <button type="button" data-output-insert=" " title="半角空白を入力">SP</button>
+        <button type="button" data-output-insert="=" title="=を入力">=</button>
+        <button type="button" data-output-insert=">" title="&gt;を入力">&gt;</button>
+        <button type="button" data-output-backspace title="1文字削除">BS</button>
+        <button type="button" data-output-move="left" title="カーソルを左へ">←</button>
+        <button type="button" data-output-move="right" title="カーソルを右へ">→</button>
+        <button type="button" data-output-move="down" title="カーソルを下へ">↓</button>
+        <button type="button" data-output-move="up" title="カーソルを上へ">↑</button>
+        <button type="button" data-output-insert="○" title="○を入力">○</button>
+      </div>
+
+      <div class="right-lower-stack">
+      <article class="editor-card final-card">
+        <div class="editor-heading">
+          <div class="heading-with-help"><h2 class="compact-editor-title">05. 譜面プレビュー <span>/ SCORE</span></h2><span class="context-help"><button class="context-help-button" type="button" aria-label="譜面プレビューの説明" aria-expanded="false" aria-controls="help-tip-preview">?</button><span id="help-tip-preview" class="context-help-popover" role="tooltip" hidden><strong class="context-help-title">05. 譜面プレビュー</strong>変換結果を譜面に近い形で確認します。<br>移調、音名表記、小節線の表示を変更しても、変換前の原文は書き換わりません。</span></span></div>
+          <div class="editor-tools preview-heading-tools">
+            <span id="final-output-count" class="counter">0文字 / 0行</span>
+            <button id="preview-settings-toggle" class="mobile-heading-toggle" type="button" aria-expanded="true">表示設定▲</button>
+            <button id="copy-final-output" class="icon-button" type="button" aria-label="譜面用テキストをコピー" title="譜面用テキストをコピー"><span class="copy-icon" aria-hidden="true"></span></button>
+          </div>
+        </div>
+        <details id="preview-settings-mobile" class="preview-settings-mobile" open>
+          <summary>表示設定</summary>
+          <div class="preview-controls" aria-label="譜面プレビュー設定">
+          <label class="preview-control" for="preview-transpose-main"><span>移調</span><span class="preview-transpose-stepper"><select id="preview-transpose-main" aria-label="譜面プレビューの移調"></select><button id="preview-transpose-main-down" type="button" aria-label="移調を半音下げる">▼</button><button id="preview-transpose-main-up" type="button" aria-label="移調を半音上げる">▲</button></span></label>
+          <label class="preview-control" for="preview-spelling-main"><span>音名</span><select id="preview-spelling-main" aria-label="シャープ・フラット表記"><option value="sharp">#表記</option><option value="preserve">元表記</option><option value="flat">♭表記</option></select></label>
+          <button id="preview-key-settings" class="score-window-button" type="button">キー詳細設定…</button>
+          <label class="final-bar-setting"><input id="final-bars-through" type="checkbox"> <span>小節線を貫通させる</span></label>
+          </div>
+        </details>
+        <div id="final-output-shell" class="editor-shell">
+          <div id="final-output-lines" class="line-numbers" aria-hidden="true"></div>
+          <div class="editor-text-layer"><pre id="final-output-highlight" class="editor-highlight" aria-hidden="true"></pre><textarea id="final-output-text" wrap="off" readonly spellcheck="false" placeholder="削除対象を反映した最終結果がここに表示されます。"></textarea></div>
+          <div id="final-score-preview" class="chordwiki-preview" aria-label="ChordWiki譜面プレビュー" hidden></div>
+        </div>
+        <div class="frame-resize-corner two-axis" data-row="final" data-column="direct" role="separator" aria-label="譜面プレビュー枠の幅と高さを調整" tabindex="0"></div>
+        <div class="column-resize-edge editor-column-resize-edge" data-column="direct" role="separator" aria-label="譜面プレビュー枠の左端を左右に調整" aria-orientation="vertical" tabindex="0"></div>
+        <div class="column-resize-edge final-right-resize-edge" data-column="direct" role="separator" aria-label="譜面プレビュー枠の右端を左右に調整" aria-orientation="vertical" tabindex="0"></div>
+        <div class="frame-resize-edge frame-resize-edge-top" data-row="final" data-edge="top" role="separator" aria-label="譜面プレビュー枠の上端を上下に調整" aria-orientation="horizontal" tabindex="0"></div>
+        <div class="frame-resize-edge" data-row="final" data-edge="bottom" role="separator" aria-label="譜面プレビュー枠の下端を上下に調整" aria-orientation="horizontal" tabindex="0"></div>
+      </article>
+
+      <div class="realtime-editor-transition">
+        <span aria-hidden="true">▼</span>
+        <a id="open-realtime-editor" class="realtime-editor-open" href="committed-preview.html" target="_blank" rel="opener">リアルタイムエディターで開く</a>
+      </div>
+
+      <aside class="direct-edit-notice" aria-label="直接編集について">詳細な直接編集は「リアルタイムエディター」へ（04. 変換後は行修正と連動しているため、直接編集した内容が更新される場合があります。）</aside>
+
+      <article class="editor-card committed-card" hidden aria-hidden="true">
+        <div class="editor-heading">
+          <h2 class="compact-editor-title">確定譜面テキスト <span>/ COMMITTED SCORE TEXT</span></h2>
+        </div>
+        <div class="committed-actions">
+          <div class="committed-primary-actions">
+            <button id="commit-preview-to-output" class="score-window-button" type="button">譜面プレビューを確定</button>
+            <span id="committed-output-count" class="counter">0文字 / 0行</span>
+            <button id="copy-committed-output" class="icon-button" type="button" aria-label="確定譜面をコピー" title="確定譜面をコピー"><span class="copy-icon" aria-hidden="true"></span></button>
+            <button id="committed-output-toggle" class="score-window-button" type="button" aria-expanded="false">開く▼</button>
+          </div>
+        </div>
+        <div id="committed-output-shell" class="editor-shell committed-collapsed">
+          <div id="committed-output-lines" class="line-numbers" aria-hidden="true"></div>
+          <div class="editor-text-layer"><pre id="committed-output-highlight" class="editor-highlight" aria-hidden="true"></pre><textarea id="committed-output-text" wrap="off" spellcheck="false" placeholder="「譜面プレビューを確定」を押すと、ここへ保存されます。"></textarea></div>
+        </div>
+        <div class="frame-resize-corner two-axis" data-row="committed" data-column="inverse" role="separator" aria-label="確定譜面テキスト枠の幅と高さを調整" tabindex="0"></div>
+      </article>
+      </div>
+    </section>
+
+    <dialog id="musicxml-handoff-dialog" class="committed-replace-dialog musicxml-handoff-dialog" aria-labelledby="musicxml-handoff-title">
+      <form method="dialog" class="committed-replace-dialog-content">
+        <h2 id="musicxml-handoff-title">変換結果を上書きしますか？</h2>
+        <p>変換ツールの出力で、現在の内容を置き換えます。</p>
+        <div class="committed-replace-actions">
+          <button value="yes" type="submit">はい</button>
+          <button value="cancel" type="submit">キャンセル</button>
+        </div>
+      </form>
+    </dialog>
+
+    <dialog id="key-settings-dialog" class="help-dialog key-settings-dialog" aria-labelledby="key-settings-title" hidden>
+      <div class="help-dialog-frame">
+        <header class="help-dialog-header">
+          <div><p class="eyebrow">KEY SETTINGS</p><h2 id="key-settings-title">キー詳細設定</h2></div>
+          <button id="key-settings-close" class="icon-button" type="button" aria-label="閉じる">×</button>
+        </header>
+        <div class="key-settings-content">
+          <div class="key-settings-layout">
+            <div class="key-settings-editor">
+              <section class="key-global-settings" aria-labelledby="key-global-settings-title">
+                <h3 id="key-global-settings-title">全体の移調・音名</h3>
+                <div class="key-global-controls">
+                  <label class="preview-control" for="preview-transpose"><span>移調</span><span class="preview-transpose-stepper"><select id="preview-transpose" aria-label="譜面プレビューの移調"></select><button id="preview-transpose-down" type="button" aria-label="移調を半音下げる">▼</button><button id="preview-transpose-up" type="button" aria-label="移調を半音上げる">▲</button></span></label>
+                  <label class="preview-control" for="preview-spelling"><span>音名</span><select id="preview-spelling" aria-label="シャープ・フラット表記"><option value="sharp">#表記</option><option value="preserve">元表記</option><option value="flat">♭表記</option></select></label>
+                  <label class="final-bar-setting" title="キーや移調に合わせて、♯・♭の表記を自動で選びます"><input id="preview-theoretical" type="checkbox" checked> <span>キー・転調に合わせて異名同音を自動選択</span></label>
+                </div>
+              </section>
+              <p class="key-settings-note">全体設定は本番プレビューへ即時反映されます。区間ごとの変更は右の仮プレビューで確認し、「設定を適用」すると本番へ反映されます。</p>
+              <div id="key-settings-list" class="key-settings-list"></div>
+              <div class="key-settings-actions">
+                <button id="key-settings-reset" class="text-button" type="button">区間設定をクリア</button>
+                <button id="key-settings-apply" class="score-window-button" type="button">設定を適用</button>
+              </div>
+            </div>
+            <aside class="key-settings-preview-panel">
+              <h3>出力結果（仮プレビュー）</h3>
+              <div id="key-settings-score-preview" class="chordwiki-preview key-settings-score-preview" aria-label="キー別設定の仮プレビュー"></div>
+            </aside>
+          </div>
+        </div>
+      </div>
+    </dialog>
+
+    <dialog id="history-dialog" class="help-dialog history-dialog" aria-labelledby="history-title">
+      <div class="help-dialog-frame">
+        <header class="help-dialog-header">
+          <div>
+            <p class="eyebrow">LOCAL HISTORY / 7 DAYS</p>
+            <h2 id="history-title">使用履歴 <span class="context-help history-title-help"><button class="context-help-button" type="button" aria-label="使用履歴の使い方" aria-expanded="false" aria-controls="help-tip-history-usage">?</button><span id="help-tip-history-usage" class="context-help-popover history-help-popover" role="tooltip" hidden><strong class="context-help-title">使用履歴の使い方</strong><p class="history-help-lead">保存した譜面を確認したり、前回の作業状態へ戻したりできます。</p><ol class="history-help-steps"><li><strong>履歴を選ぶ</strong><span>変換前・変換後・譜面プレビューを確認します。</span></li><li><strong>作業を戻す</strong><span>「保存時の状態を復元」で、変換前・行修正・設定・変換後・確定譜面を戻します。</span></li></ol><p class="history-help-note">メイン画面の履歴は7日間保存されます。リアルタイム編集の履歴は曲ごとに最新100件を表示し、以前の版は「退避した履歴」から開けます。入力停止から1分後またはコピー成功時にも自動保存します。報告用テキストは不具合報告用、JSONは作業状態の保存・復元用です。壊れて読めなかった保存データは自動で削除せず、一覧の先頭に件数を表示します。</p></span></span></h2>
+          </div>
+          <div class="history-header-actions">
+            <button id="history-close" class="history-secondary-button" type="button">閉じる</button>
+          </div>
+        </header>
+        <div class="history-content">
+          <div class="history-layout">
+            <section class="history-list-panel" aria-label="使用履歴一覧">
+              <div id="history-list" class="history-list"></div>
+            </section>
+            <section id="history-preview-panel" class="history-preview-panel" aria-labelledby="history-preview-title">
+              <header class="history-preview-heading">
+                <div>
+                  <h3 id="history-preview-title">履歴を選択してください</h3>
+                  <p id="history-preview-date">一覧をクリックすると、ここに全体プレビューを表示します。</p>
+                </div>
+                <div class="history-preview-actions">
+                  <button id="history-restore" class="history-restore-button" type="button" disabled>保存時の状態を復元</button>
+                </div>
+              </header>
+              <div id="history-preview-tabs" class="history-preview-tabs" role="tablist" aria-label="履歴プレビューの表示">
+                <button type="button" role="tab" data-history-preview-mode="input" aria-selected="false">変換前</button>
+                <button type="button" role="tab" data-history-preview-mode="output" aria-selected="false">変換後</button>
+                <button type="button" role="tab" data-history-preview-mode="score" aria-selected="true">譜面プレビュー</button>
+              </div>
+              <pre id="history-text-preview" class="history-text-preview" aria-label="選択した履歴のテキストプレビュー" hidden></pre>
+              <div id="history-score-preview" class="chordwiki-preview history-score-preview" aria-label="選択した履歴の譜面プレビュー">
+                <p class="history-preview-empty">履歴を選択すると、譜面全体を確認できます。</p>
+              </div>
+            </section>
+          </div>
+          <footer class="history-footer">
+            <button id="history-delete-all" class="history-delete-button" type="button">使用履歴を削除</button>
+            <div class="history-footer-actions" aria-label="報告・要望とファイル操作">
+              <a id="history-feedback" class="history-secondary-button history-feedback-button" href="https://docs.google.com/forms/d/e/1FAIpQLScYAHIEEOtuk8MoQR_1sNN7SVgCFFRtKCeUkm23sqTIGqg-cQ/viewform" target="_blank" rel="noopener noreferrer" aria-label="報告・要望フォームを開く">報告・要望</a>
+              <button id="history-copy-report" class="history-primary-button" type="button" title="不具合報告用テキストをコピー">報告用テキストをコピー</button>
+              <button id="history-import-backup" class="history-secondary-button" type="button" title="バックアップ用JSONを使用履歴へ読み込む">JSONをインポート</button>
+              <button id="history-export-backup" class="history-secondary-button" type="button" title="現在の作業状態をバックアップ用JSONとして保存">JSONをエクスポート</button>
+              <input id="history-backup-file" type="file" accept="application/json,.json" hidden>
+            </div>
+          </footer>
+        </div>
+      </div>
+    </dialog>
+
+    <dialog id="help-dialog" class="help-dialog" aria-labelledby="help-title">
+      <div class="help-dialog-frame">
+      <header class="help-dialog-header">
+        <div>
+          <p class="eyebrow">GUIDE</p>
+          <h2 id="help-title">ヘルプ・使い方</h2>
+        </div>
+        <button id="help-close" class="help-close-button" type="button">閉じる</button>
+      </header>
+      <div class="help-content">
+        <section class="help-intro" aria-labelledby="help-intro-title">
+          <div class="help-section-heading"><div><small>ABOUT</small><h3 id="help-intro-title">1. このツールについて</h3></div></div>
+          <div class="help-intro-list">
+            <section class="help-intro-card help-intro-primary" aria-labelledby="help-capabilities-title">
+              <h4 id="help-capabilities-title">演奏しやすい小節表記のコード譜制作を助けるツールです</h4>
+              <p><a href="https://ja.chordwiki.org/" target="_blank" rel="noopener noreferrer">ChordWiki</a>で使われるChordPro形式のコード譜に、小節線やリズム記号を追加し、演奏しやすく整えるブラウザツールです。</p>
+              <div class="help-example-source"><strong>変換前の原文：</strong><code>[C]あいう[Am]えお</code><span class="help-example-source-note">譜面ではこう見えます：</span><span class="help-example-source-preview" aria-label="変換前の譜面プレビュー"><i>C　　 Am</i><span>あいう　えお</span></span><span class="help-example-source-note">この入力が、下のように変わります。</span></div>
+              <div class="help-capability-rows" aria-label="このツールでできることと変換例">
+                <div class="help-capability-row"><strong>小節線とハイフンを自動追加</strong><div class="help-capability-example"><div class="help-rendered-pair"><span class="help-mini-score"><i>C　　 Am</i><span>あいう　えお</span></span><span class="help-preview-arrow">➜</span><span class="help-mini-score"><i>| C ----　Am ---- |</i><span>あいう<span class="help-preview-second-lyric">えお</span></span></span></div><div class="help-chordpro-pair"><code>[C]あいう[Am]えお</code><b>自動</b><code>[|][C][----]あいう[Am][----]えお[|]</code></div></div></div>
+                <div class="help-capability-row help-capability-length"><strong>コードの長さを簡単修正</strong><div class="help-length-examples"><div class="help-capability-example"><div class="help-rendered-pair"><span class="help-mini-score"><i>C ----　Am ----</i><span>あいう　　 えお</span></span><span class="help-preview-arrow">➜</span><span class="help-mini-score"><i>| C ----　--　Am -- |</i><span>あい　う<span class="help-preview-second-lyric">えお</span></span></span></div><span class="help-operation help-operation-only"><b>62</b></span><code class="help-result-chordpro">[|][C][----]あい[--]う[Am][--]えお[|]</code></div><div class="help-capability-example"><div class="help-rendered-pair"><span class="help-mini-score"><i>C ----　Am ----</i><span>あいう　　 えお</span></span><span class="help-preview-arrow">➜</span><span class="help-mini-score"><i>| C ====　Am ==== |</i><span>あいう<span class="help-preview-second-lyric">えお</span></span></span></div><span class="help-operation help-operation-only"><b>*</b><em>16分音符</em></span><code class="help-result-chordpro">[|][C][====]あいう[Am][====]えお[|]</code></div></div></div>
+                <div class="help-capability-row help-capability-rhythm"><strong>リズム記号を簡単追加</strong><div class="help-rhythm-examples">
+                  <div><div class="help-capability-example"><div class="help-rendered-pair"><span class="help-mini-score"><i>C　　 Am</i><span>あいう　えお</span></span><span class="help-preview-arrow">➜</span><span class="help-mini-score"><i>| C &gt;---　Am ---- |</i><span>あいう<span class="help-preview-second-lyric">えお</span></span></span></div><span class="help-operation help-operation-only"><b>^</b><em>アクセント</em></span><code class="help-result-chordpro">[|][C][&gt;---]あいう[Am][----]えお[|]</code></div></div>
+                  <div><div class="help-capability-example"><div class="help-rendered-pair"><span class="help-mini-score"><i>C　　 Am</i><span>あいう　えお</span></span><span class="help-preview-arrow">➜</span><span class="help-mini-score"><i>| C ○ ----　Am ---- |</i><span>あいう<span class="help-preview-second-lyric">えお</span></span></span></div><span class="help-operation help-operation-only"><b>@</b><em>白玉</em></span><code class="help-result-chordpro">[|][C][○][----]あいう[Am][----]えお[|]</code></div></div>
+                  <div><div class="help-capability-example"><div class="help-rendered-pair"><span class="help-mini-score"><i>C　　 Am</i><span>あいう　えお</span></span><span class="help-preview-arrow">➜</span><span class="help-mini-score"><i>| C ---　Am - ---- |</i><span>あいう<span class="help-preview-second-lyric">え　お</span></span></span></div><span class="help-operation help-operation-only"><b>s</b><em>シンコペーション(-)</em></span><code class="help-result-chordpro">[|][C][---]あいう[Am][-]え[----]お[|]</code></div></div>
+                  <div><div class="help-capability-example"><div class="help-rendered-pair"><span class="help-mini-score"><i>C　　 Am</i><span>あいう　えお</span></span><span class="help-preview-arrow">➜</span><span class="help-mini-score"><i>| C ---=　Am = ---- |</i><span>あいう<span class="help-preview-second-lyric">え　お</span></span></span></div><span class="help-operation help-operation-only"><b>*s</b><em>シンコペーション(=)</em></span><code class="help-result-chordpro">[|][C][---=]あいう[Am][=]え[----]お[|]</code></div></div>
+                </div></div>
+                <div class="help-capability-row"><strong>譜面を移調</strong><div class="help-capability-example"><div class="help-rendered-pair"><span class="help-mini-score"><i>C　　 Am</i><span>あいう　えお</span></span><span class="help-preview-arrow">➜</span><span class="help-mini-score"><i>D　　 Bm</i><span>あいう　えお</span></span></div><span class="help-operation help-operation-only"><b>+2</b></span><code class="help-result-chordpro">[D]あいう[Bm]えお</code></div></div>
+                <div class="help-capability-row help-capability-comment-row"><strong>リアルタイムプレビュー</strong><span class="help-capability-comment">編集した内容を「05. 譜面プレビュー」ですぐ確認できます。「リアルタイムエディター」も使えます。</span></div>
+              </div>
+            </section>
+          </div>
+        </section>
+
+        <section class="help-flow" aria-labelledby="help-flow-title">
+          <div class="help-section-heading"><div><small>BASIC FLOW</small><h3 id="help-flow-title">2. 基本的な使い方</h3></div></div>
+          <ol class="help-flow-grid">
+            <li><span>1</span><div><small>01. 変換前</small><strong>コード譜を<br>貼り付ける</strong><p>貼るだけで、<b>自動変換</b>が始まります。</p></div></li>
+            <li><span>2</span><div><small>02. 初期設定</small><strong>拍子と設定値を<br>確認する</strong><p>わからなければ、まずは<b>そのまま</b>でOKです。</p></div></li>
+            <li><span>3</span><div><small>03. 行修正／04. 変換後</small><strong>曲に合わせて<br>調整</strong><p>数字で音の<b>長さ</b>を変えます。</p></div></li>
+            <li><span>4</span><div><small>05. 譜面プレビュー／リアルタイムエディター</small><strong>譜面を確認して<br>完成！</strong><p>譜面を<b>コピー</b>して本サイトへ投稿します。</p></div></li>
+          </ol>
+        </section>
+
+        <section id="help-start" class="help-io" aria-labelledby="help-io-title">
+          <div class="help-section-heading">
+            <div><small>EXAMPLE</small><h3 id="help-io-title">3. 実際の変換例</h3></div>
+          </div>
+          <div class="help-io-flow">
+            <article class="help-io-panel help-io-input"><header class="help-io-panel-heading"><strong>1. コード譜を貼る</strong><small>対象枠：01. 変換前</small></header><pre><span class="help-chord">[C]</span>あいうえ<span class="help-chord">[G]</span>お　かき<span class="help-chord">[Am]</span>く<span class="help-chord">[G]</span>け<span class="help-chord">[F]</span>こ&#10;<span class="help-chord">[E]</span>さしす<span class="help-chord">[Am]</span>せそ　たち<span class="help-chord">[F]</span>つて<span class="help-chord">[D/F#]</span>と&#10;なに<span class="help-chord">[Gsus4]</span>ぬねの　は<span class="help-chord">[G]</span>ひふ<span class="help-chord">[G#dim]</span>へほ</pre></article>
+            <span class="help-fat-arrow help-flow-forward" aria-hidden="true">➜</span>
+            <article class="help-io-panel help-io-output"><header class="help-io-panel-heading"><strong>2. 小節線とハイフンが自動追加される</strong><small>対象枠：02. 初期設定、04. 変換後</small></header><div class="help-panel-note">「4/4拍子の基本設定」で自動変換された例</div><div class="help-conversion-table-wrap"><div class="help-conversion-table"><strong>コード直後につく<br>ハイフン数</strong><strong>変換結果</strong><code>44448</code><pre><mark class="help-auto-added">[|]</mark><span class="help-chord">[C]</span><mark class="help-auto-added">[----]</mark>あいうえ<span class="help-chord">[G]</span><mark class="help-auto-added">[----]</mark>お　かき<mark class="help-auto-added">[|]</mark><span class="help-chord">[Am]</span><mark class="help-auto-added">[----]</mark>く<span class="help-chord">[G]</span><mark class="help-auto-added">[----]</mark>け<mark class="help-auto-added">[|]</mark><span class="help-chord">[F]</span><mark class="help-auto-added">[----]</mark><mark class="help-auto-added">[----]</mark>こ<mark class="help-auto-added">[|]</mark></pre><code>4444</code><pre><mark class="help-auto-added">[|]</mark><span class="help-chord">[E]</span><mark class="help-auto-added">[----]</mark>さしす<span class="help-chord">[Am]</span><mark class="help-auto-added">[----]</mark>せそ　たち<mark class="help-auto-added">[|]</mark><span class="help-chord">[F]</span><mark class="help-auto-added">[----]</mark>つて<span class="help-chord">[D/F#]</span><mark class="help-auto-added">[----]</mark>と<mark class="help-auto-added">[|]</mark></pre><code>448</code><pre>なに<mark class="help-auto-added">[|]</mark><span class="help-chord">[Gsus4]</span><mark class="help-auto-added">[----]</mark>ぬねの　は<span class="help-chord">[G]</span><mark class="help-auto-added">[----]</mark>ひふ<mark class="help-auto-added">[|]</mark><span class="help-chord">[G#dim]</span><mark class="help-auto-added">[----]</mark><mark class="help-auto-added">[----]</mark>へほ<mark class="help-auto-added">[|]</mark></pre></div></div></article>
+            <span class="help-fat-arrow help-flow-turn" aria-hidden="true">➜</span>
+            <article class="help-io-panel help-io-correction"><header class="help-io-panel-heading"><strong>3. 曲に合わせてハイフン数を修正</strong><small>対象枠：03. 行修正</small></header><div class="help-conversion-table-wrap"><div class="help-conversion-table help-manual-table"><strong>コード直後につく<br>ハイフン数</strong><strong>変換結果 <span class="help-table-heading-note">見やすくするために省略するハイフン長さ：4,8</span></strong><code>44<strong class="help-manual-changed-digit">224</strong></code><pre>[|]<span class="help-chord">[C]</span>あいうえ<span class="help-chord">[G]</span>お　かき[|]<span class="help-chord">[Am]</span><mark class="help-example-change">[--]</mark>く<span class="help-chord">[G]</span><mark class="help-example-change">[--]</mark>け<span class="help-chord">[F]</span><mark class="help-example-change">[----]</mark>こ[|]</pre><code>44<strong class="help-manual-changed-digit">35</strong></code><pre>[|]<span class="help-chord">[E]</span>さしす<span class="help-chord">[Am]</span>せそ　たち[|]<span class="help-chord">[F]</span><mark class="help-example-change">[---]</mark>つて<span class="help-chord">[D/F#]</span><mark class="help-example-change">[-]</mark>と<mark class="help-example-change">[----]</mark>[|]</pre><code><strong class="help-manual-changed-digit">8</strong>44</code><pre>なに[|]<span class="help-chord">[Gsus4]</span>ぬねの　は[|]<span class="help-chord">[G]</span>ひふ<span class="help-chord">[G#dim]</span>へほ[|]</pre></div></div></article>
+            <span class="help-fat-arrow help-flow-back" aria-hidden="true">➜</span>
+            <article class="help-io-panel help-io-preview"><header class="help-io-panel-heading"><strong>4. 譜面プレビューで確認する</strong><small>対象枠：05. 譜面プレビュー</small></header><div id="help-example-preview" class="help-example-preview chordwiki-preview" aria-label="修正後の譜面プレビュー"></div></article>
+          </div>
+        </section>
+
+        <details id="help-trouble" class="help-trouble help-collapsible">
+          <summary><span class="help-collapsible-heading"><small>HOW TO ADJUST</small><strong id="help-trouble-title">4. 詳しい修正方法</strong></span><span class="help-collapsible-hint">基本操作に慣れたら見てみる</span></summary>
+          <div class="help-task-grid">
+            <article class="help-task-card">
+              <header><span>1</span><div><h4>初期設定でハイフン数を変える</h4><strong>対象枠：02. 初期設定、04. 変換後</strong></div></header>
+              <p>曲の拍子に合わせて設定値を変えると、自動追加されるハイフン数が変わります。</p>
+              <div class="help-capability-example help-task-capability-example"><div class="help-rendered-pair"><span class="help-mini-score"><i>C　　 Am</i><span>あいう　えお</span></span><span class="help-preview-arrow">➜</span><span class="help-mini-score"><i>| C ----　Am ---- |</i><span>あいう<span class="help-preview-second-lyric">えお</span></span></span></div><div class="help-chordpro-pair"><code>[C]あいう[Am]えお</code><b>自動</b><code>[|][C][----]あいう[Am][----]えお[|]</code></div></div>
+              <p class="help-mini-note">4/4拍子：合計8、コード直後4 ／ 6/8拍子：合計6、コード直後3</p>
+            </article>
+            <article class="help-task-card">
+              <header><span>2</span><div><h4>数字でハイフン数を変える</h4><strong>対象枠：03. 行修正、04. 変換後</strong></div></header>
+              <p>コード順に数字を入力して、行ごとのハイフン数を修正します。</p>
+              <div class="help-capability-example help-task-capability-example"><div class="help-rendered-pair"><span class="help-mini-score"><i>C ----　G ----　Am ----</i><span>あいう　えお　かき</span></span><span class="help-preview-arrow">➜</span><span class="help-mini-score"><i>| C --　G --　Am ---- |</i><span>あい　う　えお　かき</span></span></div><span class="help-operation help-operation-only"><b>224</b></span><code class="help-result-chordpro">[|][C][--][G][--][Am][----][|]</code></div>
+            </article>
+            <article class="help-task-card">
+              <header><span>3</span><div><h4>シンコペーションを設定する</h4><strong>対象枠：03. 行修正、04. 変換後</strong></div></header>
+              <p><strong>ハイフン食い</strong>は<code>s</code>、<strong>イコール食い</strong>は<code>*s</code>を、食い込む位置へ入力します。</p>
+              <div class="help-capability-example help-task-capability-example"><div class="help-rendered-pair"><span class="help-mini-score"><i>C　　 Am</i><span>あいう　えお</span></span><span class="help-preview-arrow">➜</span><span class="help-mini-score"><i>| C ---　Am - ---- |</i><span>あいう<span class="help-preview-second-lyric">え　お</span></span></span></div><span class="help-operation help-operation-only"><b>s</b><em>ハイフン食い</em></span><code class="help-result-chordpro">[|][C][---]あいう[Am][-]え[----]お[|]</code></div>
+              <div class="help-capability-example help-task-capability-example"><div class="help-rendered-pair"><span class="help-mini-score"><i>C　　 Am</i><span>あいう　えお</span></span><span class="help-preview-arrow">➜</span><span class="help-mini-score"><i>| C ---=　Am = ---- |</i><span>あいう<span class="help-preview-second-lyric">え　お</span></span></span></div><span class="help-operation help-operation-only"><b>*s</b><em>イコール食い</em></span><code class="help-result-chordpro">[|][C][---=]あいう[Am][=]え[----]お[|]</code></div>
+              <div class="help-capability-example help-task-capability-example"><div class="help-rendered-pair"><span class="help-mini-score"><i>C　 Am　 G</i><span>あ　いう　えお</span></span><span class="help-preview-arrow">➜</span><span class="help-mini-score"><i>C -- | Am ----　G ---- |</i><span>あ　　いう　　えお</span></span></div><span class="help-operation help-operation-only"><b>/</b><em>アウフタクト</em></span><code class="help-result-chordpro">[C][--]あ[|][Am][----]いう[G][----]えお[|]</code></div>
+              <p class="help-mini-note">アウフタクトは、短い冒頭部分の指定の後ろへ <code>/</code> を入力し、そこから通常小節へ切り替えます。</p>
+            </article>
+            <article class="help-task-card">
+              <header><span>4</span><div><h4>自動／修正／固定を切り替える</h4><strong>対象枠：03. 行修正、04. 変換後</strong></div></header>
+              <ul class="help-state-list">
+                <li class="help-state-auto"><strong>自動</strong><span><b>いつもの状態。</b><br>自動変換の結果を使います。</span></li>
+                <li class="help-state-edit"><strong>修正</strong><span><b>数字で直した行。</b><br>「03. 行修正」の内容を使います。</span></li>
+                <li class="help-state-lock"><strong>固定</strong><span><b>この行を守る。</b><br>「04. 変換後」を直接編集したときなどに切り替わり、自動で書き換えません。</span></li>
+              </ul>
+              <p class="help-mini-note">※ 状態は内容を読み取って自動で切り替わります。表示がおかしいときは、ボタンを押して状態を切り替えてみてください。</p>
+            </article>
+            <article class="help-task-card">
+              <header><span>5</span><div><h4>行修正のずれを直す</h4><strong>対象枠：03. 行修正、04. 変換後</strong></div></header>
+              <p class="help-plain-lead"><strong>ずれた範囲</strong>を見て、使うボタンを選びます。</p>
+              <div class="help-recovery-guide">
+                <div class="help-recovery-one"><strong>1行だけ変</strong><span>その行をクリック</span><b>「この行を更新」</b><small>その1行だけ直します。</small></div>
+                <div class="help-recovery-all"><strong>たくさんの行が変</strong><span>全体を直したい</span><b>「変換後から行修正を復元」</b><small>全行の行修正を作り直します。</small></div>
+              </div>
+            </article>
+            <article class="help-task-card">
+              <header><span>6</span><div><h4>移調して確定する</h4><strong>対象枠：05. 譜面プレビュー、確定譜面テキスト</strong></div></header>
+              <p>譜面プレビューで移調を確認し、「譜面プレビューを確定」で07へ保存します。</p>
+              <div class="help-capability-example help-task-capability-example"><div class="help-rendered-pair"><span class="help-mini-score"><i>C　　 G　　 Am</i><span>あいう　えお　かき</span></span><span class="help-preview-arrow">➜</span><span class="help-mini-score"><i>D　　 A　　 Bm</i><span>あいう　えお　かき</span></span></div><span class="help-operation help-operation-only"><b>+2</b></span><code class="help-result-chordpro">[D]あいう[A]えお[Bm]かき</code></div>
+            </article>
+          </div>
+        </details>
+
+        <details class="help-limitations help-collapsible">
+          <summary><span class="help-collapsible-heading"><small>LIMITATIONS</small><strong>5. このツールが苦手なこと</strong></span><span class="help-collapsible-hint">気になったときに見てみる</span></summary>
+          <div class="help-limitations-body">
+            <p class="help-limitations-note">このツールは、コード譜へ<strong>小節線やリズム記号を追加して整えるツール</strong>です。次の機能はありません。</p>
+            <ul>
+              <li><strong>コードを入力する機能：</strong>コード入力を省力化したい場合は、<a href="https://www.chordlistener.com/editor/" target="_blank" rel="noopener noreferrer">ChordWiki 用コード譜エディター</a>（ぐらふぃーむ様）がおすすめです。</li>
+              <li><strong>コードを歌詞の文字間へ入力する機能：</strong><a href="https://anipu.web.fc2.com/helper/lyricker.html" target="_blank" rel="noopener noreferrer">りりか</a>（fluno様）がおすすめです。</li>
+              <li><strong>一部の特殊・複雑なリズム表記：</strong><code>[&gt;--&gt;]</code>など、対応していない表記があります。</li>
+            </ul>
+            <p class="help-manual-required-note">※ 自動変換だけで完成するものではありません。音源を聞きながら手動で修正してください。</p>
+          </div>
+        </details>
+
+        <section class="help-faq" aria-labelledby="help-faq-title">
+          <div class="help-section-heading"><div><small>FAQ</small><h3 id="help-faq-title">6. よくある質問</h3></div></div>
+          <div class="help-intro-list">
+            <section class="help-intro-card" aria-labelledby="help-mobile-title">
+              <h4 id="help-mobile-title">スマホでも使えますか？</h4>
+              <p>スマホでの利用は推奨していません。スマホでの動作確認は十分に行っておらず、細かい修正や複数の欄を見比べる操作にも向きません。PCでの利用を推奨します。アプリのインストールは不要です。</p>
+            </section>
+            <section class="help-intro-card" aria-labelledby="help-privacy-title">
+              <h4 id="help-privacy-title">入力したコード譜は送信されますか？</h4>
+              <p>いいえ。入力内容はブラウザ内で処理し、運営者のサーバーへ送信・保存しません。利用状況の計測と広告配信にはGoogle AnalyticsとGoogle AdSenseを使用します。詳しくは<a href="privacy.html" target="_blank" rel="noopener noreferrer">プライバシーポリシー</a>をご確認ください。</p>
+            </section>
+            <section class="help-intro-card" aria-labelledby="help-bug-title">
+              <h4 id="help-bug-title">挙動がおかしくなりました。</h4>
+              <p>不具合や意図しない動作があれば、<a href="https://docs.google.com/forms/d/e/1FAIpQLScYAHIEEOtuk8MoQR_1sNN7SVgCFFRtKCeUkm23sqTIGqg-cQ/viewform" target="_blank" rel="noopener noreferrer">報告・要望フォーム</a>からお知らせください。可能であれば、操作手順や入力例も添えてください。</p>
+            </section>
+          </div>
+        </section>
+
+      </div>
+      </div>
+    </dialog>
+  </main>
+
+  <footer class="site-footer" aria-label="サイト情報">
+    <div class="site-footer-inner">
+      <nav class="community-self-links site-footer-links" aria-label="このツールのリンク">
+        <a class="community-logo-link community-site-logo" href="https://mapida222.github.io/ChordWiki-Bar-Formatter/" target="_blank" rel="noopener noreferrer" aria-label="ChordWiki Bar Formatter を開く"><img src="logo/260810_chordwiki_logo.png" alt="ChordWiki Bar Formatter"></a>
+        <a class="community-logo-link community-github-logo" href="https://github.com/mapida222/ChordWiki-Bar-Formatter" target="_blank" rel="noopener noreferrer" aria-label="GitHub リポジトリを開く"><img src="logo/logo_GitHub_Lockup_White.png" alt="GitHub"></a>
+      </nav>
+      <nav class="community-actions site-footer-actions" aria-label="報告・要望と開発支援">
+        <a class="community-action community-feedback" href="https://docs.google.com/forms/d/e/1FAIpQLScYAHIEEOtuk8MoQR_1sNN7SVgCFFRtKCeUkm23sqTIGqg-cQ/viewform" target="_blank" rel="noopener noreferrer" aria-label="報告・要望（Googleフォーム）"><span class="community-feedback-label"><strong>報告・要望</strong></span></a>
+        <details class="support-menu">
+          <summary><span>開発を応援する</span><span class="support-menu-caret" aria-hidden="true">▶</span></summary>
+          <div class="support-menu-links">
+            <a class="support-choice support-choice-booth" href="https://mapida222.booth.pm/items/8642112" target="_blank" rel="noopener noreferrer"><strong>単発応援/BOOTH</strong></a>
+            <a class="support-choice support-choice-fanbox" href="https://mapida2.fanbox.cc/plans" target="_blank" rel="noopener noreferrer"><strong>継続応援/FANBOX</strong></a>
+          </div>
+        </details>
+      </nav>
+      <div class="site-credit">
+        <div class="site-credit-main">
+          <span>制作：<a href="https://x.com/mapida2_boso2" target="_blank" rel="noopener noreferrer">mapida</a>　© 2026 mapida</span>
+          <a href="privacy.html">プライバシーポリシー</a>
+        </div>
+      </div>
+    </div>
+  </footer>
+
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+  <script type="module" src="/js/entries/main.js"></script>
+  <script type="module" src="js/conversion/conversion-menu.js"></script>
+</body>
+</html>

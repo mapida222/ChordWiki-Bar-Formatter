@@ -1,4 +1,5 @@
-// 読み込む順番はこの並びのとおり。全部を1つにまとめて配信する（順番待ちの分割読み込みをしない）。
+// index.html（新表示）と old.html（旧表示・スマホ幅）で共通の入口。読み込む順番はこの並びのとおりで、1つにまとめて配信する。
+// 入口を2つに分けると、ビルド後に app.js が依存より先に動くことがあるので分けない。
 import "../formatter/layout-choice.js";
 import "../formatter/analytics.js";
 import "../core/settings.js";
@@ -21,8 +22,14 @@ import "./configure-parser.js";
 import "../formatter/app.js";
 import "../formatter/mobile-correction-focus.js";
 import "../formatter/row-edit-test.js";
-import "../formatter/row-edit-a10.js";
-import "../new/index.js";
+import { startNewScreen } from "../new/index.js";
+import { addUiSwitch } from "../new/ui-switch.js";
 
-// 画面の組み立てが終わったので表示する（css/boot.css）
-document.documentElement.classList.add("cbf-ready");
+if (document.documentElement.dataset.cbfView === "new") {
+  startNewScreen(window);
+  // 画面の準備が終わったので表示する（css/boot.css）
+  document.documentElement.classList.add("cbf-ready");
+} else if (window.innerWidth >= 700) {
+  // PC幅で旧表示を選んでいる時だけ、全体の表示設定に「新表示へ戻す」を置く
+  addUiSwitch(window);
+}
