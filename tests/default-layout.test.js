@@ -45,7 +45,7 @@ assert(css.includes(".app-header .eyebrow") && css.includes("white-space: nowrap
 assert(css.includes(".header-secondary-actions .help-open-button") && css.includes("min-height: 29px") && css.includes("line-height: 28px"), "wrapped header buttons must grow to about 58px across two lines");
 assert(css.includes("flex: 1 1 auto") && css.includes("white-space: normal"), "header buttons must shrink horizontally before wrapping their labels");
 assert(html.includes('type="module" src="/js/entries/main.js"'));
-assert(entry.includes('await import("../formatter/app.js")'));
+assert(entry.includes('import "../formatter/app.js"'));
 
 console.log("PASS: LAYOUT-003 compact default layout and clear row-edit context frame");
 

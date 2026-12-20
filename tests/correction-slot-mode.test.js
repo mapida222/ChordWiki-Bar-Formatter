@@ -25,6 +25,6 @@ assert(app.includes("CBFCorrectionInput.boundarySymbolEdit"));
 assert(css.includes(".correction-card .editor-text-layer textarea { caret-color: transparent !important; }"));
 assert(html.includes('type="module" src="/js/entries/main.js"'));
 assert(entry.includes('import "../core/correction-input.js"'));
-assert(entry.includes('await import("../formatter/app.js")'));
+assert(entry.includes('import "../formatter/app.js"'));
 
 console.log("PASS: ROW-009 correction slot selection replaces without a visible text caret");
