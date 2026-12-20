@@ -6,8 +6,8 @@ const path = require("path");
 
 const root = path.join(__dirname, "..");
 const html = fs.readFileSync(path.join(root, "index.html"), "utf8");
-const css = fs.readFileSync(path.join(root, "style.css"), "utf8");
-const analytics = fs.readFileSync(path.join(root, "js", "analytics.js"), "utf8");
+const css = fs.readFileSync(path.join(root, "css", "style.css"), "utf8");
+const analytics = fs.readFileSync(path.join(root, "js", "formatter", "analytics.js"), "utf8");
 const readme = fs.readFileSync(path.join(root, "README.md"), "utf8");
 const license = fs.readFileSync(path.join(root, "LICENSE"), "utf8");
 const privacy = fs.readFileSync(path.join(root, "privacy.html"), "utf8");

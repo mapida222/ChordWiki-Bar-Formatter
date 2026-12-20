@@ -22,9 +22,9 @@ for (const test of tests) {
 }
 
 for (const file of [
-  "js/analytics.js", "js/app.js", "js/converter.js", "js/numeric-entry.js", "js/row-edit-test.js", "js/row-edit-a10.js", "js/layout-choice.js", "js/new/build.js", "js/new/frame-grips.js", "js/new/help.js", "js/new/index.js", "js/new/keyboard.js", "js/new/popup.js", "js/new/preview-rows.js", "js/new/row-state.js", "js/new/settings-columns.js", "js/new/styles.js", "js/new/ui-switch.js", "js/mobile-correction-focus.js",
-  "js/parser/formatter-notation.js", "js/parser/chordwiki-adapter.js",
-  "js/renderer/old-chordwiki-renderer.js", "js/chordwiki-preview.js",
+  "js/formatter/analytics.js", "js/formatter/app.js", "js/core/converter.js", "js/core/numeric-entry.js", "js/formatter/row-edit-test.js", "js/formatter/row-edit-a10.js", "js/formatter/layout-choice.js", "js/new/build.js", "js/new/frame-grips.js", "js/new/help.js", "js/new/index.js", "js/new/keyboard.js", "js/new/popup.js", "js/new/preview-rows.js", "js/new/row-state.js", "js/new/settings-columns.js", "js/new/styles.js", "js/new/ui-switch.js", "js/formatter/mobile-correction-focus.js",
+  "js/core/parser/formatter-notation.js", "js/core/parser/chordwiki-adapter.js",
+  "js/core/renderer/old-chordwiki-renderer.js", "js/preview/chordwiki-preview.js",
   "js/entries/main.js", "js/entries/preview-window.js", "js/entries/committed-preview.js"
 ]) {
   const result = spawnSync(process.execPath, ["--check", path.join(root, file)], {

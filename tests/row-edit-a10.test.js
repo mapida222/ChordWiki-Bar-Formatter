@@ -6,16 +6,16 @@ const path = require("path");
 
 const root = path.resolve(__dirname, "..");
 const html = fs.readFileSync(path.join(root, "index.html"), "utf8");
-const css = fs.readFileSync(path.join(root, "row-edit-a10.css"), "utf8");
-const script = fs.readFileSync(path.join(root, "js", "row-edit-a10.js"), "utf8");
-const app = fs.readFileSync(path.join(root, "js", "app.js"), "utf8");
+const css = fs.readFileSync(path.join(root, "css", "row-edit-a10.css"), "utf8");
+const script = fs.readFileSync(path.join(root, "js", "formatter", "row-edit-a10.js"), "utf8");
+const app = fs.readFileSync(path.join(root, "js", "formatter", "app.js"), "utf8");
 const entry = fs.readFileSync(path.join(root, "js", "entries", "main.js"), "utf8");
 
 // Opt-in only: the normal app must look and behave as before.
 assert(app.includes('get("rowEditA10") === "1"'), "A-10 must open only with ?rowEditA10=1");
 assert(script.includes('get("rowEditA10") !== "1"'), "the A-10 view module must stay idle without the flag");
-assert(html.includes('href="row-edit-a10.css?v='), "A-10 stylesheet must be linked");
-assert(entry.includes('await import("../row-edit-a10.js")'), "A-10 module must load after the app");
+assert(html.includes('href="css/row-edit-a10.css?v='), "A-10 stylesheet must be linked");
+assert(entry.includes('await import("../formatter/row-edit-a10.js")'), "A-10 module must load after the app");
 assert(css.split("\n").filter((line) => /^[^\s/@}]/.test(line) && !line.startsWith("html.row-edit-a10")).length === 0,
   "every top-level A-10 rule must be scoped to html.row-edit-a10");
 assert(css.includes("@media (min-width: 700px)"), "A-10 layout is the PC layout only");

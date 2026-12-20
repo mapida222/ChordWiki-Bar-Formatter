@@ -1,6 +1,6 @@
-import {selectConversionFile} from './conversion-file-selection.js';
-import { colorizeOutput } from './conversion-syntax.js';
-import './transposer.js';
+import {selectConversionFile} from '../conversion/conversion-file-selection.js';
+import { colorizeOutput } from '../conversion/conversion-syntax.js';
+import '../core/transposer.js';
 import {
   applyChordWikiAbbreviations,
   convertMusicXmlText,

@@ -2,7 +2,7 @@
 
 const assert = require("assert");
 global.window = global;
-require("../js/correction-input.js");
+require("../js/core/correction-input.js");
 
 assert.deepStrictEqual(
   CBFCorrectionInput.overwritePastedRows("111\n222\n333", 0, "888", 3),

@@ -1,9 +1,9 @@
 import {selectConversionFile} from './conversion-file-selection.js';
 import { LAYOUT_KEY, normalizeLayout } from './conversion-layout-state.js';
-import {convertChordTube,validateChordTubeData,parseChordTubeJson} from './chordtube-converter.js';
-import {sampleData} from './chordtube-sample.js';
-import {parseChordTubeHtml} from './chordtube-html.js';
-import {apiBase,requestChordTube,validateChordTubeUrl} from './chordtube-api.js';
+import {convertChordTube,validateChordTubeData,parseChordTubeJson} from '../chordtube/chordtube-converter.js';
+import {sampleData} from '../chordtube/chordtube-sample.js';
+import {parseChordTubeHtml} from '../chordtube/chordtube-html.js';
+import {apiBase,requestChordTube,validateChordTubeUrl} from '../chordtube/chordtube-api.js';
 import {bindOutputHighlight} from './conversion-syntax.js';
 
 const $=id=>document.getElementById(id);
@@ -78,7 +78,7 @@ document.addEventListener('musicxml-result',e=>{
  $('musicxml-source').textContent=result?(e.detail.sourceText||'以前の保存結果にはMusicXML原文がありません。元ファイルを読み込むと比較できます。'):'';
 });
 new MutationObserver(()=>xmlPanel.classList.toggle('has-status',$('result-status').textContent!=='待機中')).observe($('result-status'),{childList:true,subtree:true});
-await import('./musicxml-converter-page.js');
+await import('../musicxml/musicxml-converter-page.js');
 
 let tubeData=null,tubeGenerated='',tubeBusy=false,tubeRevision=0,apiConnected=false,quotaAvailable=false,checkingConnection=false;
 let tubeUi=null,transformTubeData=data=>({data,sourceBars:data.bars.map(b=>[b.number]),warnings:[]});
@@ -168,10 +168,10 @@ for(const [id,target] of [['tube-realtime','realtime'],['tube-formatter','format
  if(!success){e.preventDefault();tubeStatus('引き継ぎデータを保存できません。出力をコピーして貼り付けてください。',true);}
 });
 
-const {setupCompactTube}=await import('./chordtube-compact-ui.js');
+const {setupCompactTube}=await import('../chordtube/chordtube-compact-ui.js');
 tubeUi=setupCompactTube({getData:()=>tubeData,getGenerated:()=>tubeGenerated});
 const tubeHooks={getData:()=>tubeData,getGenerated:()=>tubeGenerated,setTransform:fn=>{transformTubeData=fn;},render:renderTubeOutput,status:tubeStatus};
-const {setupDurationControls}=await import('./chordtube-duration-controller.js');
+const {setupDurationControls}=await import('../chordtube/chordtube-duration-controller.js');
 setupDurationControls(tubeHooks);
 
 await import('./conversion-unified-ui.js');

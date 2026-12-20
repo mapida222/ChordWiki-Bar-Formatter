@@ -2,7 +2,7 @@ const assert=require('node:assert/strict'),fs=require('node:fs'),path=require('n
 
 {
   const vm = require('node:vm');
-  const source = fs.readFileSync(path.join(root, 'js', 'update-history.js'), 'utf8');
+  const source = fs.readFileSync(path.join(root, 'js', 'formatter', 'update-history.js'), 'utf8');
   const dates = ['2026-11-24', '2026-11-24', '2026-11-24', '2026-09-30', '2026-09-22', '2026-09-20', '2026-09-20', '2026-09-19', '2026-09-19', '2026-09-19', '2026-09-19', '2026-09-07'];
   const entries = dates.map(() => ({ hidden: false }));
   const groups = [

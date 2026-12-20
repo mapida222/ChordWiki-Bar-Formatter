@@ -6,7 +6,7 @@ const path = require("path");
 
 const root = path.resolve(__dirname, "..");
 const html = fs.readFileSync(path.join(root, "index.html"), "utf8");
-const app = fs.readFileSync(path.join(root, "js", "app.js"), "utf8");
+const app = fs.readFileSync(path.join(root, "js", "formatter", "app.js"), "utf8");
 
 const committedCard = html.match(/<article class="editor-card committed-card"[^>]*>/)?.[0] || "";
 assert(committedCard.includes("hidden"), "committed score text must stay out of the local editor UI");

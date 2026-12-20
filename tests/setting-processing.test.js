@@ -4,7 +4,7 @@ const assert = require("assert");
 const fs = require("fs");
 const path = require("path");
 
-const app = fs.readFileSync(path.join(__dirname, "..", "js", "app.js"), "utf8");
+const app = fs.readFileSync(path.join(__dirname, "..", "js", "formatter", "app.js"), "utf8");
 
 // 変換設定は変換を行うが、hyphenSpacingは補正値を全再生成する必要がない。
 assert(app.includes('"setting-hyphenSpacing", "setting-shortFractionPrepose"'));
@@ -18,7 +18,7 @@ assert(app.includes("schedulePrioritySettingConversion();"));
 ].forEach((stack) => assert(app.includes(stack), `フォントフォールバックが不足しています: ${stack}`));
 
 // 太字コードは、文字幅を変えずにコードだけを太く見せる。
-const css = fs.readFileSync(path.join(__dirname, "..", "style.css"), "utf8");
+const css = fs.readFileSync(path.join(__dirname, "..", "css", "style.css"), "utf8");
 assert(css.includes(".bold-chords .editor-text-layer .editor-highlight { visibility: visible; }"));
 assert(css.includes(".bold-chords .editor-text-layer textarea { color: transparent; caret-color: var(--text); background: transparent; }"));
 assert(css.includes(".bold-chords .editor-highlight .syntax-chord { font-weight: 400; text-shadow: 0 0 .35px currentColor; -webkit-text-stroke: 0; }"));

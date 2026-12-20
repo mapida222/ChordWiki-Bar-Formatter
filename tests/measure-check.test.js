@@ -5,10 +5,10 @@ const fs = require("fs");
 const path = require("path");
 
 const root = path.resolve(__dirname, "..");
-const check = require(path.join(root, "js", "measure-check.js"));
+const check = require(path.join(root, "js", "preview", "measure-check.js"));
 const html = fs.readFileSync(path.join(root, "committed-preview.html"), "utf8");
 const entry = fs.readFileSync(path.join(root, "js", "entries", "committed-preview.js"), "utf8");
-const css = fs.readFileSync(path.join(root, "style-measure-check.css"), "utf8");
+const css = fs.readFileSync(path.join(root, "css", "style-measure-check.css"), "utf8");
 
 const matching = check.validate("[|][C][>---][G][≧===][|][Am][---][F][---][|]", { defaultMeter: "6/8" });
 assert.strictEqual(matching.ok, true, "accent and half-note symbols must contribute to the beat total");
@@ -277,10 +277,10 @@ assert(html.includes('id="committed-measure-check-expand-all"'));
 assert(html.includes('id="committed-measure-check-apply-all"'));
 assert(html.includes("安全な対策をすべて適用"), "bulk apply must be clearly limited to safe automatic fixes");
 assert(css.includes('.committed-measure-check-button::before { content: "▼";') && css.includes('.committed-measure-check-button[aria-expanded="true"]::before { content: "▲"; }'), "the check button must show its open/closed state");
-assert(/import "\.\.\/measure-check\.js\?v=\d{8}-\d+"/.test(entry), "the browser must load a versioned measure checker");
-assert(entry.includes('import "../committed-measure-check-panel.js?v=20260919-001"'));
-assert(entry.includes('import "../settings.js";'), "committed preview must load the shared initial meter settings");
-const panel = fs.readFileSync(path.join(root, "js", "committed-measure-check-panel.js"), "utf8");
+assert(/import "\.\.\/preview\/measure-check\.js\?v=\d{8}-\d+"/.test(entry), "the browser must load a versioned measure checker");
+assert(entry.includes('import "../preview/committed-measure-check-panel.js?v=20260919-001"'));
+assert(entry.includes('import "../core/settings.js";'), "committed preview must load the shared initial meter settings");
+const panel = fs.readFileSync(path.join(root, "js", "preview", "committed-measure-check-panel.js"), "utf8");
 assert(panel.includes("meter?.capacity ?? result.expectedBeats"), "the summary must use each inline meter's beat capacity");
 assert(panel.includes("拍子ごとの基準"), "mixed inline meters must be summarized by their own beat capacities");
 assert(panel.includes("defaultMeter: currentDefaultMeter()"), "the committed checker must use the active initial meter setting");

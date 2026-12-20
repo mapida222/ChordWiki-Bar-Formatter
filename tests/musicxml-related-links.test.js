@@ -9,7 +9,7 @@ const html = fs.readFileSync(
   "utf8"
 );
 const css = fs.readFileSync(
-  path.join(__dirname, "..", "musicxml-converter.css"),
+  path.join(__dirname, "..", "css", "musicxml-converter.css"),
   "utf8"
 );
 

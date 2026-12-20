@@ -4,7 +4,7 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
-const source = fs.readFileSync(path.join(root, 'js', 'musicxml-converter.js'), 'utf8');
+const source = fs.readFileSync(path.join(root, 'js', 'musicxml', 'musicxml-converter.js'), 'utf8');
 const converter = await import(`data:text/javascript,${encodeURIComponent(source)}`);
 
 class XmlElement {
@@ -212,7 +212,7 @@ assert.match(doubleTempo,/\|\[C\]---- ----\|\[C\]---- ----\|\[G\]---- ----\|\[G\
 assert.equal((doubleTempo.match(/イントロ/g)||[]).length,1,'rehearsal heading is not duplicated on splitting');
 assert.equal(converter.formatMusicXmlOutput(tempoResult,'normal'),normalTempo,'tempo round trip always rebuilds from original measures');
 assert(!normalTempo.startsWith('#'),'published output must not prepend the filename comment');
-const tempoPage=fs.readFileSync(path.join(root,'js','musicxml-converter-page.js'),'utf8');
+const tempoPage=fs.readFileSync(path.join(root,'js', 'musicxml', 'musicxml-converter-page.js'),'utf8');
 assert.match(tempoPage,/musicxmlConverter\.tempoMode\.v1/,'current persisted tempo mode is retained');
 assert.match(tempoPage,/musicxmlConverter\.doubleTempo\.v1/,'legacy double tempo key remains readable');
 assert.match(tempoPage,/metadata: result\.metadata/,'result persistence retains formatter metadata');
@@ -226,7 +226,7 @@ assert.equal(readMode({'musicxmlConverter.doubleTempo.v1':'true'}),'double');
 assert.equal(readMode({'musicxmlConverter.tempoMode.v1':'normal','musicxmlConverter.doubleTempo.v1':'true'}),'normal','explicit normal selection overrides the legacy toggle');
 assert.equal(readMode({}),'normal');
 
-const storageCode=fs.readFileSync(path.join(root,'js','musicxml-converter-storage.js'),'utf8');
+const storageCode=fs.readFileSync(path.join(root,'js', 'musicxml', 'musicxml-converter-storage.js'),'utf8');
 const storedNormalizer=await import('data:text/javascript,'+encodeURIComponent(storageCode));
 const persistedLegacy={result:{title:'test',bpm:'120',timeSignature:'4/4',measures:tempoMeasures,chordWiki:normalTempo},sourceText:'<score-partwise/>',fileName:'saved.musicxml'};
 const restoredLegacy=storedNormalizer.normalizeStoredMusicXmlResult(persistedLegacy);

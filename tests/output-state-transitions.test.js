@@ -1,10 +1,10 @@
 "use strict";
 
 const assert = require("assert");
-const overridesApi = require("../js/output-overrides.js");
+const overridesApi = require("../js/core/output-overrides.js");
 global.window = global;
-require("../js/converter.js");
-const historyApi = require("../js/history.js");
+require("../js/core/converter.js");
+const historyApi = require("../js/core/history.js");
 
 const settings = {
   hyphenUnit: 4,

@@ -4,7 +4,7 @@ const assert = require("assert");
 const fs = require("fs");
 const path = require("path");
 global.window = global;
-require("../js/converter.js");
+require("../js/core/converter.js");
 
 const settings = { hyphenUnit: 4, measureCapacity: 8, hyphenSpacing: 4, shortFractionPrepose: 1, showContinuationChord: 0 };
 const converted = CBFConverter.convertChordText("[C][D]", settings, ["4444"]);
@@ -28,7 +28,7 @@ assert.strictEqual(clearedOutput.automaticCorrections, "");
 assert.deepStrictEqual(clearedOutput.correctionSlotCounts, [0]);
 assert.deepStrictEqual(clearedOutput.correctionStates, ["none"]);
 
-const app = fs.readFileSync(path.join(__dirname, "../js/app.js"), "utf8");
+const app = fs.readFileSync(path.join(__dirname, "../js/formatter/app.js"), "utf8");
 assert.ok(app.includes("行目を確認"));
 assert.ok(app.includes("jumpToCorrectionLine(error.line)"));
 assert.ok(app.includes("行修正を空欄にしました"));

@@ -5,8 +5,8 @@ const fs = require("fs");
 const path = require("path");
 
 const root = path.resolve(__dirname, "..");
-const app = fs.readFileSync(path.join(root, "js", "app.js"), "utf8");
-const correctionInput = fs.readFileSync(path.join(root, "js", "correction-input.js"), "utf8");
+const app = fs.readFileSync(path.join(root, "js", "formatter", "app.js"), "utf8");
+const correctionInput = fs.readFileSync(path.join(root, "js", "core", "correction-input.js"), "utf8");
 const html = fs.readFileSync(path.join(root, "index.html"), "utf8");
 const entry = fs.readFileSync(path.join(root, "js", "entries", "main.js"), "utf8");
 
@@ -43,7 +43,7 @@ assert.ok(app.includes('correctionCaretMode = "boundary";'), "symbol insertion m
 assert.ok(app.includes('correctionCaretMode === "boundary"'), "position refresh must not force a boundary caret back onto the last beat");
 assert.ok(app.includes('document.querySelectorAll("[data-correction-symbol]")'), "keyboard routing stays available after compact symbol buttons are removed");
 assert.ok(html.includes('type="module" src="/js/entries/main.js"'), "the browser must load the module entry");
-assert.ok(entry.includes('import "../correction-input.js"'), "the row-edit navigation helper must load before the app");
-assert.ok(entry.includes('await import("../app.js")'), "the app must start after its dependencies");
+assert.ok(entry.includes('import "../core/correction-input.js"'), "the row-edit navigation helper must load before the app");
+assert.ok(entry.includes('await import("../formatter/app.js")'), "the app must start after its dependencies");
 
 console.log("PASS: row-edit keys use one input route and the browser loads the hotfix version");

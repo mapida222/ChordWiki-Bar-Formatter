@@ -6,8 +6,8 @@ const path = require("path");
 
 const root = path.join(__dirname, "..");
 const html = fs.readFileSync(path.join(root, "index.html"), "utf8");
-const css = fs.readFileSync(path.join(root, "style.css"), "utf8");
-const app = fs.readFileSync(path.join(root, "js", "app.js"), "utf8");
+const css = fs.readFileSync(path.join(root, "css", "style.css"), "utf8");
+const app = fs.readFileSync(path.join(root, "js", "formatter", "app.js"), "utf8");
 const entry = fs.readFileSync(path.join(root, "js", "entries", "main.js"), "utf8");
 
 assert(html.includes('<span>小節線[|]にカッコをつけない</span>'));
@@ -147,7 +147,7 @@ assert(html.includes('aria-label="更新履歴" role="region" tabindex="0"'), 's
 assert(html.includes('id="header-notice-status" class="header-notice-status" role="status"'));
 assert(!html.includes('id="header-notice-more"'), 'history must load on scroll instead of requiring a more button');
 assert(html.includes('datetime="2026-08-02"') && html.includes('v1.0.0を公開'), "update history must reach the first public release");
-assert(entry.includes('import "../update-history.js";'), "update history must progressively reveal older entries");
+assert(entry.includes('import "../formatter/update-history.js";'), "update history must progressively reveal older entries");
 assert(html.includes('datetime="2026-09-30">2026/09/30</time>'));
 assert(html.includes('class="header-notice-category">変換ツール</span>'));
 assert(html.includes('MusicXML変換ページを新設'));
@@ -242,7 +242,7 @@ assert(css.includes('--history-category-width: 104px;'), 'category columns must 
 
 {
   const vm = require('node:vm');
-  const source = fs.readFileSync(path.join(root, 'js', 'update-history.js'), 'utf8');
+  const source = fs.readFileSync(path.join(root, 'js', 'formatter', 'update-history.js'), 'utf8');
   const dates = ['2026-11-24', '2026-11-24', '2026-11-24', '2026-09-30', '2026-09-22', '2026-09-20', '2026-09-20', '2026-09-19', '2026-09-19', '2026-09-19', '2026-09-19', '2026-09-07'];
   const entries = dates.map(() => ({ hidden: false }));
   const groups = [
