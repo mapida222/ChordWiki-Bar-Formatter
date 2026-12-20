@@ -1719,7 +1719,7 @@
       ? `歌詞行 ${result.hiddenLyricHyphens}個をすべて省略`
       : lyricHyphenMode === "show" || targets.length === 0 || targets.includes(0)
       ? "すべて表示"
-      : `削除 ${result.removedHyphens}個 / ${result.changedMeasures}小節`;
+      : `ハイフン省略：${result.removedHyphens}個（${result.changedMeasures}小節）`;
   }
   // This page opens its dialogs with showModal(), which puts them in the top layer, above any z-index.
   // Show the toast inside the open dialog so it is not hidden behind it; otherwise keep it in the page.
