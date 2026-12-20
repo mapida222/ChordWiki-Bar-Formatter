@@ -1272,7 +1272,7 @@ function addFrameGrips(w) {
   addStyle(d, `
     html body .app-header,html body main,html body footer{padding-left:clamp(24px,3vw,64px)!important;padding-right:clamp(24px,3vw,64px)!important;box-sizing:border-box}
     html body #correction-text,html body .lab-pair .correction-card .editor-shell{overflow-x:hidden!important}
-    html body .workspace.lab-wide-set{width:var(--w-ui)!important;justify-self:start}
+    html body .workspace.lab-wide-set{width:var(--w-ui)!important;max-width:100%!important;justify-self:center;margin-left:auto!important;margin-right:auto!important}
     .lab-grip{position:absolute;z-index:60;touch-action:none;outline:none}
     .lab-grip::before,.lab-grip::after{content:"";position:absolute;opacity:0;transition:opacity .12s}
     .lab-grip:hover::before,.lab-grip:hover::after,.lab-grip:focus-visible::before,.lab-grip:focus-visible::after,.lab-grip.dragging::before,.lab-grip.dragging::after{opacity:1}
