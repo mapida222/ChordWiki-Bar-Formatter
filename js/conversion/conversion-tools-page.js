@@ -1,3 +1,4 @@
+import { setUpThemeToggle } from '../ui/theme-toggle.js';
 import {selectConversionFile} from './conversion-file-selection.js';
 import { LAYOUT_KEY, normalizeLayout } from './conversion-layout-state.js';
 import {convertChordTube,validateChordTubeData,parseChordTubeJson} from '../chordtube/chordtube-converter.js';
@@ -53,10 +54,7 @@ function selectTab(name,{focus=false}={}){
 for(const name of ['musicxml','chordtube'])$('tab-'+name).addEventListener('click',()=>selectTab(name));
 document.querySelector('.conversion-tabs').addEventListener('keydown',e=>{if(!['ArrowLeft','ArrowRight','Home','End'].includes(e.key))return;e.preventDefault();selectTab(e.key==='Home'?'chordtube':e.key==='End'?'musicxml':$('tab-musicxml').getAttribute('aria-selected')==='true'?'chordtube':'musicxml',{focus:true});});
 selectTab(new URL(location.href).searchParams.get('tab')==='chordtube'?'chordtube':'musicxml');
-function updateThemeLabel(){$('conversion-theme').textContent=document.documentElement.dataset.theme==='dark'?'ライトモード':'ダークモード';}
-$('conversion-theme').addEventListener('click',()=>{const theme=document.documentElement.dataset.theme==='dark'?'light':'dark';document.documentElement.dataset.theme=theme;try{localStorage.setItem('chordWikiBarFormatter.theme.v1',theme);}catch{}updateThemeLabel();});
-updateThemeLabel();
-window.addEventListener('storage',e=>{if(e.key==='chordWikiBarFormatter.theme.v1'){document.documentElement.dataset.theme=e.newValue==='dark'?'dark':'light';updateThemeLabel();}});
+setUpThemeToggle(window);
 function showResult(panel,visible){panel.classList.toggle('has-result',visible);panel.querySelectorAll('[data-result-only]').forEach(n=>n.hidden=!visible);}
 function node(tag,className,text){const n=document.createElement(tag);n.className=className;if(text!==undefined)n.textContent=text;return n;}
 function drawBars(target,bars){

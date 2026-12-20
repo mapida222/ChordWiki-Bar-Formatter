@@ -14,12 +14,13 @@
   <meta name="chordtube-api-base" content="/chordtube-api">
 <link rel="stylesheet" href="css/chordtube-compact.css">
 <link rel="stylesheet" href="css/conversion-unified.css">
+  <link rel="stylesheet" href="css/theme-toggle.css">
 </head>
 <body class="conversion-tools">
   <main class="app-shell">
     <header class="converter-topbar">
       <a class="converter-back-link" href="index.html">ChordWiki Bar Formatterへ戻る</a>
-    <button id="conversion-theme" type="button" class="help-open-button" aria-label="表示テーマを切り替え">ダークモード</button></header>
+    <div class="theme-toggle" role="group" aria-label="テーマ"><button type="button" data-theme-choice="light" aria-label="ライト" title="ライト" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/></svg></button><button type="button" data-theme-choice="dark" aria-label="ダーク" title="ダーク" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/></svg></button></div></header>
     <h1 class="conversion-title">変換ツール</h1>
     <div class="conversion-tabs" role="tablist" aria-label="変換元を選択"><button id="tab-chordtube" role="tab" aria-selected="false" aria-controls="panel-chordtube" tabindex="-1">ChordTube変換<small>解析済みのコード進行から変換</small></button><button id="tab-musicxml" role="tab" aria-selected="true" aria-controls="panel-musicxml">MusicXML変換<small>楽譜ファイルから変換</small></button></div>
     <section id="panel-musicxml" class="conversion-panel" role="tabpanel" aria-labelledby="tab-musicxml">
