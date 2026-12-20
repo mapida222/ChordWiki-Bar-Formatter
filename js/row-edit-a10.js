@@ -6,7 +6,7 @@
   // versions. This module owns the layout and the filter; row values, the
   // 自動／原文 switch, conversion, Undo and saving stay in app.js. Row states
   // come from window.CBFRowEditA10State, which app.js publishes only for this flag.
-  if (new URLSearchParams(location.search).get("rowEditA10") !== "1") return;
+  if (window.CBFLayoutChoice?.enabled !== true && new URLSearchParams(location.search).get("rowEditA10") !== "1") return;
   const state = window.CBFRowEditA10State;
   const $ = (selector) => document.querySelector(selector);
   const correctionShell = $("#correction-shell");

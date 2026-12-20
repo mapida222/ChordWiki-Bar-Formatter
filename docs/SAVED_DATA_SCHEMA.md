@@ -25,6 +25,8 @@
 | JSONバックアップ | ダウンロードファイル。`format: chordwiki-bar-formatter-backup` | 入力、行修正、行ID、採用状態、override、確定譜面、履歴／初期／理想出力、設定、名称、export日時 | localStorageの履歴一覧、クラッシュentry、表示レイアウト、別窓表示状態 | payloadの`version: 1`（`js/backup-data.js`） | `format`と`version`を厳格検証。欠落する任意テキストは空値、配列／objectは空値へfallback。version変更時は明示的な移行を追加する |
 | 確定プレビュー別窓 | `scoreWindow.v1`、`committedWindowDraft.v1`、`committedOutput.v1`、`committedWindowDisplay.v1`、BroadcastChannel | 別窓へ渡す確定本文、別窓で直接編集したdraft、表示設定、移調、比較レイアウト | 入力・行修正・sourceLineIds・override・履歴 | キー名と表示payload内の`layoutPreferenceVersion`／`checkboxDefaultsVersion` | draftは本文と`updatedAt`。表示設定は欠落時に既定値、移調とサイズは範囲内へclamp。別窓本文は確定譜面としてのみ親画面へ同期 |
 
+`chordWikiBarFormatter.screenDesign.v1` は PC幅（700px以上）の画面の選択（`old`＝旧表示、未保存・その他は新表示）を持つ表示設定。履歴・クラッシュ復元・JSONバックアップには含めず、「レイアウトと表示を初期化」でも変えない。
+
 ## 重要状態の所有関係
 
 `settingsExamplesOpen.v1` は未保存の場合に説明・使用例を閉じて開始する。保存済みの `true` / `false` はそのまま復元し、レイアウト初期化時は `false` に戻す。キーと保存形式は変更しない。

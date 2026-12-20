@@ -170,7 +170,8 @@
   // ROW-042 (prototype): the A-10 one-table view of 03 and 04, opened with
   // ?rowEditA10=1. Each row shows whether it follows 自動 or not, and switches
   // between 自動 and 原文 with one press.
-  const rowEditA10Enabled = new URLSearchParams(globalThis.location?.search || "").get("rowEditA10") === "1";
+  const rowEditA10Enabled = globalThis.CBFLayoutChoice?.enabled === true
+    || new URLSearchParams(globalThis.location?.search || "").get("rowEditA10") === "1";
   let rowCheckIndices = new Set();
   let lastGeneratedOutput = "";
   let sourceLineIdSequence = 0;
