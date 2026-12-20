@@ -1076,6 +1076,24 @@ function tidySection3(w) {
       margin:0 calc(3px - var(--s3g)) 0 0!important;padding-left:0!important;padding-right:0!important;
       display:inline-flex!important;align-items:center;justify-content:center;text-align:center;box-sizing:border-box}
     html body .ui .lab-bar .ui-tabs{margin-left:0!important}
+    /* 半分幅（おおよそ900px以下）：②と③の見出し行とボタンを1段に収める */
+    @media(min-width:701px) and (max-width:900px){
+      html body .ui .lab-bar{--s3g:4px}
+      html body .ui .lab-bar .ui-tabs button{min-width:68px!important;padding-left:6px!important;padding-right:6px!important}
+      html body .ui .lab-bar .correction-history-actions{gap:2px!important}
+      html body .ui.ui.ui.ui .lab-bar.lab-bar button.lab-pop.lab-pop:not(#x):not(#y){flex:0 0 34px!important;min-width:0!important;width:34px!important;padding:0!important;font-size:0!important;gap:0!important;justify-content:center;overflow:hidden}
+      html body .ui.ui.ui .lab-bar button.lab-pop>:not(svg){font-size:0!important}
+      html body .ui.ui.ui .lab-top .preview-controls input[type=checkbox]{flex:none!important;width:15px!important;height:15px!important}
+      html body .ui.ui.ui .lab-top .preview-controls select{min-width:82px!important;padding-left:4px!important}
+      html body .ui .lab-bar button.icon-button{padding-left:6px!important;padding-right:6px!important;font-size:12px!important}
+      html body .ui .lab-top{flex-wrap:nowrap!important;column-gap:6px!important}
+      html body .ui .lab-top h2{font-size:15px!important;white-space:nowrap}
+      html body .ui .lab-top .preview-controls{flex-wrap:nowrap!important;gap:3px!important;font-size:12px!important}
+      html body .ui .lab-top .preview-controls :is(label,span,select){font-size:12px!important}
+      html body .ui .lab-top .lab-group button{font-size:12px!important;padding-left:6px!important;padding-right:6px!important;min-width:0!important;white-space:nowrap}
+      html body .ui-settings>.ui-row{flex-wrap:nowrap!important;column-gap:6px!important}
+      html body .ui-settings #settings-panel{order:0;flex:1 1 0!important;min-width:0!important}
+    }
   `;
   d.head.append(style);
 }

@@ -5,8 +5,8 @@
 .committed-measure-check-button[aria-expanded="true"]::before { content: "▲"; }
 .committed-editor-title-actions { display: inline-flex; align-items: center; justify-content: flex-end; flex-wrap: wrap; gap: 4px; }
 .committed-measure-check-button { min-height: 26px; }
-.measure-check-panel { display: grid; gap: 5px; margin-top: 6px; padding: 7px 9px; border: 1px solid color-mix(in srgb, var(--accent) 55%, var(--line)); border-left: 4px solid var(--accent); border-radius: 4px; color: var(--text); background: color-mix(in srgb, var(--panel) 94%, var(--accent)); font-size: .8rem; line-height: 1.5; }
-.measure-check-panel.has-errors { border-color: color-mix(in srgb, var(--danger) 62%, var(--line)); border-left-color: var(--danger); background: color-mix(in srgb, var(--panel) 93%, var(--danger)); }
+.measure-check-panel { display: grid; gap: 5px; margin-top: 6px; padding: 7px 9px; border: 1px solid color-mix(in srgb, var(--accent) 55%, var(--line)); border-radius: 4px; color: var(--text); background: color-mix(in srgb, var(--panel) 94%, var(--accent)); font-size: .8rem; line-height: 1.5; }
+.measure-check-panel.has-errors { border-color: color-mix(in srgb, var(--danger) 62%, var(--line)); border-color: var(--danger); background: color-mix(in srgb, var(--panel) 93%, var(--danger)); }
 .measure-check-panel[hidden] { display: none; }
 .output-measure-check-panel { margin: 0 5px 6px; }
 .measure-check-summary { font-weight: 800; }
@@ -25,7 +25,7 @@
 .measure-check-result-row { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: start; gap: 8px; }
 .measure-check-result-message { min-width: 0; }
 .measure-check-result-actions { display: flex; flex: 0 0 auto; gap: 4px; }
-.measure-check-detail { min-width: 0; margin: 0; padding: 0 6px; border-left: 2px solid color-mix(in srgb, var(--danger) 45%, var(--line)); background: color-mix(in srgb, var(--panel) 82%, var(--danger)); }
+.measure-check-detail { min-width: 0; margin: 0; padding: 0 6px; background: color-mix(in srgb, var(--panel) 82%, var(--danger)); }
 .measure-check-detail > summary { min-width: 0; padding: 2px 0; color: var(--text); cursor: pointer; font-size: .78rem; font-weight: 800; }
 .measure-check-detail > summary::marker { color: var(--accent); }
 .measure-check-result-actions { padding-top: 1px; }
