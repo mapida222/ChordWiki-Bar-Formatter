@@ -38,6 +38,7 @@ window.labFixes = function labFixes(w, v) {
     rowLabelsAndTabs(d);
     keepCorrectionLayers(d);
     keepScrollOnRowSwitch(d);
+    keepPageScrolling(d);
     typeWithoutIme(d);
     const gutter = d.createElement('style');
     gutter.id = 'lab-gutter-style';
@@ -234,6 +235,32 @@ function typeWithoutIme(d) {
     event.preventDefault();
     input.dispatchEvent(new w.InputEvent('beforeinput', { bubbles: true, cancelable: true, inputType: 'insertText', data: key }));
   });
+}
+
+// ページを送っている途中でプレビューや入力欄にマウスが乗っても、そのままページを送り続ける。
+// 一度手を止めてから回した時は、乗っている欄を送る
+function keepPageScrolling(d) {
+  const w = d.defaultView;
+  let pageAt = -Infinity;
+  const inside = (node) => {
+    for (let e = node; e && e !== d.body && e !== d.documentElement; e = e.parentElement) {
+      if (e.scrollHeight > e.clientHeight + 1 && /auto|scroll/.test(w.getComputedStyle(e).overflowY)) return true;
+    }
+    return false;
+  };
+  d.addEventListener('wheel', (event) => {
+    if (event.ctrlKey || event.shiftKey || Math.abs(event.deltaY) <= Math.abs(event.deltaX)) return;
+    const now = w.performance.now();
+    if (!inside(event.target)) { pageAt = now; return; }
+    if (now - pageAt > 400) return;
+    // ページがもう動かない向きなら、欄に任せる
+    const room = event.deltaY > 0 ? d.documentElement.scrollHeight - w.innerHeight - w.scrollY : w.scrollY;
+    if (room < 1) return;
+    event.preventDefault();
+    const unit = event.deltaMode === 1 ? 40 : event.deltaMode === 2 ? w.innerHeight : 1;
+    w.scrollBy({ top: event.deltaY * unit, behavior: 'instant' });
+    pageAt = now;
+  }, { capture: true, passive: false });
 }
 
 // ② 設定（案33＝案23改の整理版）：見出しの右隣に「詳細設定」、右端に「初期値に戻す」、1〜3番を1段目、4〜7番を2段目（案24の並び）。要素は作り直さず移すだけなので、元のクリック処理はそのまま働く。
