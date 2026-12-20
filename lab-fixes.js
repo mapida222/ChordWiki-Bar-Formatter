@@ -38,6 +38,7 @@ window.labFixes = function labFixes(w, v) {
     rowLabelsAndTabs(d);
     keepCorrectionLayers(d);
     keepScrollOnRowSwitch(d);
+    typeWithoutIme(d);
     const gutter = d.createElement('style');
     gutter.id = 'lab-gutter-style';
     // 閉じたときだけスクロールバー用の幅が確保され、開くと2・3番が数pxずれるのを防ぐ
@@ -73,6 +74,8 @@ function rowLabelsAndTabs(d) {
   const head = 'html body :is(.output-column-headings,.correction-column-headings)';
   const tab = 'html body .ui.ui.ui .lab-bar .ui-tabs button[aria-pressed="true"]';
   style.textContent = `
+    /* 行として認識していない行（切り替えの対象がない行）には状態を出さない */
+    ${row}[data-a10-tag="auto"]:not(:has(.a10-switch))::after,${row}[data-lab-state=""]::after{display:none!important}
     /* 全行に状態を出す（自動／修正／原文／直接編集／要確認）。切り替えボタンは触れた時と選択行だけ（今までどおり） */
     ${row}[data-a10-tag="auto"]::after{content:attr(data-lab-state);order:1;box-sizing:border-box;width:42px;font-size:10px;line-height:14px;text-align:center;border-radius:4px;color:var(--muted)}
     ${row}[data-lab-state="修正"][data-a10-tag="auto"]::after{color:#2f6fb0;background:#eaf2fa}
@@ -129,21 +132,47 @@ function rowLabelsAndTabs(d) {
   const input = d.querySelector('#correction-text');
   const list = d.querySelector('#correction-modes');
   if (!input || !list) return;
-  // 「自動へ」で自動の値が書き込まれた行は、直すまで「自動」
-  const autoValues = new Map();
-  d.addEventListener('click', (event) => {
-    const button = event.target.closest?.('.a10-switch[data-a10-switch="auto"]');
-    if (!button) return;
-    const index = Number(button.dataset.line);
-    w.setTimeout(() => { autoValues.set(index, input.value.split('\n')[index]); mark(); }, 0);
-  }, true);
+  // 自動の値は入力から計算し直す（製品は再読み込み後に保持せず、修正値が空のままになる）
+  let cache = { key: '', lines: [] };
+  const automatic = () => {
+    const source = d.querySelector('#input-text')?.value || '';
+    const settings = w.CBFSettings?.load?.();
+    const key = source + JSON.stringify(settings);
+    if (key !== cache.key && settings && w.CBFConverter) {
+      const result = w.CBFConverter.convertChordText(source, settings, []);
+      cache = { key, lines: String(result.automaticCorrections || result.corrections).split('\n') };
+    }
+    return cache.lines;
+  };
+  // 自動の行で修正値が空なら、使っている自動の値を表示する（入力中は書き換えない）
   const mark = () => {
+    const auto = automatic();
     const values = input.value.split('\n');
-    list.querySelectorAll('.correction-mode-row').forEach((r, i) => {
-      const state = (values[i] || '').trim() && autoValues.get(i) !== values[i] ? '修正' : '自動';
+    const rows = [...list.querySelectorAll('.correction-mode-row')];
+    if (d.activeElement !== input) {
+      let filled = false;
+      rows.forEach((r, i) => {
+        if (r.dataset.a10Tag !== 'auto' || (values[i] || '').trim() || !auto[i] || i >= values.length) return;
+        values[i] = auto[i];
+        filled = true;
+      });
+      if (filled) {
+        const top = input.scrollTop;
+        input.value = values.join('\n');
+        input.scrollTop = top;
+        w.localStorage.setItem('chordWikiBarFormatter.correctionText.v1', input.value);
+        const layer = d.querySelector('#correction-highlight');
+        if (layer) layer.textContent = input.value;
+      }
+    }
+    rows.forEach((r, i) => {
+      const value = (values[i] || '').trim();
+      const state = !value && !auto[i] ? '' : value && values[i] !== auto[i] ? '修正' : '自動';
       if (r.dataset.labState !== state) r.dataset.labState = state;
     });
   };
+  input.addEventListener('blur', () => w.setTimeout(mark, 0));
+  d.addEventListener('click', () => w.setTimeout(mark, 0), true);
   input.addEventListener('input', () => w.setTimeout(mark, 0));
   new w.MutationObserver(mark).observe(list, { childList: true, subtree: true, attributes: true, attributeFilter: ['data-a10-tag', 'data-mode', 'title'] });
   mark();
@@ -185,6 +214,24 @@ function keepScrollOnRowSwitch(d) {
     Object.defineProperty(output, 'scrollTop', { configurable: true, get: () => scrollTop.get.call(output), set: () => {} });
     w.setTimeout(() => { delete output.focus; delete output.setSelectionRange; delete output.scrollTop; }, 0);
   }, true);
+}
+
+// 全角（IME）で打つと、製品が変換の途中で値とカーソルを動かすため、移動がずれ、改行が消えて以降の行がずれることがある。
+// 修正値の欄では IME を使わせない（読み取り専用にすると IME が働かない）。押したキーは半角の入力として製品へ渡す
+function typeWithoutIme(d) {
+  const w = d.defaultView;
+  const input = d.querySelector('#correction-text');
+  if (!input || !w.matchMedia('(pointer: fine)').matches) return;
+  input.readOnly = true;
+  input.addEventListener('keydown', (event) => {
+    if (event.defaultPrevented || event.ctrlKey || event.metaKey || event.altKey) return;
+    let key = event.key;
+    // IME がキーを先に受け取った場合は、キーの位置から数字を読む
+    if (key === 'Process') key = /^(?:Digit|Numpad)([0-9])$/.exec(event.code)?.[1] || '';
+    if ([...key].length !== 1) return;
+    event.preventDefault();
+    input.dispatchEvent(new w.InputEvent('beforeinput', { bubbles: true, cancelable: true, inputType: 'insertText', data: key }));
+  });
 }
 
 // ② 設定（案33＝案23改の整理版）：見出しの右隣に「詳細設定」、右端に「初期値に戻す」、1〜3番を1段目、4〜7番を2段目（案24の並び）。要素は作り直さず移すだけなので、元のクリック処理はそのまま働く。
