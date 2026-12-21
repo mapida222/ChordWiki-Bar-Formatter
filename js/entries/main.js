@@ -21,6 +21,7 @@ import "../formatter/update-history.js";
 import "./configure-parser.js";
 import "../formatter/app.js";
 import "../formatter/mobile-correction-focus.js";
+import "../formatter/mobile-inline-proto.js";
 import "../formatter/row-edit-test.js";
 import { startNewScreen } from "../new/index.js";
 import { addUiSwitch } from "../new/ui-switch.js";

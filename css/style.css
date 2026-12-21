@@ -1507,3 +1507,27 @@ textarea::placeholder { color: var(--muted); opacity: .7; }
 .workspace .chordwiki-preview .cw-title { font-size: calc(var(--ui-font-size) * 1.28); }
 .workspace .chordwiki-preview .cw-subtitle { font-size: calc(var(--ui-font-size) * .9); }
 .font-size-default { color: var(--muted, var(--text)); font-size: .8em; font-weight: 400; }
+
+/* ===== 試作: 行修正の入力欄を編集中の行の真下へ（スマホ・行修正中のみ） ===== */
+@media (max-width: 699px) {
+  .correction-card.mobile-correction-active #mobile-correction-preview,
+  .correction-card.mobile-correction-active #mobile-correction-result,
+  .correction-card.mobile-correction-active .mobile-correction-result-wrap > .mobile-correction-label,
+  .correction-card.mobile-correction-active #mobile-correction-focus > label.mobile-correction-label { display: none; }
+  .mobile-correction-result-wrap { position: static; overflow: hidden; }
+  #proto-context { display: flex; flex-direction: column; gap: 0; }
+  .proto-row { padding: 1.25em 4px 2px 8px; border-radius: 6px; color: var(--muted); font: 13px/1.4 var(--editor-font); }
+  .proto-row .cw-score-line { margin: 0; }
+  .proto-row.proto-current { color: var(--text); background: color-mix(in srgb, var(--result-line) 12%, var(--panel)); font-size: 16px; }
+  .correction-card.mobile-correction-active #correction-shell {
+    position: absolute; z-index: 3; left: 12px; right: 12px; width: auto; top: var(--proto-top, 200px);
+    flex: none; height: 42px; margin-top: 4px; border-width: 2px; border-color: var(--correction-line);
+    grid-template-rows: minmax(0, 1fr);
+  }
+  .correction-card.mobile-correction-active #correction-shell .correction-column-headings { display: none; }
+  .correction-card.mobile-correction-active #correction-shell .correction-grid { top: 5px; }
+  .correction-card.mobile-correction-active #correction-shell textarea,
+  .correction-card.mobile-correction-active #correction-shell .editor-highlight { padding-top: 5px; padding-bottom: 5px; }
+  .correction-card.mobile-correction-active #correction-shell .line-numbers { padding-top: 5px; padding-bottom: 5px; }
+  .correction-card.mobile-correction-active #correction-shell .correction-modes { padding-top: 5px; padding-bottom: 5px; }
+}
