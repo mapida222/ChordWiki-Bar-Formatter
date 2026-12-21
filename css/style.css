@@ -1508,19 +1508,28 @@ textarea::placeholder { color: var(--muted); opacity: .7; }
 .workspace .chordwiki-preview .cw-subtitle { font-size: calc(var(--ui-font-size) * .9); }
 .font-size-default { color: var(--muted, var(--text)); font-size: .8em; font-weight: 400; }
 
-/* ===== 試作: 行修正の入力欄を編集中の行の真下へ（スマホ・行修正中のみ） ===== */
+/* ===== 試作: 行修正の新表示（スマホ）。全行を並べ、タップした行の真下に入力欄を出す ===== */
+#proto-open { display: none; }
 @media (max-width: 699px) {
+  #proto-open { display: inline-flex; align-items: center; justify-content: center; min-height: 40px; padding: 0 14px; border: 1px solid var(--correction-line); border-radius: 7px; background: var(--panel); color: var(--text); font-weight: 800; font-size: 14px; }
   .correction-card.mobile-correction-active #mobile-correction-preview,
   .correction-card.mobile-correction-active #mobile-correction-result,
   .correction-card.mobile-correction-active .mobile-correction-result-wrap > .mobile-correction-label,
   .correction-card.mobile-correction-active #mobile-correction-focus > label.mobile-correction-label { display: none; }
-  .mobile-correction-result-wrap { position: static; overflow: hidden; }
+  .correction-card.mobile-correction-active { padding: 6px; gap: 5px; }
+  .mobile-correction-result-wrap { position: static; overflow-y: auto; overflow-x: hidden; padding: 4px; -webkit-overflow-scrolling: touch; overscroll-behavior: contain; }
+  .mobile-correction-heading { gap: 5px; }
+  .mobile-correction-heading #mobile-correction-row { flex: 1; font-size: 14px; white-space: nowrap; }
+  #proto-prev, #proto-next { width: 40px; min-height: 40px; border: 1px solid var(--correction-line); border-radius: 7px; background: var(--panel); color: var(--text); font-size: 14px; }
+  #proto-prev:disabled, #proto-next:disabled { opacity: .35; }
+  #mobile-correction-done { min-height: 40px; padding: 4px 10px; }
   #proto-context { display: flex; flex-direction: column; gap: 0; }
-  .proto-row { padding: 1.25em 4px 2px 8px; border-radius: 6px; color: var(--muted); font: 13px/1.4 var(--editor-font); }
+  .proto-row { padding: 1.25em 4px 3px 8px; border-radius: 6px; color: var(--muted); font: 13px/1.4 var(--editor-font); cursor: pointer; }
+  .proto-row.proto-empty { min-height: 14px; padding-top: 6px; }
   .proto-row .cw-score-line { margin: 0; }
   .proto-row.proto-current { color: var(--text); background: color-mix(in srgb, var(--result-line) 12%, var(--panel)); font-size: 16px; }
   .correction-card.mobile-correction-active #correction-shell {
-    position: absolute; z-index: 3; left: 12px; right: 12px; width: auto; top: var(--proto-top, 200px);
+    position: absolute; z-index: 3; left: 8px; right: 8px; width: auto; top: var(--proto-top, 200px);
     flex: none; height: 42px; margin-top: 4px; border-width: 2px; border-color: var(--correction-line);
     grid-template-rows: minmax(0, 1fr);
   }
