@@ -379,6 +379,7 @@ main { padding: 12px 0 28px; }
 #mobile-correction-more, .correction-symbol-toolbar .mobile-only-symbol { display: none; }
 #mobile-correction-placeholder[hidden], #mobile-correction-focus[hidden] { display: none !important; }
 @media (max-width: 699px) {
+  html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
   .correction-card .editor-shell textarea, .correction-card .editor-shell .editor-highlight { font-size: max(16px, var(--editor-font-size)); line-height: 1.65; }
   .correction-card #correction-shell { --correction-row-height: calc(max(16px, var(--editor-font-size)) * 1.65); }
   .correction-card .line-numbers { line-height: calc(max(16px, var(--editor-font-size)) * 1.65); }
@@ -1437,7 +1438,6 @@ textarea::placeholder { color: var(--muted); opacity: .7; }
   .editor-heading > .compact-editor-title label { overflow: visible; text-overflow: clip; white-space: normal; }
   .editor-tools { flex-wrap: wrap; align-items: flex-start; gap: 4px; }
   .editor-tools > * { min-height: 28px; }
-  .editor-shell textarea, .editor-shell .editor-highlight { font-size: 14px; line-height: 1.55; }
   .editor-shell textarea { min-width: 100%; }
   .correction-history-actions button { min-height: 29px; font-size: .68rem; }
   .correction-symbol-toolbar button, .output-symbol-toolbar button { font-size: .9rem; }
