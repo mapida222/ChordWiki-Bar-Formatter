@@ -354,7 +354,8 @@
     { value: "segoe-ui", label: "Segoe UI", stack: '"Segoe UI", "Yu Gothic UI", Meiryo, "MS Gothic", sans-serif' },
     { value: "verdana", label: "Verdana", stack: 'Verdana, "Yu Gothic UI", Meiryo, "MS Gothic", sans-serif' },
     { value: "consolas", label: "Consolas", stack: 'Consolas, "MS Gothic", "Yu Gothic UI", Meiryo, monospace' },
-    { value: "courier-new", label: "Courier New", stack: '"Courier New", "MS Gothic", "Yu Gothic UI", Meiryo, monospace' }
+    { value: "courier-new", label: "Courier New", stack: '"Courier New", "MS Gothic", "Yu Gothic UI", Meiryo, monospace' },
+    { value: "hiragino-mincho", label: "ヒラギノ明朝", stack: '"Hiragino Mincho ProN", "Yu Mincho", serif' }
   ];
 
   function applyTheme(value, save = true) {
