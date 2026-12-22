@@ -68,6 +68,16 @@ function checkBuildOutput() {
     missing.forEach((file) => console.error(`FAIL: dist/${file} が生成されていない`));
     return false;
   }
+  for (const file of ["index.html", "old.html"]) {
+    const html = fs.readFileSync(path.join(root, "dist", file), "utf8");
+    const styles = [...html.matchAll(/<link rel="stylesheet"[^>]+href="(\.\/assets\/[^"]+\.css)"/g)]
+      .map((match) => fs.readFileSync(path.join(root, "dist", match[1]), "utf8")).join("\n");
+    if (!styles.includes("font-family:var(--editor-font);font-size:var(--editor-font-size)") ||
+        styles.includes(".editor-shell textarea,.editor-shell .editor-highlight{font-size:14px")) {
+      console.error(`FAIL: dist/${file} の本文にフォント・文字サイズ設定が反映されるCSSがない`);
+      return false;
+    }
+  }
   console.log(`PASS: build成果物（${required.length}入口）を確認`);
   return true;
 }

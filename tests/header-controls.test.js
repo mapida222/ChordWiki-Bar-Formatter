@@ -61,7 +61,9 @@ assert(css.includes(".app-logo { width: min(420px, 48vw);"), "the logo must reta
 assert(css.includes(".app-header .eyebrow { font-size: .84rem; line-height: 1.35;"), "the narrowest header must keep its subtitle readable");
 assert(css.includes(".editor-heading { align-items: flex-start;"), "narrow editor headings must align wrapped controls from the top");
 assert(css.includes(".editor-tools { flex-wrap: wrap;"), "narrow editor actions must wrap instead of compressing their labels");
-assert(css.includes(".editor-shell textarea, .editor-shell .editor-highlight { font-size: 14px; line-height: 1.55;"), "phone editors must preserve a readable text size");
+assert(!css.includes(".editor-shell textarea, .editor-shell .editor-highlight { font-size: 14px;"), "phone font size follows the chosen value");
+assert(css.includes("font-size: max(16px, var(--editor-font-size))"), "phone correction entry still avoids iOS focus zoom");
+assert(html.includes('<option value="hiragino-mincho">ヒラギノ明朝</option>') && app.includes('stack: \'"Hiragino Mincho ProN", "Yu Mincho", serif\''), "offer a distinct Japanese font on iOS");
 assert(html.includes('class="column-resize-edge guide-column-resize-edge"'));
 assert(!html.includes('data-panel="guide"'));
 assert(css.includes(".correction-input-guide { position: relative; min-width: 0; min-height: 72px; height: auto;"));
