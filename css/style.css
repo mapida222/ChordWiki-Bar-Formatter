@@ -673,6 +673,9 @@ textarea::placeholder { color: var(--muted); opacity: .7; }
 .copy-icon::after { top: 10px; left: 11px; background: var(--panel); }
 .paste-icon::before { content: ""; position: absolute; top: 8px; left: 8px; width: 13px; height: 15px; border: 1.5px solid currentColor; border-radius: 2px; }
 .paste-icon::after { content: ""; position: absolute; top: 6px; left: 11px; width: 7px; height: 4px; border: 1.5px solid currentColor; border-radius: 2px; background: var(--panel); }
+.sample-icon::before { content: ""; position: absolute; top: 7px; left: 8px; width: 12px; height: 15px; border: 1.5px solid currentColor; border-radius: 2px; }
+.sample-icon::after { content: ""; position: absolute; top: 11px; left: 11px; width: 7px; height: 1.5px; background: currentColor; box-shadow: 0 3.5px 0 currentColor, 0 7px 0 currentColor; }
+.paste-input-label { display: none; }
 .icon-button:focus-visible, .text-button:focus-visible, summary:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
 .score-window-page { display: grid; grid-template-rows: auto minmax(0, 1fr); width: 100%; height: 100vh; min-height: 360px; overflow: hidden; }
 .score-window-toolbar { position: relative; z-index: 2; display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: 10px; padding: 7px clamp(10px, 1.5vw, 20px); border-bottom: 1px solid var(--line); background: color-mix(in srgb, var(--bg) 94%, transparent); box-shadow: 0 8px 24px rgb(0 0 0 / .14); }
@@ -1394,7 +1397,11 @@ textarea::placeholder { color: var(--muted); opacity: .7; }
   .help-overview { padding: 13px; }
   .help-usage-table tbody td { grid-template-columns: 1fr; gap: 5px; padding: 10px; }
   .help-shortcut-grid { grid-template-columns: 1fr; }
-  .sample-header-button:not(.bracket-header-button) > span:last-child { display: none; }
+  .sample-label-prefix { display: none; }
+  .paste-input-button { display: inline-flex; align-items: center; gap: 3px; width: auto; padding: 0 7px 0 1px; }
+  .paste-input-button > .paste-icon { position: relative; flex: 0 0 28px; width: 28px; height: 28px; }
+  .sample-header-button > .inline-tool-icon, .paste-input-button > .paste-icon { margin-inline: -4px; }
+  .paste-input-label { display: inline; font-size: .68rem; font-weight: 800; white-space: nowrap; }
   .header-actions, .header-secondary-actions { flex-wrap: wrap; justify-content: flex-end; }
   .history-item { grid-template-columns: 1fr; }
   .output-diff-setting, .output-bar-setting, .final-bar-setting { font-size: .68rem; }

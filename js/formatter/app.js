@@ -1604,6 +1604,11 @@
       "##"
     );
   }
+  // 移調・音名を選んでいる時だけ、画面の譜面と同じ文章をコピーする。選んでいない時は自動の異名同音整理も通さず、元のまま渡す
+  function scoreTextForCopy() {
+    const unchanged = !(Number.parseInt(elements.previewTranspose.value, 10) || 0) && elements.previewSpelling.value === "preserve";
+    return unchanged ? elements.finalOutput.value : transposedPreviewText();
+  }
   function scoreWindowPayload(source = "main") {
     return {
       source,
@@ -3901,7 +3906,7 @@
   });
   $("#copy-final-output").addEventListener("click", async () => {
     if (!elements.finalOutput.value) return notify("コピーする譜面用テキストがありません。", true);
-    try { await writeClipboard(elements.finalOutput.value); saveCurrentHistory(false, true); notifyCopied("譜面用テキストをコピーしました。"); }
+    try { await writeClipboard(scoreTextForCopy()); saveCurrentHistory(false, true); notifyCopied("譜面用テキストをコピーしました。"); }
     catch (_error) { notify("コピーできませんでした。変換後の内容を選択してコピーしてください。", true); elements.output.select(); }
   });
   function setCommittedOutputOpen(open) {
