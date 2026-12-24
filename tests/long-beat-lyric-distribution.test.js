@@ -475,4 +475,34 @@ for (const [capacity, code, input, expected] of measureGridCases) {
   assert.strictEqual(CBFConverter.convertChordText(input, gridSettings, [code]).output, expected, `${capacity}/${code}: align markers and lyrics to the measure grid`);
 }
 
+// CONVERT-025：「1小節の合計」が「コード直後」で割り切れない時も、歌詞は小節線の後ろへ出さず小節の中へ置く
+{
+  const phrase = "[C]あいうえ[G]おかきく[Am]けこさし[F]すせそた";
+  const automatic = (input, measureCapacity, hyphenUnit, extra = {}) => CBFConverter.convertChordText(input, {
+    measureCapacity, hyphenUnit, hyphenSpacing: 4, shortFractionPrepose: 1, longBeatLyricPlacement: 2, showContinuationChord: 0, singleCharacterHyphens: 0, ...extra
+  }, []);
+  assert.strictEqual(automatic(phrase, 2, 4).output, "[|][C][--]あい[|][--]うえ[|][G][--]おか[|][--]きく[|][Am][--]けこ[|][--]さし[|][F][--]すせ[|][--]そた[|]");
+  assert.strictEqual(automatic(phrase, 2, 4).corrections, "4444", "the suggested row value stays the same");
+  assert.strictEqual(automatic(phrase, 6, 4).output, "[|][C][----]あいうえ[G][--]おか[|][--]きく[Am][----]けこさし[|][F][----]すせそた[--][|]", "the last measure is still filled up");
+  assert.strictEqual(automatic("[C]あいうえ", 2, 4).output, "[|][C][--]あい[|][--]うえ[|]", "a single chord keeps its full duration");
+  assert.strictEqual(automatic("[C]あいうえ", 2, 4).corrections, "4");
+  assert.strictEqual(automatic("[C][○]あい[G]うえ", 2, 4).output, "[|][C][--][○]あ[|][--]い[|][G][--]う[|][--]え[|]", "white notes stay with their chord");
+  assert.strictEqual(automatic("[C]あい[G]うえ[Am]おか", 2, 4).output, "[|][C][--]あ[|][--]い[|][G][--]う[|][--]え[|][Am][--]お[|][--]か[|]", "an automatic line always ends with a bar line");
+  assert.strictEqual(automatic("[C]あい[G][○]", 2, 4, { showContinuationChord: 1 }).output, "[|][C][--]あ[|][--]い[|][G][--][○][|][--][|]");
+  assert.strictEqual(automatic("[C]あい[G]うえ| (fade out)", 2, 4).output, "[|][C][--]あ[|][--]い[|][G][--]う[|][--]え[|] (fade out)", "a trailing note stays outside the measure");
+  assert.strictEqual(automatic(phrase, 8, 4).output, "[|][C][----]あいうえ[G][----]おかきく[|][Am][----]けこさし[F][----]すせそた[|]", "divisible settings are unchanged");
+  const lyricOf = (text) => text.replace(/\[[^\]]*\]/g, "").replace(/\s/g, "");
+  for (let capacity = 2; capacity <= 12; capacity += 1) {
+    for (let unit = 1; unit <= 12; unit += 1) {
+      for (const longBeatLyricPlacement of [2, 3]) {
+        for (const input of [phrase, "[C]あ[G]い", "[C]あいうえお", "[C]Hello world [G]good day", "[C]あいう　えお[G]か、き。"]) {
+          const { output } = automatic(input, capacity, unit, { longBeatLyricPlacement });
+          assert(!/\[\|\]\s*[^\s\[]/u.test(output), `${capacity}/${unit}: a lyric must not follow a bar line: ${output}`);
+          assert.strictEqual(lyricOf(output), lyricOf(input), `${capacity}/${unit}: no lyric may be lost`);
+        }
+      }
+    }
+  }
+}
+
 console.log("PASS: ROW-007 selectable long-beat lyric placement, English words, and measure grid");

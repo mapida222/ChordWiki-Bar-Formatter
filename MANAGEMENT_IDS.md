@@ -73,6 +73,7 @@
 | `SETTINGS-005` | 表示フォント切替時に日本語・記号のフォールバックを統一し、ブラウザ標準・MS Gothic等で文字欠けを防止 | 有効 | `js/app.js`、`js/preview-window.js`、`style.css`、`tests/setting-processing.test.js` |
 | `SETTINGS-006` | 表示設定の「太字コード」を変換前・変換後・譜面プレビューのコード表示へ反映 | 有効 | `style.css`、`tests/setting-processing.test.js` |
 | `SETTINGS-007` | 色付けをOFFにしたとき全エディターの構文色を通常色へ戻し、`{key:}`を赤系の専用色で表示 | 有効 | `style.css`、`js/app.js`、`tests/setting-processing.test.js` |
+| `SETTINGS-009` | 新表示の設定の短い項目名を、「初期値に戻す」・サンプル・履歴の復元の後も保つ（番号008は PR #125 で使用中） | 有効 | `js/new/screen.js`、`tests/new-screen-page.test.js` |
 | `CONVERT-011` | 演奏記号行の`(Key)`などの英字ラベルと単独の`～`を歌詞と誤認せず、手入力のリズム表記を保持。単独の`～`は白玉相当、語中の`～`は歌詞として扱う | 有効 | `js/converter.js`、`tests/arrangement-notation-preservation.test.js` |
 | `CONVERT-012` | 行頭の小節線で区切られた歌詞小節と手入力リズム小節の混在行では、歌詞側のみ`[|]`へ変換し、後半のリズム表記はコンパクト表記のまま保持 | 有効 | `js/converter.js`、`tests/arrangement-notation-preservation.test.js` |
 | `CONVERT-013` | 変換後の`[|]`直後が歌詞文字なら、重なり防止の全角空白を自動挿入。コード`[`・小節線`|`・注記の括弧の前には挿入しない | 有効 | `js/converter.js`、`tests/arrangement-notation-preservation.test.js` |
@@ -87,6 +88,7 @@
 | `CONVERT-022` | 6/8では1小節を6拍として扱い、追加小節線後のコードなし歌詞・空白小節へ前コードを継承する。`12`／`c`は12拍、行修正`66`は6拍＋6拍へ分割し、省略値`3,6,12`は小節構造とコード位置を変えず表示上のハイフンだけを省略する。歌詞を含まない末尾のコード専用小節では歌詞由来の末尾空白を直前の歌詞小節へ移動する。`[---]`／`---`、`[|]`／`|`等の表記正規化は対象外 | 有効 | `js/converter.js`、`tests/continuation-priority.test.js` |
 | `CONVERT-023` | `[---]`／`---`、`[|]`／`|`、コード専用小節の入力表記をどの文字列表現へ統一するかの出力正規化。変換後の本文を再変換すると`[C][----]`が`[C]----`へ変わる行があることを確認済み（2026-12-12） | 未着手 | 別仕様として設計・回帰影響を確認してから着手 |
 | `CONVERT-024` | 句読点だけの歌詞の配置が経路で異なる。`[C]。`は自動変換で`[C][----]。[----]`、同じ値`8`の行修正で`[C][----][----]。`になる | 未着手 | `CONVERT-017`と`CONVERT-019`のどちらを優先するかを決めてから着手 |
+| `CONVERT-025` | 「1小節の合計」が「コード直後」で割り切れない設定でも、自動変換の歌詞を小節線の後ろへ出さず、拍のある小節の中へ置く | 有効 | `js/core/converter.js`、`tests/long-beat-lyric-distribution.test.js` |
 | `WARNING-001` | 歌詞が90%以上変わった時に限り、部分入力も含む変換前譜面の拍子・小節ハイフン数を初期設定と比較し、標準空白を案内 | 有効 | `js/app.js`、`js/converter.js`、`tests/measure-capacity-warning.test.js` |
 | `LAYOUT-001` | 行修正枠と変換後枠の入力欄上端を揃える | 有効 | `style.css`、`js/app.js` |
 | `LAYOUT-002` | 確定譜面テキスト枠の右下リサイズとサイズ保存 | 有効 | `index.html`、`style.css`、`js/app.js`、`tests/committed-resize.test.js` |
@@ -186,6 +188,7 @@
 | `HELP-006` | 基本フローの最終段を「確定」操作ではなく、完成した譜面をコピーして投稿する案内へ変更 | 有効 | `index.html`、`tests/help-layout.test.js` |
 | `HELP-007` | 4段階の基本フローをヘルプ枠の横幅いっぱいへ均等配置 | 有効 | `style.css`、`tests/help-layout.test.js` |
 | `HELP-008` | 狭い画面でヘルプの変換例を縦積みにし、右端の横はみ出しを防止 | 有効 | `style.css`、`tests/help-layout.test.js` |
+| `HELP-009` | 新表示の設定の「?」の説明を、下の操作ボタンより手前に出す | 有効 | `css/new/04-settings.css`、`tests/new-screen-page.test.js` |
 
 | `PROJECT-013` | MusicXML変換ページを正式プロジェクト内で単体起動 | 有効 | `musicxml-converter.html`、`musicxml-converter.css`、`js/musicxml-converter*.js`、`open-musicxml-converter.bat`、`vite.config.js` |
 | `PROJECT-014` | MusicXML出力のコード略記を切り替え可能にし、読み取り結果を拍子・BPM優先の順へ整える | 有効 | `musicxml-converter.html`、`musicxml-converter.css`、`js/musicxml-converter.js`、`js/musicxml-converter-page.js`、`tests/musicxml-compact-cards.test.js` |

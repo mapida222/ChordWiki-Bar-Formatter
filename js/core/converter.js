@@ -1381,9 +1381,50 @@
         if (position === capacity) { output.push({ kind: "bar", value: "|" }); position = 0; }
       }
     }
-    if (position) output.push({ kind: "hyphen", value: "-".repeat(capacity - position) }, { kind: "bar", value: "|" });
+    const tail = position ? [{ kind: "hyphen", value: "-".repeat(capacity - position) }, { kind: "bar", value: "|" }] : [];
+    if (tail.length) output.push(...tail);
     else if (output[output.length - 1].kind !== "bar") output.push({ kind: "bar", value: "|" });
-    return { body: serializeTokens(output, settings), beatCode: (chordCount === 1 ? encodeBeatValue(capacity) : encodeBeatValue(unit)) || "n", target: true };
+    const body = serializeTokens(output, settings);
+    if (!lyric) return { body, beatCode: (chordCount === 1 ? encodeBeatValue(capacity) : encodeBeatValue(unit)) || "n", target: true };
+    // 1コードだけの行は、拍が占める小節の終わりまでを修正値にする。不足分も修正値に入るので、後から足さない
+    const singleCode = chordCount === 1 ? encodeBeatValue(Math.ceil(unit / capacity) * capacity) : null;
+    if (chordCount === 1) return { body, beatCode: singleCode || encodeBeatValue(capacity) || "n", target: true, timelineTail: singleCode ? "" : null };
+    return { body, beatCode: encodeBeatValue(unit) || "n", target: true, timelineTail: serializeTokens(tail, settings) };
+  }
+
+  // CONVERT-025：拍が小節線をまたぐ行の歌詞を、行修正と同じ処理で小節の中へ置く。白玉は、そのコードの最初の拍の後ろへ戻す
+  function placeTimelineLyrics(formattedBody, code, settings, authoredLine, { tail, suffix }) {
+    // 行末の「(fade out)」などの注記は歌詞ではないので、小節線の後ろに残す
+    const withoutSuffix = (text) => (suffix && text.includes(suffix) ? text.slice(0, text.lastIndexOf(suffix)) : text);
+    const body = withoutSuffix(formattedBody);
+    const authoredBody = withoutSuffix(authoredLine);
+    const whiteNoteChords = new Set();
+    let chordIndex = -1;
+    let afterChord = false;
+    for (const token of parseTokens(body)) {
+      if (token.kind === "chord") { chordIndex += 1; afterChord = true; }
+      else if (token.kind === "text") {
+        if (token.value === "[○]") {
+          if (!afterChord) return formattedBody; // 歌詞の途中の白玉は、書かれた位置を動かさない
+          whiteNoteChords.add(chordIndex);
+        }
+        afterChord = false;
+      }
+    }
+    // 白玉を戻す位置はコードの順番で数えるので、その行では前コードを足さない（足さないのは従来と同じ）
+    const renderSettings = whiteNoteChords.size ? { ...settings, showContinuationChord: 0 } : settings;
+    const rendered = renderWithBeatCode(body.replaceAll("[○]", ""), code, renderSettings, authoredBody.replaceAll("[○]", ""), code);
+    const lyricText = (text) => parseTokens(text).filter((token) => token.kind === "text").map((token) => token.value).join("").replaceAll("[○]", "").replace(/\s/gu, "");
+    // 置き直しで歌詞が1文字でも変わるなら、元の並びのままにする
+    if (!rendered.ok || lyricText(rendered.body) !== lyricText(body)) return formattedBody;
+    chordIndex = -1;
+    const placed = rendered.body.replace(/\[([^\[\]\r\n]+)\](?:\[-+\])?/g, (marker, content) => {
+      if (!isChordSymbol(content)) return marker;
+      chordIndex += 1;
+      return whiteNoteChords.has(chordIndex) ? `${marker}[○]` : marker;
+    });
+    // 自動変換の行は、最後の小節を埋めて小節線で閉じる（カッコ付きの最後のコードの後ろの線は、呼び出し側が外す）
+    return placed.replace(/\[\|\]$/, "") + (tail || "[|]") + suffix;
   }
 
   function closeLyricMeasure(measure, used, settings, forceVisible) {
@@ -1738,7 +1779,7 @@
       && !musicTokens.some((token) => token.kind === "hyphen" && /[^-]/u.test(token.value));
     const normalizedBody = simpleManualRhythm ? moveCodeOnlyTrailingWhitespace(rawBody, settings) : rawBody;
     const body = `${normalizedBody.startsWith(leadingWhitespace) ? "" : leadingWhitespace}${normalizedBody}${normalizedBody.endsWith(trailingWhitespace) ? "" : trailingWhitespace}`;
-    return { ...result, body, preserveCompactSource, mixedMeasures: mixedAuthoredSource ? false : result.mixedMeasures };
+    return { ...result, body, timelineSuffix: annotation?.suffix || "", preserveCompactSource, mixedMeasures: mixedAuthoredSource ? false : result.mixedMeasures };
   }
   function suppressTrailingBarAfterParenthesizedFinalChord(line) {
     const tokens = parseTokens(String(line || ""));
@@ -1926,6 +1967,7 @@
     const mixedMeasureOutputIndices = new Set();
     const labels = new Map();
     const compactSourceLines = new Map();
+    const timelineTails = new Map();
     let block = 0;
     let lineNumber = 0;
     let inBlankRun = false;
@@ -1951,6 +1993,7 @@
       }
       if (result.mixedMeasures) mixedMeasureOutputIndices.add(output.length);
       if (result.preserveCompactSource) compactSourceLines.set(output.length, result.body);
+      else if (typeof result.timelineTail === "string") timelineTails.set(output.length, { tail: result.timelineTail, suffix: result.timelineSuffix });
       if (result.target) output.push(`${labelName(block, lineNumber++)}:${result.beatCode} ${result.body}`);
       else output.push(result.body);
     });
@@ -2056,6 +2099,9 @@
       else if (completePartialAccentRhythm && !sourceIsUnsupported && manualBody === null && !useSource && !enteredCode) {
         const rendered = renderWithBeatCode(match[3], automaticCode, settings, lines[outputIndex] ?? match[3], automaticCode);
         if (rendered.ok) renderedBody = rendered.body;
+      }
+      else if (timelineTails.has(outputIndex) && manualBody === null && !useSource && !enteredCode) {
+        renderedBody = placeTimelineLyrics(match[3], automaticCode, settings, lines[outputIndex] ?? match[3], timelineTails.get(outputIndex));
       }
       else if (enteredCode) {
         const effectiveCode = enteredCode;

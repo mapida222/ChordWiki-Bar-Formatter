@@ -36,4 +36,9 @@ const settingsCss = read("css/new/04-settings.css");
 assert(/\.s2-aligned :is\(#settings-panel,#settings-shell,#settings-body\)\{pointer-events:none\}/.test(settingsCss), "the empty part of the settings row must not swallow clicks on the reset button");
 assert(/\.s2-aligned #settings-body \.setting-field\{pointer-events:auto\}/.test(settingsCss), "the setting fields themselves must stay clickable");
 
+// SETTINGS-009：設定欄は「初期値に戻す」やサンプル、履歴の復元で作り直される。そのたびに短い項目名へそろえる
+assert(/new w\.MutationObserver\(shortenSettingNames\)/.test(read("js/new/screen.js")), "the short setting names must survive a redraw of the settings");
+// HELP-009：「?」の説明は、下の「プレビュー」「この行を更新」などの操作ボタン（重なり順40・60）より手前に出す
+assert(/#settings-panel:has\(\.context-help-button\[aria-expanded="true"\]\)\{z-index:65!important\}/.test(settingsCss), "an open setting help must cover the buttons below it");
+
 console.log("PASS: the new screen is its own page and keeps every shared part");
