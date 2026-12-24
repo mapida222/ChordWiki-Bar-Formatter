@@ -172,7 +172,7 @@
 | `PUBLIC-003` | クレジット・意見要望・応援リンク | 有効 | `index.html`、`style.css`、`tests/public-links.test.js` |
 | `PUBLIC-004` | GitHub Actionsによる自動テストと公開ファイル限定のPages配信 | 有効 | `.github/workflows/test.yml`、`.github/workflows/pages.yml`、`tests/github-publication.test.js` |
 | `PUBLIC-005` | GitHubコミュニティ文書、セキュリティ設定、タグとReleaseの公開運用 | 有効 | `CONTRIBUTING.md`、`.github/ISSUE_TEMPLATE/`、`.github/pull_request_template.md` |
-| `PUBLIC-006` | Google Analyticsによる利用状況計測とプライバシー告知 | 有効 | `index.html`、`privacy.html`、`tests/public-links.test.js` |
+| `PUBLIC-006` | Google Analyticsによる利用状況計測とプライバシー告知。変換ツール・リアルタイムエディターを含む全公開ページで計測し、CSPはGoogle公式案内の許可先に合わせる | 有効 | `index.html`、`old.html`、`privacy.html`、`committed-preview.html`、`musicxml-converter.html`、`tests/public-links.test.js`、`tests/analytics-coverage.test.js` |
 | `PUBLIC-007` | 製品名・リポジトリ名・公開URLから「Web」を削除 | 有効 | `index.html`、`privacy.html`、`README.md`、`PUBLICATION_CHECKLIST.md`、`package.json` |
 | `PUBLIC-008` | 全HTMLエントリのfaviconを透過版`logo_touka_favicon.png`へ統一し、画面ロゴは透過版製品ロゴを使用 | 有効 | `index.html`、`privacy.html`、`chordwiki-preview.html`、`committed-preview.html`、`tests/public-links.test.js` |
 | `PUBLIC-009` | Analytics・CSP・AdSense導入余地を監査し、導入条件と配置を記録 | 調査済み | `docs/ADSENSE_READINESS.md`、`index.html`、`privacy.html` |
