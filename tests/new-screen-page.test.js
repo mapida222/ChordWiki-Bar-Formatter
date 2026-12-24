@@ -31,4 +31,9 @@ for (const text of ["① 貼り付け", "② 設定", "③ リズムを直す", 
 // 入力欄の操作ボタンは見出しの段に書いてあるので、入力欄の中を探さない
 assert(!read("js/new/screen.js").includes("input.querySelector('.editor-heading"), "the input tools live in the heading row of the new page");
 
+// LAYOUT-041：設定欄の透明な余白が「初期値に戻す」の上に重なり、クリックを横取りしていた
+const settingsCss = read("css/new/04-settings.css");
+assert(/\.s2-aligned :is\(#settings-panel,#settings-shell,#settings-body\)\{pointer-events:none\}/.test(settingsCss), "the empty part of the settings row must not swallow clicks on the reset button");
+assert(/\.s2-aligned #settings-body \.setting-field\{pointer-events:auto\}/.test(settingsCss), "the setting fields themselves must stay clickable");
+
 console.log("PASS: the new screen is its own page and keeps every shared part");

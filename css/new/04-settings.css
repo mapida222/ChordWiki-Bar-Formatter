@@ -56,6 +56,9 @@ html body .ui-settings.s2-tidy.s2-aligned>.ui-row #settings-panel{grid-column:3/
 html body .ui-settings.s2-tidy.s2-aligned #settings-body{grid-template-columns:minmax(var(--s2-c1,0px),max-content) minmax(var(--s2-c2,0px),max-content) minmax(var(--s2-c3,0px),max-content) max-content!important}
 html body .ui-settings.s2-tidy.s2-aligned #settings-advanced[open] #settings-advanced-grid{display:contents!important}
 html body .ui-settings.s2-tidy.s2-aligned>.ui-row>.s2-reset{grid-column:3/-1!important;grid-row:1!important;justify-self:start;margin-left:var(--s2-x4,0px)!important;position:relative;z-index:2}
+/* 設定欄（重なり順30）は「初期値に戻す」と同じ段の右端まで広がる。余白はクリックを通し、項目だけが受け取る */
+html body .ui-settings.s2-tidy.s2-aligned :is(#settings-panel,#settings-shell,#settings-body){pointer-events:none}
+html body .ui-settings.s2-tidy.s2-aligned #settings-body .setting-field{pointer-events:auto}
 /* 狭い幅（829px以下）：詳細設定を見出しの下に重ねて幅を空け、同じ4列を詰めて並べる */
 @media(max-width:829px){
   html body .ui-settings.s2-tidy.s2-aligned:has(#settings-advanced)>.ui-row{grid-template-columns:auto minmax(0,1fr)!important;column-gap:10px!important}

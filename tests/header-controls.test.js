@@ -77,7 +77,11 @@ assert(!html.includes("編集時の小節線[|]にカッコをつけない"));
 assert(html.includes('id="add-input-brackets" class="sample-header-button bracket-header-button"'));
 assert(html.includes('<span>コードに[]を追加</span></button>'));
 assert(css.includes(".bracket-header-button { justify-content: center; padding-inline: 7px; white-space: nowrap; }"));
-assert(css.includes(".sample-header-button:not(.bracket-header-button) > span:last-child"));
+// LAYOUT-039：スマホでも「サンプル」と「貼り付け」を、別のアイコンと短い文字で区別できる
+assert(html.includes('<span class="sample-icon" aria-hidden="true"></span>') && html.includes('<span class="sample-label-prefix">入力</span>サンプル'));
+assert(html.includes('<span class="paste-input-label" aria-hidden="true">貼り付け</span>'));
+assert(!css.includes(".sample-header-button:not(.bracket-header-button) > span:last-child { display: none; }"), "phones must keep the sample label");
+assert(/@media[^{]*\{[\s\S]*\.paste-input-label \{ display: inline;/.test(css), "phones must show the paste label");
 assert(html.includes('id="hyphen-removal-linked" type="checkbox" checked'));
 assert(html.includes("初期設定値を使う"));
 assert(!html.includes("コード直後のハイフン数と連動"));

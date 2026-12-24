@@ -126,6 +126,8 @@
 | `LAYOUT-036` | 390px以下でもヘッダー・編集見出し・テキスト枠の文字を読みやすく保ち、操作群を潰さず折り返す | 有効 | `index.html`、`style.css`、`tests/header-controls.test.js` |
 | `LAYOUT-037` | リアルタイムエディターの現在行の行番号欄を強調し、本文の下端に細い横線を表示する | 有効 | `js/committed-preview-window.js`、`style.css`、`tests/committed-preview-window.test.js` |
 | `LAYOUT-038` | スマホの行修正入力中は選択行の変換結果・既存入力欄・記号バーを表示領域内に固定し、完了で通常表示へ戻す | 有効 | `js/mobile-correction-focus.js`、`js/app.js`、`js/entries/main.js`、`index.html`、`style.css`、`tests/mobile-correction-focus.test.js` |
+| `LAYOUT-039` | 「01. 変換前」の「入力サンプル」と「貼り付け」を別のアイコンにし、幅520px以下でも「サンプル」「貼り付け」の短い文字を出して区別する（旧表示とスマホ幅） | 有効 | `old.html`、`css/style.css`、`tests/header-controls.test.js` |
+| `LAYOUT-041` | 新表示の「初期値に戻す」を、設定欄の透明な余白に邪魔されずクリックできるようにする（番号040は PR #126 の試作で使用中） | 有効 | `css/new/04-settings.css`、`tests/new-screen-page.test.js` |
 | `PREVIEW-001` | 譜面プレビューのベスト条件 | 基準 | `LAYOUT_REFERENCE.md`、`layout-snapshots/2026-07-22-good/`、Gitタグ `preview-layout-best-2026-07-22` |
 | `PREVIEW-002` | 拍記号に挟まれた縦小節線が直後の拍記号と重ならないよう補正 | 有効 | `js/chordwiki-preview.js`、`style.css`、`tests/preview-layout.test.js` |
 | `PREVIEW-003` | 譜面プレビューの移調では`{key:...}`だけを移調し、`{ci:...}`・`{title:...}`・`{subtitle:...}`などコメント系ディレクティブ内部のコード風文字列は保持 | 有効 | `js/transposer.js`、`tests/transposer.test.js` |
@@ -160,6 +162,7 @@
 | `PREVIEW-014` | リアルタイムエディターのコード位置調整モードをF2で切り替え、Shift+F2で小節線・ハイフンの移動対象を切り替える。モード切替・コード選択時は各欄の表示位置を保持する | 有効 | `committed-preview.html`、`js/committed-preview-window.js`、`tests/committed-preview-window.test.js`、`tests/position-viewport.test.js` |
 | `PREVIEW-015` | コード・キー区間のない変換後テキストでも移調プレビューを停止させず、そのまま表示 | 有効 | `js/transposer.js`、`tests/transposer.test.js` |
 | `PREVIEW-016` | リアルタイムプレビューの編集中行を、テーマに合わせた薄い中性色の背景で表示 | 有効 | `style.css`、`committed-preview.html` |
+| `PREVIEW-017` | 譜面の「コピー」は、移調・音名を選んでいる時は画面と同じ文章を渡す。移調なし・元表記の時は自動の異名同音整理も通さず元のまま渡す | 有効 | `js/formatter/app.js`、`tests/transposer.test.js` |
 | `PUBLIC-001` | 公開準備と公開前確認 | 有効 | `README.md`、`PUBLICATION_CHECKLIST.md`、`docs/images/help-usage-screenshot.png`、`.gitignore`、`package.json` |
 | `PUBLIC-002` | GitHubトップページの文章・画像改善 | 有効 | `README.md`、`docs/images/readme-*.png`、`docs/README_CAPTURE_SAMPLE.md` |
 | `PUBLIC-003` | クレジット・意見要望・応援リンク | 有効 | `index.html`、`style.css`、`tests/public-links.test.js` |
