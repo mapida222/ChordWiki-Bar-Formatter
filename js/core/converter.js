@@ -1399,24 +1399,37 @@
   }
 
   // CONVERT-025：拍が小節線をまたぐ行の歌詞を、行修正と同じ処理で小節の中へ置く。白玉は、そのコードの最初の拍の後ろへ戻す
+  // CONVERT-027：歌詞の途中の白玉は、直前の歌詞の文字の後ろへ戻す
   function placeTimelineLyrics(formattedBody, code, settings, authoredLine, { tail, suffix }) {
     // 行末の「(fade out)」などの注記は歌詞ではないので、小節線の後ろに残す
     const withoutSuffix = (text) => (suffix && text.includes(suffix) ? text.slice(0, text.lastIndexOf(suffix)) : text);
     const body = withoutSuffix(formattedBody);
     const authoredBody = withoutSuffix(authoredLine);
     const whiteNoteChords = new Set();
+    // 歌詞の途中の白玉は、その前にある歌詞の文字数（空白を除く）で位置を覚える
+    const whiteNoteAfterLyric = [];
+    const lyricLength = (text) => Array.from(text.replace(/\s/gu, "")).length;
+    let lyricCount = 0;
+    let leadingWhiteNotes = "";
     let chordIndex = -1;
     let afterChord = false;
     for (const token of parseTokens(body)) {
       if (token.kind === "chord") { chordIndex += 1; afterChord = true; }
       else if (token.kind === "text") {
         if (token.value === "[○]") {
-          if (!afterChord) return formattedBody; // 歌詞の途中の白玉は、書かれた位置を動かさない
-          whiteNoteChords.add(chordIndex);
+          if (afterChord) whiteNoteChords.add(chordIndex);
+          else if (lyricCount) whiteNoteAfterLyric.push(lyricCount);
+          else if (chordIndex < 0) leadingWhiteNotes += "[○]"; // 最初のコードより前の白玉は、行の頭へ戻す
+          else return formattedBody; // 前に歌詞がなく、コードの直後でもない白玉は、書かれた位置を動かさない
         }
+        else lyricCount += lyricLength(token.value);
         afterChord = false;
       }
     }
+    // 括弧の外の文字だけを数えるので、括弧つきの歌詞がある行は元の並びのままにする
+    const BRACKET_OR_TEXT_RE = /\[[^\[\]\r\n]*\]|[^\[]+|\[/g;
+    const plainLyricLength = (text) => (text.match(BRACKET_OR_TEXT_RE) || []).filter((part) => !part.startsWith("[")).reduce((sum, part) => sum + lyricLength(part), 0);
+    if (whiteNoteAfterLyric.length && plainLyricLength(body) !== lyricCount) return formattedBody;
     // 白玉を戻す位置はコードの順番で数えるので、その行では前コードを足さない（足さないのは従来と同じ）
     const renderSettings = whiteNoteChords.size ? { ...settings, showContinuationChord: 0 } : settings;
     const rendered = renderWithBeatCode(body.replaceAll("[○]", ""), code, renderSettings, authoredBody.replaceAll("[○]", ""), code);
@@ -1424,11 +1437,28 @@
     // 置き直しで歌詞が1文字でも変わるなら、元の並びのままにする
     if (!rendered.ok || lyricText(rendered.body) !== lyricText(body)) return formattedBody;
     chordIndex = -1;
-    const placed = rendered.body.replace(/\[([^\[\]\r\n]+)\](?:\[-+\])?/g, (marker, content) => {
+    let placed = rendered.body.replace(/\[([^\[\]\r\n]+)\](?:\[-+\])?/g, (marker, content) => {
       if (!isChordSymbol(content)) return marker;
       chordIndex += 1;
       return whiteNoteChords.has(chordIndex) ? `${marker}[○]` : marker;
     });
+    if (whiteNoteAfterLyric.length) {
+      let counted = 0;
+      let next = 0;
+      placed = (placed.match(BRACKET_OR_TEXT_RE) || []).map((part) => {
+        if (part.startsWith("[")) return part;
+        let text = "";
+        for (const character of part) {
+          text += character;
+          if (/\s/u.test(character)) continue;
+          counted += 1;
+          while (whiteNoteAfterLyric[next] === counted) { text += "[○]"; next += 1; }
+        }
+        return text;
+      }).join("");
+      if (next !== whiteNoteAfterLyric.length) return formattedBody;
+    }
+    if (leadingWhiteNotes) placed = placed.startsWith("[|]") ? `[|]${leadingWhiteNotes}${placed.slice(3)}` : `${leadingWhiteNotes}${placed}`;
     // 自動変換の行は、最後の小節を埋めて小節線で閉じる（カッコ付きの最後のコードの後ろの線は、呼び出し側が外す）
     return placed.replace(/\[\|\]$/, "") + (tail || "[|]") + suffix;
   }
@@ -1984,13 +2014,34 @@
       if (copy) {
         const source = copy[1].toLowerCase(); const destination = copy[2].toLowerCase(); const found = labels.get(source);
         if (!found) { warnings.push(`UnknownLabelError: ${source}`); output.push(`UnknownLabelError: ${source}`); }
-        else { labels.set(destination, { ...found, name: destination }); output.push(`${destination}:${found.beatCode} ${found.body}`); }
+        else {
+          labels.set(destination, { ...found, name: destination });
+          if (found.timeline) timelineTails.set(output.length, found.timeline);
+          output.push(`${destination}:${found.beatCode} ${found.body}`);
+        }
         return;
       }
       const reference = line.match(LABEL_REF_RE);
-      if (reference) { const name = reference[1].toLowerCase(); const found = labels.get(name); if (!found) warnings.push(`UnknownLabelError: ${name}`); output.push(found ? found.body : `UnknownLabelError: ${name}`); return; }
+      if (reference) {
+        const name = reference[1].toLowerCase(); const found = labels.get(name);
+        if (!found) { warnings.push(`UnknownLabelError: ${name}`); output.push(`UnknownLabelError: ${name}`); return; }
+        // CONVERT-027：呼び出した行も、ラベルの行と同じく歌詞を小節の中へ置く
+        const placed = found.timeline ? placeTimelineLyrics(found.body, encodeTerminalWhiteNote(expandedBeatCode(found.beatCode, found.body), found.body), settings, found.timeline.source, found.timeline) : found.body;
+        output.push(placed === found.body ? found.body : suppressTrailingBarAfterParenthesizedFinalChord(placed));
+        return;
+      }
       const definition = line.match(LABEL_DEF_RE);
-      if (definition) { const name = definition[1].toLowerCase(); const result = formatLine(definition[3], settings); const beatCode = definition[2] || result.beatCode; labels.set(name, { name, beatCode, body: result.body }); output.push(`${name}:${beatCode} ${result.body}`); return; }
+      if (definition) {
+        const name = definition[1].toLowerCase(); const result = formatLine(definition[3], settings); const beatCode = definition[2] || result.beatCode;
+        // CONVERT-027：ラベル付きの行も、拍が小節線をまたぐときは歌詞を小節の中へ置く。書いた値が自動の値と違う行は、これまでどおり
+        const timeline = typeof result.timelineTail === "string" && !result.partial && !result.preserveCompactSource && expandedBeatCode(beatCode, result.body) === expandedBeatCode(result.beatCode, result.body)
+          ? { tail: result.timelineTail, suffix: result.timelineSuffix, source: definition[3] }
+          : null;
+        if (timeline) timelineTails.set(output.length, timeline);
+        labels.set(name, { name, beatCode, body: result.body, timeline });
+        output.push(`${name}:${beatCode} ${result.body}`);
+        return;
+      }
       if (DIRECTIVE_RE.test(line)) { output.push(line); return; }
       const result = formatLine(line, settings);
       if (result.partial) {
@@ -2107,7 +2158,8 @@
         if (rendered.ok) renderedBody = rendered.body;
       }
       else if (timelineTails.has(outputIndex) && manualBody === null && !useSource && !enteredCode) {
-        renderedBody = placeTimelineLyrics(match[3], automaticCode, settings, lines[outputIndex] ?? match[3], timelineTails.get(outputIndex));
+        const timeline = timelineTails.get(outputIndex);
+        renderedBody = placeTimelineLyrics(match[3], automaticCode, settings, timeline.source ?? lines[outputIndex] ?? match[3], timeline);
       }
       else if (enteredCode) {
         const effectiveCode = enteredCode;

@@ -505,6 +505,37 @@ for (const [capacity, code, input, expected] of measureGridCases) {
   }
 }
 
+// CONVERT-027：ラベル付きの行と、歌詞の途中に白玉がある行も、歌詞を小節の中へ置く
+{
+  const automatic = (input, measureCapacity, hyphenUnit, extra = {}) => CBFConverter.convertChordText(input, {
+    measureCapacity, hyphenUnit, hyphenSpacing: 4, shortFractionPrepose: 1, longBeatLyricPlacement: 2, showContinuationChord: 0, singleCharacterHyphens: 0, ...extra
+  }, []);
+  const placed = "[|][C][--]あい[|][--]うえ[|][G][--]おか[|][--]きく[|]";
+  assert.strictEqual(automatic("aa:44 [C]あいうえ[G]おかきく", 2, 4).output, placed, "a labelled line is placed like an unlabelled one");
+  assert.strictEqual(automatic("aa: [C]あいうえ[G]おかきく\n{aa}\ncopy aa -> bb", 2, 4).output, [placed, placed, placed].join("\n"), "references and copies follow the label");
+  assert.strictEqual(automatic("aa:88 [C]あいうえ[G]おかきく", 2, 4).output, "[|][C][--][|][--][|]　あいうえ[G][--][|][--][|]　おかきく[|]", "a label value that differs from the automatic one is left as written");
+  assert.strictEqual(automatic("[C]あい[○]うえ[G]おかきく", 2, 4).output, "[|][C][--]あい[○][|][--]うえ[|][G][--]おか[|][--]きく[|]", "a white note stays after its lyric");
+  assert.strictEqual(automatic("[C]あいう[G]え[○]おかき", 6, 4).output, "[|][C][----]あいう[G][--]え[○]お[|][--]かき[----][|]");
+  assert.strictEqual(automatic("[○][C]あい[G]うえ", 2, 3, { longBeatLyricPlacement: 0 }).output.startsWith("[|][○][C]"), true, "a leading white note stays at the head");
+  assert.strictEqual(automatic("[C]あい[○]うえ[G]おかきく", 8, 4).output, "[|][C][----]あい[○]うえ[G][----]おかきく[|]", "divisible settings are unchanged");
+  const lyricOf = (text) => text.replace(/\[[^\]]*\]/g, "").replace(/[\s|]/g, "");
+  const whiteNotes = (text) => (text.match(/\[○\]/g) || []).length;
+  for (let capacity = 2; capacity <= 12; capacity += 1) {
+    for (let unit = 1; unit <= 12; unit += 1) {
+      for (const body of ["[C]あい[○]うえ[G]おかきく", "[C]あ[○]い[○]う[G]えお", "[C]Hel[○]lo [G]world", "[○][C]あい[G]うえ", "[C]あい[○]う[G]え| (fade out)"]) {
+        for (const input of [body, `aa: ${body}`, `xy: ${body}\n{xy}`]) {
+          const { output } = automatic(input, capacity, unit);
+          assert(!/\[\|\]\s*[^\s\[(]/u.test(output.replaceAll(" (fade out)", "")), `${capacity}/${unit}: a lyric must not follow a bar line: ${output}`);
+          for (const line of output.split("\n")) {
+            assert.strictEqual(lyricOf(line), lyricOf(body), `${capacity}/${unit}: no lyric may be lost: ${line}`);
+            assert.strictEqual(whiteNotes(line), whiteNotes(body), `${capacity}/${unit}: white notes are kept: ${line}`);
+          }
+        }
+      }
+    }
+  }
+}
+
 {
   // CONVERT-026：行修正で歌詞の文字を消さない
   const corrected = (source, code, settings) => CBFConverter.convertChordText(source, {
