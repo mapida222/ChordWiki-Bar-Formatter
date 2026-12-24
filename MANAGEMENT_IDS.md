@@ -89,6 +89,7 @@
 | `CONVERT-023` | `[---]`／`---`、`[|]`／`|`、コード専用小節の入力表記をどの文字列表現へ統一するかの出力正規化。変換後の本文を再変換すると`[C][----]`が`[C]----`へ変わる行があることを確認済み（2026-12-12） | 未着手 | 別仕様として設計・回帰影響を確認してから着手 |
 | `CONVERT-024` | 句読点だけの歌詞の配置が経路で異なる。`[C]。`は自動変換で`[C][----]。[----]`、同じ値`8`の行修正で`[C][----][----]。`になる | 未着手 | `CONVERT-017`と`CONVERT-019`のどちらを優先するかを決めてから着手 |
 | `CONVERT-025` | 「1小節の合計」が「コード直後」で割り切れない設定でも、自動変換の歌詞を小節線の後ろへ出さず、拍のある小節の中へ置く | 有効 | `js/core/converter.js`、`tests/long-beat-lyric-distribution.test.js` |
+| `CONVERT-026` | 行修正した行で、手書きの小節線の前に空白があっても、またシンコペーションで歌詞の置き場所が減っても、歌詞の文字を消さない | 有効 | `js/core/converter.js`、`tests/long-beat-lyric-distribution.test.js` |
 | `WARNING-001` | 歌詞が90%以上変わった時に限り、部分入力も含む変換前譜面の拍子・小節ハイフン数を初期設定と比較し、標準空白を案内 | 有効 | `js/app.js`、`js/converter.js`、`tests/measure-capacity-warning.test.js` |
 | `LAYOUT-001` | 行修正枠と変換後枠の入力欄上端を揃える | 有効 | `style.css`、`js/app.js` |
 | `LAYOUT-002` | 確定譜面テキスト枠の右下リサイズとサイズ保存 | 有効 | `index.html`、`style.css`、`js/app.js`、`tests/committed-resize.test.js` |

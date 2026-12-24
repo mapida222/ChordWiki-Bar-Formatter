@@ -1140,7 +1140,8 @@
         let segmentWidth = Math.min(remaining, available);
         if (lyricDistribution?.forcedSpacingSplit && remaining === unit.width && position === lyricDistribution.startPosition) segmentWidth = 1;
         const boundaryFraction = position > 0 && position + segmentWidth === capacity;
-        const crossesMeasure = unit.width === 5 && remaining === unit.width && position + unit.width > capacity;
+        // CONVERT-026：歌詞を割り付け済みなら、残った空白をまだ置いていない歌詞とみなさない（割り付けた文字が消えるため）
+        const crossesMeasure = !lyricDistribution && unit.width === 5 && remaining === unit.width && position + unit.width > capacity;
         const spacingGrid = settings.hyphenSpacing > 0 ? settings.hyphenSpacing * (unitSyncopated ? 2 : 1) : 0;
         const shortWidth = spacingGrid > 0 ? segmentWidth % spacingGrid : 0;
         const preposeWidths = unitSyncopated ? [1, 2, 3, 4] : [1, 2];
@@ -1209,6 +1210,11 @@
             suppressPendingBar = unit.noTrailingBar;
           }
         }
+      }
+      if (lyricDistribution) {
+        // シンコペーションなどで置き場所が予定より少ないときは、余った歌詞をそのコードの最後に置く
+        const unplaced = lyricDistribution.insertions.slice(lyricDistribution.markerIndex).join("");
+        if (unplaced) parts.push(unplaced);
       }
     }
     let sourceChordOrdinal = 0;

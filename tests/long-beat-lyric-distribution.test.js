@@ -505,4 +505,30 @@ for (const [capacity, code, input, expected] of measureGridCases) {
   }
 }
 
+{
+  // CONVERT-026：行修正で歌詞の文字を消さない
+  const corrected = (source, code, settings) => CBFConverter.convertChordText(source, {
+    hyphenUnit: 5, measureCapacity: 8, hyphenSpacing: 4, shortFractionPrepose: 1, longBeatLyricPlacement: 2,
+    showContinuationChord: 0, singleCharacterHyphens: 0, ...settings,
+  }, [code]).output;
+  const lyricOf = (text) => CBFConverter.parseTokens(text).filter((token) => token.kind === "text").map((token) => token.value).join("").replace(/\s/gu, "");
+  assert.strictEqual(corrected("[C]あい[G]うえ | [Am]お", "555"), "[|][C][----]あ[-]い[G][---]う[|][--]え  [Am][--]お[---][|]", "a space before an authored bar must not swallow a lyric");
+  assert.strictEqual(corrected("[C]あい[G]うえ | [Am]お", "453"), "[|][C][----]あい[G][----]う[|][-]え  [Am][---]お[|]");
+  assert.strictEqual(corrected("[C]あい[G]うえ|[Am]お", "555"), "[|][C][----]あ[-]い[G][---]う[|][--]え[Am][--]お[---][|]", "the line without the space is unchanged");
+  const lines = [["[C]あい[G]うえ | [Am]お", 3], ["[C]あい[G]うえ　| [Am]お", 3], ["[C]あいう | [G]えお | [Am]かき", 3], ["[C]Hello world | [G]good day", 2], ["[C]「あい」 | [G]う(え)", 2], ["[C]あい[G]うえ[Am]お", 3]];
+  for (const [source, count] of lines) {
+    for (const measureCapacity of [2, 4, 6, 8, 12, 16]) {
+      for (const longBeatLyricPlacement of [0, 1, 2, 3, 4]) {
+        for (const hyphenSpacing of [0, 3, 4]) {
+          for (const pattern of ["555", "535", "355", "759", "s555", "5s55"]) {
+            const code = count === 3 ? pattern : pattern.slice(0, -1);
+            const settings = { measureCapacity, longBeatLyricPlacement, hyphenSpacing, hyphenUnit: 4 };
+            assert.strictEqual(lyricOf(corrected(source, code, settings)), lyricOf(source), `lyrics must survive: ${source} ${code} ${JSON.stringify(settings)}`);
+          }
+        }
+      }
+    }
+  }
+}
+
 console.log("PASS: ROW-007 selectable long-beat lyric placement, English words, and measure grid");
