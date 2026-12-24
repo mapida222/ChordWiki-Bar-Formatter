@@ -148,4 +148,20 @@ assert.strictEqual(
   assert.strictEqual(select.value, "0");
 }
 
+// PREVIEW-017: the copy button hands over what the score shows; without a transposition or spelling choice the text stays untouched.
+{
+  const app = require("fs").readFileSync(require("path").join(__dirname, "..", "js", "formatter", "app.js"), "utf8").replace(/\r\n/g, "\n");
+  const take = (name) => app.match(new RegExp(`  function ${name}\\(\\) \\{\\n[\\s\\S]*?\\n  \\}`))[0];
+  const copyText = (text, transpose, spelling) => new Function("window", "elements", `${take("transposedPreviewText")}\n${take("scoreTextForCopy")}\nreturn scoreTextForCopy();`)(
+    { ChordWikiTranspose: transposer },
+    { finalOutput: { value: text }, previewTranspose: { value: transpose }, previewSpelling: { value: spelling }, previewTheoretical: { checked: true } }
+  );
+  const source = "{key:C}\n[|][C]あ[G]い[|][Am]う[F]え[|]";
+  assert.strictEqual(copyText(source, "2", "preserve"), "{key:D}\n[|][D]あ[A]い[|][Bm]う[G]え[|]");
+  assert.strictEqual(copyText(source, "0", "preserve"), source);
+  assert.strictEqual(copyText("{key:C}\n[B#]あ[Cb]い", "0", "preserve"), "{key:C}\n[B#]あ[Cb]い");
+  assert.strictEqual(copyText("[C#]あ", "0", "flat"), "[Db]あ");
+  assert.ok(app.includes("await writeClipboard(scoreTextForCopy()); saveCurrentHistory"));
+}
+
 console.log("PASS: preview transposition, key directives, slash chords and accidental spelling");

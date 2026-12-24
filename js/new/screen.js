@@ -92,20 +92,26 @@ export function connectScreen(w) {
   advanced.addEventListener('toggle', fixLabel);
   fixLabel();
   const shortAdvanced = { '端数があるときの歌詞位置': '端数の歌詞', '長い拍の歌詞配置': '長い拍の歌詞' };
-  d.querySelectorAll('#settings-advanced-grid label').forEach((l) => {
-    const t = l.lastChild;
-    const full = t.textContent.trim();
-    const next = shortAdvanced[full] || (full.startsWith('コードなし小節') ? '無コード小節' : full.startsWith('1文字小節') ? '1文字小節' : '');
-    if (!next) return;
-    l.title = `${full}：${l.title}`;
-    t.textContent = next;
-  });
   const shortCore = { '1小節の合計ハイフン数': '1小節の合計', 'コード直後のハイフン数': 'コード直後', 'ハイフンを空白で区切る間隔': '空白の区切り間隔' };
-  s2.querySelectorAll('.setting-core>label').forEach((label) => {
-    const node = [...label.childNodes].find((n) => n.nodeType === 3 && n.textContent.trim());
-    const short = node && shortCore[node.textContent.trim()];
-    if (short) { label.title = node.textContent.trim(); node.textContent = short; }
-  });
+  const shortenSettingNames = () => {
+    d.querySelectorAll('#settings-advanced-grid label').forEach((l) => {
+      const t = l.lastChild;
+      const full = t.textContent.trim();
+      const next = shortAdvanced[full] || (full.startsWith('コードなし小節') ? '無コード小節' : full.startsWith('1文字小節') ? '1文字小節' : '');
+      if (!next) return;
+      l.title = `${full}：${l.title}`;
+      t.textContent = next;
+    });
+    s2.querySelectorAll('.setting-core>label').forEach((label) => {
+      const node = [...label.childNodes].find((n) => n.nodeType === 3 && n.textContent.trim());
+      const short = node && shortCore[node.textContent.trim()];
+      if (short) { label.title = node.textContent.trim(); node.textContent = short; }
+    });
+  };
+  shortenSettingNames();
+  // 「初期値に戻す」・サンプル・履歴の復元では設定欄が作り直されるので、そのたびに付け直す
+  const settingNames = new w.MutationObserver(shortenSettingNames);
+  ['#settings-grid', '#settings-advanced-grid'].forEach((grid) => settingNames.observe(q(grid), { childList: true }));
 
   // 「歌詞行のハイフン」は常に開いておく
   const hyphen = scorePanel.querySelector('.a10-hyphen-menu');
