@@ -44,7 +44,7 @@ assert(html.includes('<meta name="google-adsense-account" content="ca-pub-456169
 assert(privacy.includes("Google AdSense"));
 assert(privacy.includes("https://adssettings.google.com/"));
 assert(!html.includes("ca-pub-6362118305215071"), "the bundled old ChordWiki publisher ID must not leak into the formatter page");
-assert(html.includes("https://www.google-analytics.com"));
+assert(html.includes("https://*.google-analytics.com"));
 assert(analytics.includes('gtag("config", "G-5584BE36ZV")'));
 assert(!html.includes("ChordWiki運営者のmapidaが、個人で制作した"));
 assert(!html.includes("運営元とは関係ありません"));

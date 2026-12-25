@@ -9,7 +9,10 @@ The old `cgi/wiki.cgi` file was only a reference for the legacy renderer and is 
 ## What is already in place
 
 - `index.html` and `privacy.html` include Google Analytics `G-5584BE36ZV` and the AdSense snippet
-- CSP allows only the Google endpoints required by Analytics and AdSense
+- `committed-preview.html` (リアルタイムエディター) and `musicxml-converter.html` (変換ツール) include Google Analytics only, without ads
+- CSP allows only the Google endpoints required by Analytics and AdSense, following Google's CSP guide for the Google tag
+  (`www.googletagmanager.com` and `*.google-analytics.com` in `img-src`/`connect-src`, plus `*.google.co.jp` for Japanese users when Ads features are on)
+- `tests/analytics-coverage.test.js` checks that every public page loads the tag and that its CSP lets the measurement through
 - The privacy policy explains Analytics, cookies, and ad usage
 
 ## Ongoing guidance

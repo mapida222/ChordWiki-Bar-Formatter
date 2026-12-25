@@ -3,7 +3,10 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; connect-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' https://www.googletagmanager.com; style-src 'self' 'unsafe-inline'; img-src 'self' data: https://www.googletagmanager.com https://*.google-analytics.com; connect-src https://www.googletagmanager.com https://*.google-analytics.com https://*.google.com; object-src 'none'; base-uri 'none'; form-action 'none'">
+  <!-- Google tag (gtag.js)：利用状況の計測だけ。広告は入れない -->
+  <script async src="https://www.googletagmanager.com/gtag/js?id=G-5584BE36ZV"></script>
+  <script type="module" src="js/formatter/analytics.js"></script>
   <title>リアルタイムエディター｜ChordWiki Bar Formatter</title>
   <link rel="icon" type="image/png" href="logo/260810_favicon_touka.png">
   <link rel="stylesheet" href="css/style.css?v=20261028-001">
