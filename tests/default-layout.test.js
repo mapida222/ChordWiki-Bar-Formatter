@@ -15,7 +15,11 @@ assert(html.includes('id="settings-panel" class="settings-panel settings-compact
 assert(html.includes('id="settings-toggle" class="text-button" type="button" aria-expanded="true"'), "02 must expose its settings by default");
 assert(html.includes('id="settings-example-toggle" class="text-button settings-example-toggle" type="button" aria-expanded="false">説明・使用例▼'), "the explanation toggle must be visible while settings are open");
 assert(app.includes('setDisplaySettingsOpen(savedDisplayPanel === "true", false);'), "01 must stay collapsed when no preference has been saved");
-assert(app.includes('const LAYOUT_STORAGE_KEY = "chordWikiBarFormatter.editorLayout.v3";'), "the wider layout must not inherit incompatible saved dimensions");
+assert(app.includes('const LAYOUT_STORAGE_KEY = "chordWikiBarFormatter.editorLayout.v4";'), "the wider layout must not inherit incompatible saved dimensions");
+const saveLayoutBody = app.slice(app.indexOf("function saveLayout()"), app.indexOf("function resetLayout()"));
+assert(saveLayoutBody.includes("if (rowEditA10Enabled) return;"), "the new page must not overwrite the old page's saved column width with its own measurements");
+const restoreLayoutBody = app.slice(app.indexOf("function restoreLayout()"), app.indexOf("const resizeScrollEditors"));
+assert(restoreLayoutBody.includes("if (rowEditA10Enabled) return;"), "the new page must not apply or re-save the old page's saved layout");
 assert(app.includes('const DISPLAY_PANEL_STORAGE_KEY = "chordWikiBarFormatter.displayPanelOpen.v4";'), "the display popover must start collapsed once after moving into the 02 heading");
 assert(app.includes('const SETTINGS_EXAMPLES_OPEN_STORAGE_KEY = "chordWikiBarFormatter.settingsExamplesOpen.v1";'), "the settings examples need a dedicated persisted preference");
 assert(app.includes('setSettingsExamplesOpen(savedSettingsExamples === "true", false);'), "missing and saved-false examples must stay closed while saved-true remains open");
