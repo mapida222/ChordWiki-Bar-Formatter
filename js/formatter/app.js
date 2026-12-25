@@ -202,7 +202,8 @@
   const SOURCE_LINE_IDS_STORAGE_KEY = "chordWikiBarFormatter.sourceLineIds.v1";
   const OUTPUT_OVERRIDES_STORAGE_KEY = "chordWikiBarFormatter.outputOverrides.v1";
   const CORRECTION_SYNTAX_VERSION_KEY = "chordWikiBarFormatter.correctionSyntaxVersion";
-  const LAYOUT_STORAGE_KEY = "chordWikiBarFormatter.editorLayout.v3";
+  // v4: 新表示が旧表示の左列幅を自分の②設定の幅で上書きしていたため、壊れたv3の保存値は読まない
+  const LAYOUT_STORAGE_KEY = "chordWikiBarFormatter.editorLayout.v4";
   const DISPLAY_PANEL_STORAGE_KEY = "chordWikiBarFormatter.displayPanelOpen.v4";
   const SETTINGS_EXAMPLES_OPEN_STORAGE_KEY = "chordWikiBarFormatter.settingsExamplesOpen.v1";
   const THEME_STORAGE_KEY = "chordWikiBarFormatter.theme.v1";
@@ -4090,6 +4091,9 @@
     });
   }
   function saveLayout() {
+    // 新表示はつまみを出さず、枠の大きさを別に保存する（js/new/frame-grips.js）。
+    // ここで新表示の寸法を測って保存すると、旧表示の左列幅などを壊すので保存しない。
+    if (rowEditA10Enabled) return;
     const displayHeight = Number.parseFloat(elements.displaySettingsShell.style.height);
     const settingsHeight = Number.parseFloat(elements.settingsShell.style.height);
     const layout = {
@@ -4142,6 +4146,7 @@
   }
   elements.displaySettingsToggle.addEventListener("click", () => setDisplaySettingsOpen(elements.displaySettingsShell.classList.contains("display-collapsed")));
   function restoreLayout() {
+    if (rowEditA10Enabled) return; // 旧表示の寸法は新表示に当てはめない
     try {
       const layout = JSON.parse(localStorage.getItem(LAYOUT_STORAGE_KEY) || "null");
       if (!layout) return;

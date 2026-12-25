@@ -132,6 +132,7 @@
 | `LAYOUT-038` | スマホの行修正入力中は選択行の変換結果・既存入力欄・記号バーを表示領域内に固定し、完了で通常表示へ戻す | 有効 | `js/mobile-correction-focus.js`、`js/app.js`、`js/entries/main.js`、`index.html`、`style.css`、`tests/mobile-correction-focus.test.js` |
 | `LAYOUT-039` | 「01. 変換前」の「入力サンプル」と「貼り付け」を別のアイコンにし、幅520px以下でも「サンプル」「貼り付け」の短い文字を出して区別する（旧表示とスマホ幅） | 有効 | `old.html`、`css/style.css`、`tests/header-controls.test.js` |
 | `LAYOUT-041` | 新表示の「初期値に戻す」を、設定欄の透明な余白に邪魔されずクリックできるようにする（番号040は PR #126 の試作で使用中） | 有効 | `css/new/04-settings.css`、`tests/new-screen-page.test.js` |
+| `LAYOUT-042` | 新表示を開いたときに旧表示の保存レイアウトを読み書きしない。新表示が自分の「② 設定」の幅を旧表示の左列幅として保存し、旧表示に戻すと左列が画面の大半まで広がっていたため。壊れた保存値を読まないよう保存名を v4 に上げる（旧表示の枠の大きさは一度だけ初期値に戻る） | 有効 | `js/formatter/app.js`、`tests/default-layout.test.js` |
 | `PREVIEW-001` | 譜面プレビューのベスト条件 | 基準 | `LAYOUT_REFERENCE.md`、`layout-snapshots/2026-07-22-good/`、Gitタグ `preview-layout-best-2026-07-22` |
 | `PREVIEW-002` | 拍記号に挟まれた縦小節線が直後の拍記号と重ならないよう補正 | 有効 | `js/chordwiki-preview.js`、`style.css`、`tests/preview-layout.test.js` |
 | `PREVIEW-003` | 譜面プレビューの移調では`{key:...}`だけを移調し、`{ci:...}`・`{title:...}`・`{subtitle:...}`などコメント系ディレクティブ内部のコード風文字列は保持 | 有効 | `js/transposer.js`、`tests/transposer.test.js` |
