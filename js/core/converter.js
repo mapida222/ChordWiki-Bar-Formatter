@@ -562,6 +562,15 @@
     if (!units?.length) return code;
     return [...units.slice(0, -1).map(serializeBeatUnit), "@"].join("");
   }
+  // 自動の値だけ：行の末尾のコードが括弧つき [( )] なら、そのコードは次の行へのつなぎなので拍を 0 にする。
+  function zeroParenthesizedTail(code, body) {
+    const chords = parseTokens(body).filter((token) => token.kind === "chord");
+    const finalChord = chords[chords.length - 1]?.value || "";
+    if (!(finalChord.startsWith("(") && finalChord.endsWith(")"))) return code;
+    const units = beatCodeUnits(code);
+    if (!units || units.length !== chords.length) return code;
+    return [...units.slice(0, -1).map(serializeBeatUnit), "0"].join("");
+  }
   function compactUniform(code) { return code && [...code].every((char) => char === code[0]) ? code[0] : code; }
   function beatMarker(width) { return `[${"-".repeat(width)}]`; }
   function beatMarkers(width, unit) { let result = ""; for (let offset = 0; offset < width; offset += unit) result += beatMarker(Math.min(unit, width - offset)); return result; }
@@ -2079,7 +2088,7 @@
         return;
       }
       const requestedMode = ["auto", "edit", "source", "none", "recovered", "fixed"].includes(rowModes[outputIndex]) ? rowModes[outputIndex] : "";
-      let automaticCode = encodeTerminalWhiteNote(expandedBeatCode(match[2], match[3]), match[3]);
+      let automaticCode = zeroParenthesizedTail(encodeTerminalWhiteNote(expandedBeatCode(match[2], match[3]), match[3]), match[3]);
       const completePartialAccentRhythm = partialOutputIndices.has(outputIndex) && shouldCompletePartialAccentRhythm(match[3]);
       if (completePartialAccentRhythm) {
         automaticCode = inferBeatCodeFromRenderedLine(match[3], automaticCode, settings) || automaticCode;
@@ -2180,6 +2189,12 @@
         else correctionErrors.push({ line: outputIndex + 1, message: rendered.message });
       }
       renderedBody = suppressTrailingBarAfterParenthesizedFinalChord(renderedBody);
+      // 行末の [( )] を 0 にした自動の行は、その後ろのハイフンも出さない（手入力・直接編集の行は変えない）
+      if (!enteredCode && manualBody === null && !useSource && zeroParenthesizedTail(automaticCode, match[3]) === automaticCode && /0$/.test(automaticCode)) {
+        const tail = /\[\([^\[\]\r\n]*\)\]/gu;
+        const last = [...renderedBody.matchAll(tail)].pop();
+        if (last) renderedBody = renderedBody.slice(0, last.index) + renderedBody.slice(last.index).replace(/\[[-=>]+\]/gu, "");
+      }
       if (partialOutputIndices.has(outputIndex) && manualBody === null && !compactSourceLines.has(outputIndex)) {
         renderedBody = addContinuationChordsToManualRhythm(renderedBody, settings);
       }
