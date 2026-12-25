@@ -4,7 +4,7 @@
   const elements = {
     settingsGrid: $("#settings-grid"), settingsAdvanced: $("#settings-advanced"), settingsAdvancedGrid: $("#settings-advanced-grid"), settingsProfilePicker: $("#settings-profile-picker"), settingsRecommendationValues: $("#settings-recommendation-values"), customProfileNameField: $("#custom-profile-name-field"), customProfileName: $("#custom-profile-name"), settingsPanel: $("#settings-panel"), settingsShell: $("#settings-shell"), settingsBody: $("#settings-body"), settingsToggle: $("#settings-toggle"), settingsExampleToggle: $("#settings-example-toggle"), theme: $("#setting-theme"), fontSelect: $("#setting-editor-font"), fontSizeValue: $("#font-size-value"), scrollSync: $("#scroll-sync"), addedBackground: $("#added-background"), plainEditBars: $("#plain-edit-bars"), finalBarsThrough: $("#final-bars-through"), previewTransposeMain: $("#preview-transpose-main"), previewTransposeMainDown: $("#preview-transpose-main-down"), previewTransposeMainUp: $("#preview-transpose-main-up"), previewSpellingMain: $("#preview-spelling-main"), previewTranspose: $("#preview-transpose"), previewTransposeDown: $("#preview-transpose-down"), previewTransposeUp: $("#preview-transpose-up"), previewSpelling: $("#preview-spelling"), previewDoubleSharp: $("#preview-double-sharp"), previewTheoretical: $("#preview-theoretical"), openScoreWindow: $("#open-score-window"),
     correctionCard: $(".correction-card"), correctionHeading: $(".correction-card .editor-heading"), correctionContext: $(".correction-context-bar"), outputHeading: $(".output-card .editor-heading"), outputSettingsToggle: $("#output-settings-toggle"), outputSettingsMobile: $("#output-settings-mobile"), previewSettingsToggle: $("#preview-settings-toggle"), previewSettingsMobile: $("#preview-settings-mobile"), removalControls: $(".removal-controls"), correction: $("#correction-text"), input: $("#input-text"), output: $("#output-text"), finalOutput: $("#final-output-text"), finalPreview: $("#final-score-preview"), committedOutput: $("#committed-output-text"),
-    workspace: $(".workspace"), fontPanel: $(".font-panel"), displaySettingsShell: $("#display-settings-shell"), displaySettingsToggle: $("#display-settings-toggle"), correctionGuide: $(".correction-input-guide"), guideToggleAll: $("#guide-toggle-all"), correctionShell: $("#correction-shell"), inputShell: $("#input-shell"), outputShell: $("#output-shell"), finalOutputShell: $("#final-output-shell"),
+    workspace: $(".workspace"), fontPanel: $(".font-panel"), displaySettingsShell: $("#display-settings-shell"), displaySettingsToggle: $("#display-settings-toggle"), correctionGuide: $(".correction-input-guide"), guideToggle: $("#guide-toggle"), correctionShell: $("#correction-shell"), inputShell: $("#input-shell"), outputShell: $("#output-shell"), finalOutputShell: $("#final-output-shell"),
     correctionLines: $("#correction-lines"), correctionModes: $("#correction-modes"), correctionGrid: $("#correction-grid"), inputLines: $("#input-lines"), outputLines: $("#output-lines"), finalOutputLines: $("#final-output-lines"), committedOutputLines: $("#committed-output-lines"),
     correctionHighlight: $("#correction-highlight"), inputHighlight: $("#input-highlight"), outputHighlight: $("#output-highlight"), finalOutputHighlight: $("#final-output-highlight"), committedOutputHighlight: $("#committed-output-highlight"),
     correctionCount: $("#correction-count"), correctionPosition: $("#correction-position"), correctionUndo: $("#correction-undo"), correctionRedo: $("#correction-redo"), correctionRefreshLine: $("#correction-refresh-line"), correctionRebuildAll: $("#correction-rebuild-all"), inputCount: $("#input-count"), outputCount: $("#output-count"), finalOutputCount: $("#final-output-count"), committedOutputCount: $("#committed-output-count"), committedOutputShell: $("#committed-output-shell"), committedOutputToggle: $("#committed-output-toggle"), openCommittedPreview: $("#open-committed-preview"), openRealtimeEditor: $("#open-realtime-editor"),
@@ -13,7 +13,6 @@
   };
   // 新表示（index.html）は置き場所をHTMLに書いてあるので動かさない
   if (globalThis.CBFLayoutChoice?.enabled !== true) elements.displaySettingsToggle.insertAdjacentElement("afterend", elements.fontPanel);
-  const correctionGuideItems = [...document.querySelectorAll(".guide-item")];
   const contextHelpButtons = [...document.querySelectorAll(".context-help-button")];
   let contextHelpHoverTimer;
   let openContextHelpButton = null;
@@ -101,19 +100,6 @@
       if (!elements.displaySettingsShell.classList.contains("display-collapsed")) setDisplaySettingsOpen(false);
     }
   });
-  function updateGuideToggleAll() {
-    if (!elements.guideToggleAll) return;
-    const allOpen = correctionGuideItems.length > 0 && correctionGuideItems.every((item) => item.open);
-    elements.guideToggleAll.textContent = allOpen ? "すべてを閉じる▲" : "詳細を全て表示▼";
-    elements.guideToggleAll.setAttribute("aria-expanded", String(allOpen));
-  }
-  elements.guideToggleAll?.addEventListener("click", () => {
-    const open = !correctionGuideItems.every((item) => item.open);
-    correctionGuideItems.forEach((item) => { item.open = open; });
-    updateGuideToggleAll();
-  });
-  correctionGuideItems.forEach((item) => item.addEventListener("toggle", updateGuideToggleAll));
-  updateGuideToggleAll();
   const HELP_EXAMPLE_PREVIEW_TEXT = [
     "[|][C]あいうえ[G]お　かき[|][Am][--]く[G][--]け[F][----]こ[|]",
     "[|][E]さしす[Am]せそ　たち[|][F][---]つて[D/F#][-]と[----][|]",
@@ -4598,11 +4584,15 @@
   updateLineNumbers(elements.correction, elements.correctionLines);
   updateCorrectionModes();
   const narrowLayout = window.matchMedia("(max-width: 699px)");
-  const closeCorrectionGuideOnNarrowLayout = () => {
-    if (!narrowLayout.matches) return;
-    correctionGuideItems.forEach((item) => { item.open = false; });
-    updateGuideToggleAll();
+  // 記号の早見表は広い画面では常に全部見せ、狭い画面では閉じて始める（見出し右のボタンで開く）
+  const setCorrectionGuideOpen = (open) => {
+    elements.correctionGuide?.classList.toggle("guide-closed", !open);
+    if (!elements.guideToggle) return;
+    elements.guideToggle.setAttribute("aria-expanded", String(open));
+    elements.guideToggle.textContent = open ? "表を閉じる▲" : "表を表示▼";
   };
+  const closeCorrectionGuideOnNarrowLayout = () => setCorrectionGuideOpen(!narrowLayout.matches);
+  elements.guideToggle?.addEventListener("click", () => setCorrectionGuideOpen(elements.correctionGuide.classList.contains("guide-closed")));
   const setMobileOutputSettingsOpen = (open) => {
     elements.outputSettingsMobile.open = open;
     elements.outputSettingsToggle.setAttribute("aria-expanded", String(open));

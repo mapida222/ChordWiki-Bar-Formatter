@@ -2,8 +2,6 @@
 .app-header .header-actions button,.app-header .header-actions summary{white-space:nowrap!important}
 .kai-summary{font-size:13px;color:var(--muted);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-width:0}
 .kai-summary[hidden],.kai-guide[hidden]{display:none!important}
-.kai-guide .guide-quick-list{display:grid!important;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:4px!important;max-height:none!important}
-.kai-guide .guide-item>summary{width:100%!important;justify-content:flex-start}
 .kai-guide .correction-input-guide{margin:0!important}
 .lab-bar{flex-wrap:wrap}
 @media (max-width:999px){
