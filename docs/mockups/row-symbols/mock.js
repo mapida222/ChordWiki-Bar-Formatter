@@ -163,6 +163,7 @@
   });
   guideBody.addEventListener("toggle", updateToggle, true);
 
+  document.title = "記号欄の見本（コバッター）";
   window.addEventListener("hashchange", show);
   show();
 }());
