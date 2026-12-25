@@ -10,22 +10,22 @@
 
   const GROUPS = [
     { id: "length", name: "長さ", lead: "何も打たないと自動で ----", items: [
-      { sym: "0〜9", name: "ハイフンの数", note: "左のコードから順に1文字ずつ。足りない右側は自動", code: "26", n: 2, out: "[|][C][--]あさの[G][--]ひ[----]かり[|]" },
-      { sym: "a〜i", name: "10個以上", note: "a=10 b=11 c=12 d=13 e=14 f=15 g=16 h=24 i=32", code: "a6", n: 2, out: "[|][C][----][----][|][--]あさの[G][--]ひ[----]かり[|]" },
-      { sym: "*", name: "半分の長さ（＝）", note: "数字の前に付ける", code: "4*4", n: 2, out: "[|][C][----]あさの[G][====]ひかり[|]" }
+      { sym: "0〜9", name: "ハイフンの数", note: "左のコードから順に1文字ずつ。足りない右側は自動", short: "左のコードから順。残りは自動", code: "26", n: 2, out: "[|][C][--]あさの[G][--]ひ[----]かり[|]" },
+      { sym: "a〜i", name: "10個以上", note: "a=10 b=11 c=12 d=13 e=14 f=15 g=16 h=24 i=32", short: "a=10〜g=16、h=24、i=32", code: "a6", n: 2, out: "[|][C][----][----][|][--]あさの[G][--]ひ[----]かり[|]" },
+      { sym: "*", name: "半分の長さ（＝）", note: "数字の前に付ける", short: "数字の前に", code: "4*4", n: 2, out: "[|][C][----]あさの[G][====]ひかり[|]" }
     ] },
     { id: "accent", name: "アクセント・白玉", lead: "音の出し方", items: [
-      { sym: "^", name: "アクセント（＞）", note: "数字の前。^^4 で ＞＞、^*4 で ≧", code: "^44", n: 2, out: "[|][C][>---]あさの[G][----]ひかり[|]" },
-      { sym: "@", name: "白玉（○）", note: "後ろに長さを続けて書ける", code: "@44", n: 2, out: "[|][C][○][----]あさの[G][----]ひかり[|]" }
+      { sym: "^", name: "アクセント（＞）", note: "数字の前。^^4 で ＞＞、^*4 で ≧", short: "数字の前。^^ ＞＞／^* ≧", code: "^44", n: 2, out: "[|][C][>---]あさの[G][----]ひかり[|]" },
+      { sym: "@", name: "白玉（○）", note: "後ろに長さを続けて書ける", short: "後ろに長さも書ける", code: "@44", n: 2, out: "[|][C][○][----]あさの[G][----]ひかり[|]" }
     ] },
     { id: "sync", name: "食い", lead: "次のコードを早く鳴らす", items: [
-      { sym: "s", name: "- 1個ぶん食う", note: "次のコードの前に。行頭にも書ける", code: "4s4", n: 2, out: "[|][C][---]あさの[G][-]ひ[----]かり[|]" },
-      { sym: "*s", name: "＝ 1個ぶん食う", note: "次のコードの前に。行頭にも書ける", code: "4*s4", n: 2, out: "[|][C][---=]あさの[G][=]ひ[----]かり[|]" }
+      { sym: "s", name: "- 1個ぶん食う", note: "次のコードの前に。行頭にも書ける", short: "次のコードの前／行頭", code: "4s4", n: 2, out: "[|][C][---]あさの[G][-]ひ[----]かり[|]" },
+      { sym: "*s", name: "＝ 1個ぶん食う", note: "次のコードの前に。行頭にも書ける", short: "次のコードの前／行頭", code: "4*s4", n: 2, out: "[|][C][---=]あさの[G][=]ひ[----]かり[|]" }
     ] },
     { id: "bar", name: "小節線", lead: "区切りを変える", items: [
-      { sym: "|", name: "ここを小節の頭に", note: "コードの指定の間に置く", code: "8|444", n: 4, out: "[C][----][----]あさの[|][G][----]ひかりに[Am][----]ゆれる[|][F][----]かぜ[|]" },
-      { sym: "/", name: "アウフタクトの切れ目", note: "/ の後ろから通常の小節", code: "2/844", n: 4, out: "[C][--]あさの[|][G][----][----]ひかりに[|][Am][----]ゆれる[F][----]かぜ[|]" },
-      { sym: "x", name: "小節線を消す", note: "コードの指定の後ろに付ける", code: "44x44", n: 4, out: "[|][C][----]あさの[G][----]ひかりに[Am][----]ゆれる[F][----]かぜ[|]" }
+      { sym: "|", name: "ここを小節の頭に", note: "コードの指定の間に置く", short: "指定の間に置く", code: "8|444", n: 4, out: "[C][----][----]あさの[|][G][----]ひかりに[Am][----]ゆれる[|][F][----]かぜ[|]" },
+      { sym: "/", name: "アウフタクトの切れ目", note: "/ の後ろから通常の小節", short: "この後ろから通常の小節", code: "2/844", n: 4, out: "[C][--]あさの[|][G][----][----]ひかりに[|][Am][----]ゆれる[F][----]かぜ[|]" },
+      { sym: "x", name: "小節線を消す", note: "コードの指定の後ろに付ける", short: "指定の後ろに付ける", code: "44x44", n: 4, out: "[|][C][----]あさの[G][----]ひかりに[Am][----]ゆれる[F][----]かぜ[|]" }
     ] }
   ];
 
@@ -71,21 +71,15 @@
   }
 
   const chips = (group) => group.items.map((i) => `<code class="mk-chip">${esc(i.sym)}</code>`).join("");
-  const row = (item) => `<div class="mk-row"><code class="mk-chip">${esc(item.sym)}</code><div class="mk-mean"><strong>${esc(item.name)}</strong><small>${esc(item.note)}</small></div><code class="mk-code" title="修正値の欄に打つ例">${esc(item.code)}</code><span class="mk-arrow">→</span>${score(item)}</div>`;
+  const row = (item, note = item.note) => `<div class="mk-row"><code class="mk-chip">${esc(item.sym)}</code><div class="mk-mean"><strong>${esc(item.name)}</strong><small>${esc(note)}</small></div><code class="mk-code" title="修正値の欄に打つ例">${esc(item.code)}</code><span class="mk-arrow">→</span>${score(item)}</div>`;
 
   const guide = document.querySelector(".correction-input-guide");
   const guideHome = guide.parentElement;
   const guideBody = guide.querySelector(".correction-input-guide-body");
   const toggle = guide.querySelector("#guide-toggle-all");
   const originalBody = guideBody.innerHTML;
-  const bottom = document.querySelector(".ui-bottom");
   const bar = document.querySelector(".ui-row.lab-bar");
   const work = bar.parentElement;
-
-  const wide = document.createElement("section");
-  wide.className = "ui mk-wide";
-  wide.hidden = true;
-  bottom.before(wide);
 
   const dock = document.createElement("div");
   dock.className = "mk-dock";
@@ -99,7 +93,7 @@
     const group = GROUPS.find((g) => g.id === id);
     dock.querySelectorAll("button[data-group]").forEach((b) => b.setAttribute("aria-expanded", String(b.dataset.group === id)));
     pop.hidden = !group;
-    if (group) pop.innerHTML = `<header><strong>${group.name}</strong><span>${group.lead}</span><button type="button" class="mk-close" aria-label="閉じる">×</button></header>${group.items.map(row).join("")}<p class="mk-foot">開いたまま、左の「修正値」に打てます。黄色は変わる所、点線は消える小節線です。</p>`;
+    if (group) pop.innerHTML = `<header><strong>${group.name}</strong><span>${group.lead}</span><button type="button" class="mk-close" aria-label="閉じる">×</button></header>${group.items.map((i) => row(i)).join("")}<p class="mk-foot">開いたまま、左の「修正値」に打てます。黄色は変わる所、点線は消える小節線です。</p>`;
   }
   dock.addEventListener("click", (event) => {
     const button = event.target.closest("button");
@@ -112,7 +106,7 @@
   const VIEWS = {
     now: { label: "今のまま", good: "閉じていれば場所を取らない", bad: "打つ欄から遠い。押すまで例が見えない。全部開くと長い文章になる" },
     a: { label: "案A ジャンルで開く", good: "今と同じ場所で変更が小さい。閉じていても中の記号が見える。1回押すと仲間の例がまとめて出る", bad: "打つ欄から遠いまま。違うジャンルは開き直しか、開いた分だけ長くなる" },
-    b: { label: "案B 全部見える早見表", good: "押さずに全部を見比べられる。ブラウザーの検索にも掛かる", bad: "高さが約2倍以上になる。打つ欄から遠いまま" },
+    b: { label: "案B 全部見える早見表", good: "今の記号欄の場所に収まる。押さずに全部を見比べられる。ブラウザーの検索にも掛かる", bad: "欄が今の約2倍の高さになる。打つ欄から遠いまま" },
     c: { label: "案C 打つ欄のすぐ上（推奨）", good: "打ちながら見られる（修正値の列は隠れない）。常に見えるボタンは4つだけ。下の欄はなくせる", bad: "開いている間は右の譜面が一部隠れる。表が少し下がる。作る量が一番多く、スマホは今の記号バーとの調整が必要" }
   };
 
@@ -122,11 +116,11 @@
   document.body.prepend(switcher);
 
   function panelA() {
-    guideBody.innerHTML = `<div class="mk-groups">${GROUPS.map((g, i) => `<details class="mk-group"${i === 0 ? " open" : ""}><summary><strong>${g.name}</strong><span class="mk-chips">${chips(g)}</span></summary>${g.items.map(row).join("")}</details>`).join("")}</div><p class="mk-foot">黄色は変わる所、点線は消える小節線です。</p>`;
+    guideBody.innerHTML = `<div class="mk-groups">${GROUPS.map((g, i) => `<details class="mk-group"${i === 0 ? " open" : ""}><summary><strong>${g.name}</strong><span class="mk-chips">${chips(g)}</span></summary>${g.items.map((i) => row(i)).join("")}</details>`).join("")}</div><p class="mk-foot">黄色は変わる所、点線は消える小節線です。</p>`;
   }
 
   function panelB() {
-    guideBody.innerHTML = `<div class="mk-table">${GROUPS.map((g) => `<section><h4>${g.name}<span>${g.lead}</span></h4>${g.items.map(row).join("")}</section>`).join("")}</div><p class="mk-foot">黄色は変わる所、点線は消える小節線です。</p>`;
+    guideBody.innerHTML = `<div class="mk-table">${GROUPS.map((g) => `<section><h4>${g.name}<span>${g.lead}</span></h4>${g.items.map((i) => row(i, i.short)).join("")}</section>`).join("")}</div><p class="mk-foot">黄色は変わる所、点線は消える小節線です。</p>`;
   }
 
   function show() {
@@ -135,19 +129,17 @@
     switcher.querySelector(".mk-judge").innerHTML = `<b>良い点</b> ${VIEWS[view].good}<br><b>気になる点</b> ${VIEWS[view].bad}`;
     openGroup(null);
     dock.hidden = view !== "c";
-    wide.hidden = view !== "b";
     guide.hidden = view === "c";
     toggle.hidden = view === "b";
     guide.classList.toggle("mk-new", view === "a" || view === "b");
-    (view === "b" ? wide : guideHome).prepend(guide);
     if (view === "a") panelA();
     else if (view === "b") panelB();
     else guideBody.innerHTML = originalBody;
     updateToggle();
     if (view === "c") openGroup("length");
     requestAnimationFrame(() => {
-      const target = view === "c" ? work : view === "b" ? wide : guide;
-      window.scrollTo(0, Math.max(0, target.getBoundingClientRect().top + window.scrollY - switcher.offsetHeight - (view === "a" || view === "now" ? 40 : 8)));
+      const target = view === "c" ? work : guide;
+      window.scrollTo(0, Math.max(0, target.getBoundingClientRect().top + window.scrollY - switcher.offsetHeight - (view === "c" ? 8 : 40)));
     });
   }
 
