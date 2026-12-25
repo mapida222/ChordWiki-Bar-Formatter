@@ -1,0 +1,63 @@
+/* 見本専用。本番のCSSには含めない。 */
+.mk-switch { position: sticky; top: 0; z-index: 1000; padding: 6px 12px; background: #1f2937; color: #fff; font: 13px/1.5 system-ui, sans-serif; }
+.mk-tabs { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
+.mk-tabs a { padding: 4px 10px; border: 1px solid #6b7280; border-radius: 4px; color: #fff; text-decoration: none; }
+.mk-tabs a[aria-current] { background: #fff; color: #111827; font-weight: 700; }
+.mk-judge { margin: 4px 0 0; }
+.mk-judge b { display: inline-block; width: 6em; color: #fde68a; }
+
+.mk-chip, .mk-code { font-family: var(--editor-font, monospace); font-weight: 800; white-space: nowrap; }
+.mk-chip { display: inline-block; min-width: 1.9em; padding: 0 5px; border: 1px solid var(--line, #cbd5e1); border-radius: 4px; text-align: center; color: var(--syntax-chord, #1d4ed8); background: var(--panel, #fff); font-size: 13px; }
+.mk-code { justify-self: start; min-width: 4.4em; padding: 1px 6px; border: 1px solid var(--line, #cbd5e1); border-radius: 4px; font-size: 14px; }
+.mk-arrow { color: #6b7280; }
+.mk-row { display: grid; grid-template-columns: 40px 190px 66px 16px minmax(0, 1fr); gap: 8px; align-items: center; padding: 5px 8px; border-top: 1px solid color-mix(in srgb, var(--line, #cbd5e1) 60%, transparent); font-size: 13px; line-height: 1.35; }
+.mk-mean strong { display: block; font-size: 13px; }
+.mk-mean small { display: block; font-size: 11px; color: #5b6472; }
+
+.mk-score { display: flex; flex-wrap: wrap; align-items: flex-end; font-family: var(--editor-font, monospace); }
+.mk-score > span { display: inline-flex; flex-direction: column; min-width: 0; padding-right: 3px; }
+.mk-top { white-space: nowrap; font-size: 13px; font-weight: 700; color: var(--syntax-chord, #1d4ed8); }
+.mk-score b, .mk-score i { font-style: normal; margin-right: 2px; padding: 0 1px; }
+.mk-lyric { font-size: 11px; color: var(--text, #111827); padding-left: .6em; white-space: nowrap; }
+.mk-hit { background: #fde68a; color: #111827; border-radius: 3px; }
+.mk-gone { color: #9ca3af; border: 1px dashed #9ca3af; border-radius: 3px; text-decoration: line-through; }
+
+/* 案A：ジャンルごとに開く */
+.correction-input-guide.mk-new .correction-input-guide-body { font-size: 13px; }
+.mk-groups { display: grid; gap: 4px; }
+.mk-group { border: 1px solid var(--line, #cbd5e1); border-radius: 5px; overflow: hidden; }
+.mk-group > summary { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 6px 10px; cursor: pointer; list-style: none; font-size: 14px; background: color-mix(in srgb, var(--panel, #fff) 85%, var(--correction-line, #3b82f6)); }
+.mk-group > summary::before { content: "▶"; font-size: 10px; color: #6b7280; }
+.mk-group[open] > summary::before { content: "▼"; }
+.mk-group > summary strong { margin-right: auto; }
+.mk-chips { display: inline-flex; gap: 4px; }
+/* 案Aは欄が狭いので、意味を1段目、打つ例と結果を2段目にする */
+.mk-group .mk-row { grid-template-columns: 40px 66px 16px minmax(0, 1fr); row-gap: 2px; }
+.mk-group .mk-row > .mk-chip { grid-row: span 2; align-self: start; }
+.mk-group .mk-mean { grid-column: 2 / -1; }
+.mk-group .mk-mean strong, .mk-group .mk-mean small { display: inline; margin-right: 8px; }
+
+/* 案B：全部見える早見表 */
+.mk-wide { margin-bottom: 12px; }
+.mk-wide[hidden], .mk-dock[hidden] { display: none !important; }
+.mk-wide .correction-input-guide { margin: 0; }
+.mk-table section h4 { display: flex; gap: 10px; align-items: baseline; margin: 6px 0 0; padding: 2px 8px; font-size: 13px; background: color-mix(in srgb, var(--panel, #fff) 82%, var(--correction-line, #3b82f6)); }
+.mk-table h4 span { font-size: 11px; font-weight: 400; color: #5b6472; }
+.mk-table .mk-row { grid-template-columns: 40px 290px 66px 16px minmax(0, 1fr); padding-block: 3px; }
+
+/* 案C：打つ欄のすぐ上 */
+.mk-work { position: relative; }
+.mk-dock { margin: 2px 11px 6px; }
+.mk-dockbar { display: flex; align-items: center; gap: 6px; }
+.mk-docklabel { font-size: 13px; font-weight: 700; }
+.mk-dockbar button { display: inline-flex; flex: 1 1 auto; align-items: center; justify-content: center; gap: 4px; height: 30px; padding: 0 6px; border: 1px solid var(--line, #cbd5e1); border-radius: 5px; background: var(--panel, #fff); color: var(--text, #111827); font-size: 13px; cursor: pointer; }
+.mk-dockbar button > span { font-weight: 700; margin-right: 2px; white-space: nowrap; }
+.mk-dockbar button[aria-expanded="true"] { background: #dbeafe; border-color: #2563eb; }
+.mk-dockbar .mk-chip { min-width: 0; padding: 0 3px; font-size: 12px; }
+.mk-pop { position: absolute; z-index: 50; right: 11px; width: 720px; max-width: calc(100% - 230px); margin-top: 6px; border: 1px solid #2563eb; border-radius: 6px; background: var(--panel, #fff); color: var(--text, #111827); box-shadow: 0 10px 28px rgba(15, 23, 42, .22); }
+.mk-pop[hidden] { display: none; }
+.mk-pop header { display: flex; align-items: baseline; gap: 10px; padding: 6px 10px; background: #eff6ff; border-radius: 6px 6px 0 0; }
+.mk-pop header span { font-size: 12px; color: #5b6472; }
+.mk-close { margin-left: auto; width: 26px; height: 24px; border: 1px solid var(--line, #cbd5e1); border-radius: 4px; background: var(--panel, #fff); cursor: pointer; }
+.mk-pop .mk-row { grid-template-columns: 40px 180px 66px 16px minmax(0, 1fr); }
+.mk-foot { margin: 0; padding: 5px 10px; border-top: 1px solid var(--line, #cbd5e1); font-size: 11px; color: #5b6472; }
