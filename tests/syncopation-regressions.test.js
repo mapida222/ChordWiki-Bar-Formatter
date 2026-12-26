@@ -93,40 +93,45 @@ assert.strictEqual(
   "code-only authored syncopation keeps paired chords inside the same measure"
 );
 
-const guideText = fs.readFileSync(path.join(__dirname, "..", "old.html"), "utf8")
-  .replace(/<[^>]+>/g, "")
-  .replace(/\s+/g, " ");
-const guideMarkup = fs.readFileSync(path.join(__dirname, "..", "old.html"), "utf8");
+// 記号の早見表は新表示（index.html）と旧表示・スマホ幅（old.html）で同じ内容にする（ROW-003）
+const readGuide = (file) => fs.readFileSync(path.join(__dirname, "..", file), "utf8")
+  .match(/<aside class="correction-input-guide[\s\S]*?<\/aside>/)[0]
+  .replace(/\r\n/g, "\n");
+const unescapeHtml = (value) => value.replace(/&lt;/g, "<").replace(/&gt;/g, ">").replace(/&quot;/g, '"').replace(/&amp;/g, "&");
+const guideMarkup = readGuide("old.html");
+const stripIndent = (value) => value.slice(value.indexOf("<header"), value.indexOf('<div class="column-resize-edge')).replace(/\n\s+/g, "\n");
+assert.strictEqual(stripIndent(readGuide("index.html")), stripIndent(guideMarkup), "both screens keep the same symbol guide");
+const guideText = unescapeHtml(guideMarkup.replace(/<[^>]+>/g, "").replace(/\s+/g, " "));
 assert(!guideText.includes("簡易版"));
-assert.strictEqual((guideMarkup.match(/<details class="guide-item">/g) || []).length, 10);
-assert(!/<details class="guide-item"\s+open/.test(guideMarkup));
-const guideDetails = [...guideMarkup.matchAll(/<div class="guide-item-detail">([\s\S]*?)<\/div>/g)].map((match) => match[1]);
-assert.strictEqual(guideDetails.length, 10);
-guideDetails.forEach((detail) => {
-  assert(detail.includes("guide-detail-label\">意味"));
-  assert(/入力(?:→|⇒)結果/.test(detail));
+assert(!guideMarkup.includes("guide-toggle-all"), "every symbol is visible without an expand button");
+const guideRows = [...guideMarkup.matchAll(/<li class="guide-symbol" data-chords="(\d)">(.*?)<\/li>/g)];
+assert.strictEqual(guideRows.length, 10);
+const guideOrder = guideRows.map(([, , row]) => unescapeHtml(row.match(/<code class="guide-key">([^<]+)<\/code>/)[1]));
+assert.deepStrictEqual(guideOrder, ["0～9", "a～i", "*", "^", "@", "s", "*s", "|", "/", "x"]);
+assert.deepStrictEqual(
+  [...guideMarkup.matchAll(/<h4 id="guide-group-[a-z]+">([^<]+?) <span>/g)].map((match) => match[1]),
+  ["長さ", "アクセント・白玉", "食い", "小節線"]
+);
+// 表に書いた結果は、その入力例を実際に変換した結果と一致する
+const guideSources = { 2: "[C]あさの[G]ひかり", 4: "[C]あさの[G]ひかりに[Am]ゆれる[F]かぜ" };
+guideRows.forEach(([, chords, row]) => {
+  assert(/<p class="guide-meaning"><strong>[^<]+<\/strong><small>[^<]+<\/small><\/p>/.test(row));
+  const code = unescapeHtml(row.match(/<code class="guide-try">([^<]+)<\/code>/)[1]);
+  const shown = [...row.matchAll(/<span class="guide-score-marks">(.*?)<\/span><span class="guide-score-lyric">(.*?)<\/span>/g)]
+    .map(([, marks, lyric]) => [...marks.matchAll(/<b[^>]*>(.*?)<\/b>/g)].map((mark) => `[${unescapeHtml(mark[1])}]`).join("") + (lyric === "&nbsp;" ? "" : unescapeHtml(lyric)))
+    .join("");
+  const converted = CBFConverter.convertChordText(guideSources[chords], base, [code]);
+  const expected = CBFConverter.renderCompletedOutput(converted.output, [], base.hyphenSpacing).output;
+  assert.strictEqual(shown, expected, `symbol guide example ${code}`);
+  assert(unescapeHtml(row).includes(`結果 ${expected}"`), `symbol guide label ${code}`);
 });
-assert(guideText.includes("詳細を全て表示▼"));
-assert(guideText.includes("0～9ハイフン数"));
-assert(guideText.includes("*=：ハイフンの半分音価"));
-assert(guideText.includes("^&gt;：アクセント"));
-assert(guideText.includes("@○：白玉"));
-assert(guideText.includes("s-：ハイフンシンコペーション"));
-assert(guideText.includes("*s=：イコールシンコペーション"));
-assert(guideText.includes("|小節頭を指定"));
 assert(guideText.includes("a=10、b=11、c=12、d=13、e=14、f=15、g=16、h=24、i=32"));
 assert(guideText.includes("次のコードをハイフン1個分早く鳴らします。小節線の位置は動かしません。行頭にも入力できます。"));
-assert(guideText.includes("4s4→[C][---][G][-][----]"));
-assert(guideText.includes("*s44*s44→[A]=|----[Bm7]---=[C#m7]=|----[D]----|"));
 assert(guideText.includes("不足した右端は自動値を使います。1文字だけでも全コードへ繰り返しません。"));
-assert(guideText.includes("入力⇒結果②4444⇒[C][----][G][----][Am][----][F][----]"));
-assert(guideText.includes("4⇒[----]"));
+assert(guideText.includes("選択中の文字をBackspaceかDeleteで削除します。"));
 assert(!guideText.includes("[----] or ----"));
 assert(!guideText.includes("0はハイフンなしです。"));
 assert(!guideText.includes("数字の4は、イコールの個数です。"));
-const guideOrder = [...guideMarkup.matchAll(/<summary><code class="guide-input">([^<]+)<\/code>/g)].map((match) => match[1]);
-assert(guideText.includes("/アウフタクト・小節またぎ"));
-assert.deepStrictEqual(guideOrder, ["0～9", "a～i", "*", "^", "@", "s", "*s", "/", "|", "x"]);
 const deletedBar = window.CBFConverter.convertChordText("[G][C]", base, ["42x"]);
 assert.strictEqual(deletedBar.output, "[|][G][----][C][--]");
 const anchoredBar = window.CBFConverter.convertChordText("[G][G#dim][C][G/B]", base, ["22|44"]);
@@ -139,9 +144,6 @@ assert.strictEqual(multiChordPickup.output, "[C][--][G/B][--][|][A][----][Bm][--
 const unevenMultiChordPickup = CBFConverter.convertChordText("[G/B]--[C]-|[A]----[Bm]----|", base, ["21/44"]);
 assert.strictEqual(unevenMultiChordPickup.output, "[G/B][--][C][-][|][A][----][Bm][----][|]");
 assert.strictEqual(CBFConverter.renderWithBeatCode("[G/B]--[C]-|[D]----[Em]----|", "3/44", base).ok, false, "a pickup marker cannot span multiple chord slots");
-const guideApp = fs.readFileSync(path.join(__dirname, "..", "js", "formatter", "app.js"), "utf8");
-assert(guideApp.includes("すべてを閉じる▲"));
-assert(guideApp.includes("correctionGuideItems.forEach"));
 
 const fullHyphenSync = CBFConverter.convertChordText("[A][Bm7][C#m7][D]", { ...base, measureCapacity: 8 }, ["4s44s4"]);
 assert.strictEqual(CBFConverter.renderCompletedOutput(fullHyphenSync.output, [], 4).output, "|[A]---[Bm7]---- -|[C#m7]---[D]---- -|");
