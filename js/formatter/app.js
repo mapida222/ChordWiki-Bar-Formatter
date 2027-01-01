@@ -3581,7 +3581,13 @@
     const currentLines = elements.input.value.split(/\r\n|\r|\n/);
     const wasWholeSourcePaste = pendingWholeSourcePaste;
     pendingWholeSourcePaste = false;
-    if (wasWholeSourcePaste && pastedTextReplacesSong(lastConvertedInputLines.join("\n"), elements.input.value)) {
+    const previousSource = lastConvertedInputLines.join("\n");
+    // A full paste of the edited result already contains its manual changes.
+    // Reusing the old overrides can delete a different blank row or duplicate an inserted row.
+    const adoptsEditedOutput = wasWholeSourcePaste && outputManuallyEdited
+      && elements.input.value !== previousSource
+      && (elements.input.value === elements.output.value || elements.input.value === scoreTextForCopy());
+    if (adoptsEditedOutput || (wasWholeSourcePaste && pastedTextReplacesSong(previousSource, elements.input.value))) {
       resetEditsForPastedSong(currentLines);
       markActivity();
       return;
