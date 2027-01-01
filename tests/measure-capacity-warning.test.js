@@ -42,6 +42,12 @@ assert.strictEqual(analyze("(2/4)[N.C.]----|[C]---- ----|", 8, "4/4"), null);
 
 const index = fs.readFileSync(require("path").join(__dirname, "..", "old.html"), "utf8");
 assert(index.includes('id="measure-capacity-warning"'));
+const newIndex = fs.readFileSync(require("path").join(__dirname, "..", "index.html"), "utf8");
+const newWarning = newIndex.indexOf('id="measure-capacity-warning"');
+const rhythmToolbar = newIndex.indexOf('id="new-tabs"');
+const pairedEditors = newIndex.indexOf('<div class="lab-pair">', rhythmToolbar);
+assert(rhythmToolbar !== -1 && newWarning > rhythmToolbar && pairedEditors > newWarning,
+  "the new-layout warning must precede the paired editor cards so the floating correction panel cannot cover it");
 const app = fs.readFileSync(require("path").join(__dirname, "..", "js", "formatter", "app.js"), "utf8");
 assert(app.includes("analyzeAuthoredMeasureCapacity(elements.input.value, values.measureCapacity"));
 assert(!app.includes("analyzeAuthoredMeasureCapacity(elements.input.value, values.measureCapacity, targetMeter)"));

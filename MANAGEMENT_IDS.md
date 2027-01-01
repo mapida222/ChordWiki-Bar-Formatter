@@ -133,6 +133,7 @@
 | `LAYOUT-039` | 「01. 変換前」の「入力サンプル」と「貼り付け」を別のアイコンにし、幅520px以下でも「サンプル」「貼り付け」の短い文字を出して区別する（旧表示とスマホ幅） | 有効 | `old.html`、`css/style.css`、`tests/header-controls.test.js` |
 | `LAYOUT-041` | 新表示の「初期値に戻す」を、設定欄の透明な余白に邪魔されずクリックできるようにする（番号040は PR #126 の試作で使用中） | 有効 | `css/new/04-settings.css`、`tests/new-screen-page.test.js` |
 | `LAYOUT-042` | 新表示を開いたときに旧表示の保存レイアウトを読み書きしない。新表示が自分の「② 設定」の幅を旧表示の左列幅として保存し、旧表示に戻すと左列が画面の大半まで広がっていたため。壊れた保存値を読まないよう保存名を v4 に上げる（旧表示の枠の大きさは一度だけ初期値に戻る） | 有効 | `js/formatter/app.js`、`tests/default-layout.test.js` |
+| `LAYOUT-043` | 新表示の書式通知を修正値欄・プレビューの共通上部へ置き、通知文を覆わず左右の開始位置を揃える | 有効 | `index.html`、`tests/measure-capacity-warning.test.js` |
 | `PREVIEW-001` | 譜面プレビューのベスト条件 | 基準 | `LAYOUT_REFERENCE.md`、`layout-snapshots/2026-07-22-good/`、Gitタグ `preview-layout-best-2026-07-22` |
 | `PREVIEW-002` | 拍記号に挟まれた縦小節線が直後の拍記号と重ならないよう補正 | 有効 | `js/chordwiki-preview.js`、`style.css`、`tests/preview-layout.test.js` |
 | `PREVIEW-003` | 譜面プレビューの移調では`{key:...}`だけを移調し、`{ci:...}`・`{title:...}`・`{subtitle:...}`などコメント系ディレクティブ内部のコード風文字列は保持 | 有効 | `js/transposer.js`、`tests/transposer.test.js` |
