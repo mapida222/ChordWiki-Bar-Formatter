@@ -308,37 +308,51 @@ main { padding: 12px 0 28px; }
 .auxiliary-panel-heading h3 { margin: 0; color: var(--text); font-size: .92em; line-height: 1.15; }
 .auxiliary-panel-heading h3 span { color: var(--correction-line); font: 700 .62em/1 var(--mono); letter-spacing: .1em; }
 .guide-panel-heading { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
-.correction-input-guide-body { font-size: .88em; line-height: 1.48; }
-.correction-input-guide p { margin: 3px 0; overflow-wrap: anywhere; }
-.guide-quick { margin: 0; }
-.guide-quick-heading { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin: 0 0 4px; }
-.guide-quick-label { color: var(--text); font: 800 .72rem/1 var(--sans); }
-.guide-toggle-all { min-height: 25px; padding: 3px 7px; border: 1px solid var(--correction-line); border-radius: 3px; color: var(--text); background: color-mix(in srgb, var(--panel) 86%, var(--correction-line)); cursor: pointer; font: 800 .68rem/1 var(--sans); }
-.guide-toggle-all:hover { background: color-mix(in srgb, var(--panel) 72%, var(--correction-line)); }
-.guide-quick-list { display: grid; gap: 1px; }
-.guide-item { margin: 0; background: transparent; }
-.guide-item summary { display: grid; grid-template-columns: 35px minmax(0, 1fr) auto; align-items: center; gap: 7px; min-height: 23px; padding: 2px 6px; background: color-mix(in srgb, var(--panel) 80%, var(--correction-line)); cursor: pointer; list-style: none; }
-.guide-item summary::-webkit-details-marker { display: none; }
-.guide-item summary:hover { background: color-mix(in srgb, var(--panel) 82%, var(--correction-line)); }
-.guide-item summary:focus-visible, .guide-toggle-all:focus-visible { outline: 2px solid var(--focus); outline-offset: 1px; }
-.guide-item summary code { white-space: nowrap; }
-.guide-item summary > span:not(.guide-item-arrow) { color: var(--text); }
-.guide-item-arrow { color: var(--text); transition: transform .15s ease; }
-.guide-item[open] .guide-item-arrow { transform: rotate(180deg); }
-.guide-item-detail { display: grid; gap: 4px; padding: 5px 8px 7px 1em; border-top: 1px solid color-mix(in srgb, var(--line) 68%, transparent); color: var(--muted); background: color-mix(in srgb, var(--panel) 95%, var(--correction-line)); }
-.guide-item-detail p { display: grid; grid-template-columns: 7.5em minmax(0, 1fr); gap: .35em; margin: 0; }
-.guide-detail-heading { display: none !important; }
-.guide-detail-label { display: flex; justify-content: space-between; color: var(--text); white-space: nowrap; }
-.guide-detail-label::after { content: "："; }
-.guide-detail-value { min-width: 0; color: var(--muted); overflow-wrap: anywhere; }
-.correction-input-guide .guide-indent { padding-left: 1em; color: var(--muted); }
+/* 行修正で使える記号：押さずに全部見える早見表（ROW-003） */
+.correction-input-guide-body { container-type: inline-size; font-size: 13px; line-height: 1.35; --guide-hit-bg: #fde68a; --guide-hit-fg: #111827; }
+:root[data-theme="dark"] .correction-input-guide-body { --guide-hit-bg: #6e560c; --guide-hit-fg: #fff3c4; }
+.correction-input-guide p { margin: 0; overflow-wrap: anywhere; }
 .correction-input-guide strong { color: var(--text); }
 .correction-input-guide code { font-family: inherit; font-size: inherit; font-weight: 800; }
 .correction-input-guide .guide-input { color: var(--syntax-chord); }
-.correction-input-guide .guide-output { color: var(--syntax-directive); font-weight: 800; }
-.correction-input-guide .guide-arrow { padding: 0 .22em; color: var(--muted); }
-.correction-input-guide span { color: var(--muted); }
 .correction-input-guide .guide-output { color: var(--syntax-directive); }
+.guide-group h4 { display: flex; flex-wrap: wrap; align-items: baseline; gap: 2px 10px; margin: 6px 0 0; padding: 2px 8px; color: var(--text); background: color-mix(in srgb, var(--panel) 82%, var(--correction-line)); font-size: 13px; }
+.guide-group h4 span { color: var(--muted); font-size: 11px; font-weight: 400; }
+.guide-symbol-list { margin: 0; padding: 0; list-style: none; }
+.guide-symbol { display: grid; grid-template-columns: 34px 146px 50px minmax(0, 1fr); gap: 6px; align-items: center; padding: 2px 4px; border-top: 1px solid color-mix(in srgb, var(--line) 60%, transparent); }
+.correction-input-guide .guide-key, .correction-input-guide .guide-try { border: 1px solid var(--line); border-radius: 4px; white-space: nowrap; }
+.correction-input-guide .guide-key { padding: 0 3px; text-align: center; color: var(--syntax-chord); }
+.correction-input-guide .guide-try { justify-self: start; padding: 0 4px; color: var(--text); }
+.guide-meaning strong { display: block; font-size: 12px; }
+.guide-meaning small { display: block; color: var(--muted); font-size: 10px; }
+.guide-score { display: flex; flex-wrap: wrap; align-items: flex-end; color: var(--muted); }
+.guide-score > span { display: inline-flex; flex-direction: column; padding-right: 1px; }
+.guide-score-marks { font-size: 12px; font-weight: 700; white-space: nowrap; }
+.guide-score-marks b, .guide-score-marks i { margin-right: 2px; font-style: normal; }
+.guide-score-lyric { padding-left: .5em; color: var(--text); font-size: 10px; line-height: 1.3; white-space: nowrap; }
+.guide-hit { border-radius: 3px; color: var(--guide-hit-fg); background: var(--guide-hit-bg); }
+.guide-gone { border: 1px dashed currentColor; border-radius: 3px; opacity: .7; text-decoration: line-through; }
+.correction-input-guide .guide-legend { padding: 4px 8px; border-top: 1px solid var(--line); color: var(--muted); font-size: 11px; }
+.guide-more summary { padding: 4px 8px; color: var(--text); cursor: pointer; font-size: 12px; font-weight: 700; }
+.guide-more summary:focus-visible { outline: 2px solid var(--focus); outline-offset: 1px; }
+.guide-more dl { margin: 0; padding: 0 8px; }
+.guide-more dl > div { display: grid; grid-template-columns: 4.5em minmax(0, 1fr); gap: 8px; padding: 4px 0; border-top: 1px solid color-mix(in srgb, var(--line) 60%, transparent); }
+.guide-more dt { color: var(--text); font-weight: 700; }
+.guide-more dd { margin: 0; color: var(--muted); overflow-wrap: anywhere; }
+.correction-input-guide .guide-toggle { display: none; min-height: 30px; padding: 3px 10px; border: 1px solid var(--correction-line); border-radius: 4px; color: var(--text); background: color-mix(in srgb, var(--panel) 86%, var(--correction-line)); cursor: pointer; font: 700 12px/1 var(--sans); white-space: nowrap; }
+@media (max-width: 699px) {
+  .correction-input-guide .guide-toggle { display: inline-block; }
+  .correction-input-guide.guide-closed .correction-input-guide-body { display: none; }
+  .correction-input-guide.guide-closed { min-height: 0; }
+}
+/* 欄が狭いとき（スマホ幅など）は、意味の下に入力例と結果を並べる */
+@container (max-width: 480px) {
+  .guide-symbol { grid-template-columns: 52px minmax(0, 1fr); row-gap: 2px; padding-block: 4px; }
+  .guide-symbol > .guide-key { justify-self: start; min-width: 34px; }
+  .guide-meaning strong, .guide-meaning small { display: inline; margin-right: 8px; }
+  .guide-meaning strong { font-size: 13px; }
+  .guide-meaning small { font-size: 11px; }
+}
 .status-support-panel { min-width: 0; margin: 0; padding: 9px 12px 12px; border: 1px solid var(--correction-line); border-radius: 5px; background: var(--panel); font-family: var(--editor-font); font-size: var(--ui-font-size); line-height: 1.55; }
 .status-support-panel .auxiliary-panel-heading { margin: -9px -12px 10px; }
 .status-support-panel .status-detail { margin: 0; color: var(--text); font-size: 1em; line-height: 1.55; white-space: pre-line; }

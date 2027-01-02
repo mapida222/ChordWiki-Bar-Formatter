@@ -44,6 +44,8 @@ assert(css.includes("@media (max-width: 380px)"), "very narrow phones must stack
 assert(css.includes("#input-text, #output-text, #final-output-text, #committed-output-text, #final-score-preview { overflow-x: scroll; scrollbar-gutter: stable; }"), "all long-text panes must keep their native horizontal scrollbar visible");
 assert(css.includes("::-webkit-scrollbar:horizontal"), "native horizontal scrollbars must be comfortably thick");
 assert(app.includes("closeCorrectionGuideOnNarrowLayout"), "the row-edit symbol guide must close on narrow screens");
+assert(html.includes('id="guide-toggle"') && html.includes('aria-controls="correction-input-guide-body"'), "narrow screens need a way to open the symbol guide");
+assert(css.includes(".correction-input-guide.guide-closed .correction-input-guide-body { display: none; }"), "the symbol guide can only be folded on narrow screens");
 assert(app.includes("applyMobileSectionCollapse"), "mobile settings and support must apply their initial open state");
 assert(app.includes('window.matchMedia("(max-width: 699px)").matches'), "desktop 03/04 editor alignment must not move the stacked mobile layout");
 assert(app.includes("setMobilePreviewSettingsOpen"), "preview settings must follow the mobile collapse state");

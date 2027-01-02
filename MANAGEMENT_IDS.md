@@ -16,7 +16,7 @@
 |---|---|---|---|
 | `ROW-001` | 行修正の上書き入力 | 有効 | `js/correction-input.js` |
 | `ROW-002` | 行修正内容の変換後への反映 | 有効 | `js/app.js`、`js/converter.js` |
-| `ROW-003` | 行修正記号（0～9、a～i、`*`、`^`、`@`、`s`、小節頭`|`/`/`、`x`、`n`） | 有効 | `index.html`、`js/app.js`、`js/correction-input.js`、`js/converter.js`、`tests/correction-input.test.js` |
+| `ROW-003` | 行修正記号（0～9、a～i、`*`、`^`、`@`、`s`、小節頭`|`/`/`、`x`、`n`）。記号欄は10記号を4区分で表示し、入力例の結果を譜面の形で示す（例は変換結果と一致させる。幅699px以下は閉じて開始） | 有効 | `index.html`、`old.html`、`css/style.css`、`js/app.js`、`js/correction-input.js`、`js/converter.js`、`tests/correction-input.test.js`、`tests/syncopation-regressions.test.js` |
 | `ROW-004` | 変換前編集時の行修正保持 | 有効 | `js/app.js`、`js/converter.js`、`tests/source-edit-correction-preservation.test.js` |
 | `ROW-005` | 行修正の上書き入力と更新キャッシュ対策 | 有効 | `index.html`、`js/app.js`、`tests/correction-key-routing.test.js` |
 | `ROW-006` | 歌詞末尾の1文字と絵文字の間へ補完拍を配置 | 廃止 | 文節を自動判定できないため撤回。長さ記号は小節先頭へまとめる |
