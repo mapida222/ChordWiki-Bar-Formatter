@@ -88,7 +88,29 @@
     return names[slotIndex];
   }
 
+  const scoreDisplayKey = "chordWikiBarFormatter.scoreDisplay.v1";
+  const normalizeScoreDisplay = value => value === "beta" ? "beta" : "classic";
+
+  function setScoreDisplay(group, value) {
+    const display = normalizeScoreDisplay(value);
+    group.ownerDocument.documentElement.dataset.scoreDisplay = display;
+    for (const button of group.querySelectorAll("[data-score-choice]")) {
+      button.setAttribute("aria-pressed", String(button.dataset.scoreChoice === display));
+    }
+    return display;
+  }
+
+  function bindScoreDisplay(group, change) {
+    group.addEventListener("click", event => {
+      const button = event.target.closest("[data-score-choice]");
+      if (button && group.contains(button) && button.getAttribute("aria-pressed") !== "true") {
+        change(setScoreDisplay(group, button.dataset.scoreChoice));
+      }
+    });
+  }
+
   return {
+    scoreDisplayKey, normalizeScoreDisplay, setScoreDisplay, bindScoreDisplay,
     markCorrectionCode,
     configureParser,
     parse,

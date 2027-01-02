@@ -10,7 +10,7 @@
   const spelling = document.querySelector("#window-spelling");
   const doubleSharp = document.querySelector("#window-double-sharp");
   const theoretical = document.querySelector("#window-theoretical");
-  const barsThrough = document.querySelector("#window-bars-through");
+  const scoreDisplay = document.querySelector("#window-score-display");
   const status = document.querySelector("#score-window-status");
   const copy = document.querySelector("#window-copy");
   let channel = null;
@@ -22,7 +22,7 @@
     theoretical: false,
     doubleSharp: "##",
     keySections: [],
-    barsThrough: false,
+    scoreDisplay: "classic",
     theme: "light",
     editorFontStack: 'Meiryo, "Yu Gothic UI", "MS Gothic", sans-serif',
     editorFontSize: 14
@@ -45,7 +45,7 @@
       theoretical: Boolean(candidate.theoretical),
       doubleSharp: candidate.doubleSharp === "x" ? "x" : "##",
       keySections: Array.isArray(candidate.keySections) ? candidate.keySections : [],
-      barsThrough: Boolean(candidate.barsThrough),
+      scoreDisplay: ChordWikiPreview.normalizeScoreDisplay(candidate.scoreDisplay),
       theme: candidate.theme === "dark-gray" ? "dark" : ["dark", "light"].includes(candidate.theme) ? candidate.theme : "light"
     };
   }
@@ -77,8 +77,7 @@
     spelling.value = state.spelling;
     theoretical.checked = state.theoretical;
     doubleSharp.value = state.doubleSharp;
-    barsThrough.checked = state.barsThrough;
-    preview.classList.toggle("bars-through", state.barsThrough);
+    ChordWikiPreview.setScoreDisplay(scoreDisplay, state.scoreDisplay);
     ChordWikiPreview.renderInto(preview, displayedText());
     if (!state.text) preview.innerHTML = '<p class="score-window-empty">元画面で譜面を作成すると、ここへ表示されます。</p>';
   }
@@ -101,7 +100,6 @@
       spelling: spelling.value,
       theoretical: theoretical.checked,
       doubleSharp: doubleSharp.value,
-      barsThrough: barsThrough.checked,
       updatedAt: Date.now()
     });
     const payload = { ...state, source: "score-window" };
@@ -117,7 +115,13 @@
     status.textContent = "表示設定を元画面へ反映しました";
   }
 
-  [transpose, spelling, doubleSharp, theoretical, barsThrough].forEach((control) => control.addEventListener("change", publishControls));
+  try { state.scoreDisplay = ChordWikiPreview.normalizeScoreDisplay(localStorage.getItem(ChordWikiPreview.scoreDisplayKey)); } catch (_error) { /* keep classic */ }
+  ChordWikiPreview.bindScoreDisplay(scoreDisplay, display => {
+    state.scoreDisplay = display;
+    try { localStorage.setItem(ChordWikiPreview.scoreDisplayKey, display); } catch (_error) { /* live channel may still be available */ }
+    publishControls();
+  });
+  [transpose, spelling, doubleSharp, theoretical].forEach((control) => control.addEventListener("change", publishControls));
   transposeDown.addEventListener("click", () => stepTranspose(-1));
   transposeUp.addEventListener("click", () => stepTranspose(1));
   copy.addEventListener("click", async () => {

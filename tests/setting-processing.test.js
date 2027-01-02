@@ -33,10 +33,24 @@ assert(app.includes('else if (/^\\{\\s*key\\s*:/i.test(token)) className = "synt
   'elements.theme.addEventListener("change", () => { applyTheme(elements.theme.value); publishScoreWindow(); markActivity(); });',
   'elements.fontSelect.addEventListener("change", () => { applyEditorFont(elements.fontSelect.value); updateFontCycleButtons(); publishScoreWindow(); markActivity(); });',
   'elements.plainEditBars.addEventListener("change", () => { persistFeatureSettings(); updateRenderedOutputs(); markActivity(); });',
-  'elements.finalBarsThrough.addEventListener("change", () => { persistFeatureSettings(); renderFinalPreview(); markActivity(); });',
   'elements.previewTranspose.addEventListener("change", () => { syncPreviewControlMirrors(); updatePreviewTransposeButtons(); refreshGlobalKeySettings(); });',
   'elements.previewSpelling.addEventListener("change", () => { syncPreviewControlMirrors(); refreshGlobalKeySettings(); });'
 ].forEach((handler) => assert(app.includes(handler), `表示設定の処理経路が変わっています: ${handler}`));
+
+const score = require("../js/preview/chordwiki-preview.js");
+const fakeButtons = ["classic", "beta"].map(mode => ({
+  dataset: { scoreChoice: mode }, setAttribute(key, value) { this[key] = value; }
+}));
+const root = {dataset: {}}, group = {
+  ownerDocument: {documentElement: root}, querySelectorAll: () => fakeButtons
+};
+assert.equal(score.setScoreDisplay(group, "true"), "classic"); // old boolean is not a beta opt-in
+assert.equal(fakeButtons[0]["aria-pressed"], "true");
+assert.equal(score.setScoreDisplay(group, "beta"), "beta");
+assert.equal(root.dataset.scoreDisplay, "beta");
+assert.deepEqual(fakeButtons.map(x=>x["aria-pressed"]), ["false","true"]);
+const change = /bindScoreDisplay\(elements\.scoreDisplay, \(display\) => \{([\s\S]+?)\n  \}\);/.exec(app)?.[1];
+assert(change && /publishScoreWindow/.test(change) && !/renderFinalPreview|Conversion|updateRenderedOutputs/.test(change));
 
 // 手動出力がある場合も、設定変更でoverride層を消さない既存経路を維持する。
 assert(app.includes("if (outputManuallyEdited && !force)"));

@@ -463,7 +463,7 @@
           <label class="preview-control" for="preview-transpose-main"><span>移調</span><span class="preview-transpose-stepper"><select id="preview-transpose-main" aria-label="譜面プレビューの移調"></select><button id="preview-transpose-main-down" type="button" aria-label="移調を半音下げる">▼</button><button id="preview-transpose-main-up" type="button" aria-label="移調を半音上げる">▲</button></span></label>
           <label class="preview-control" for="preview-spelling-main"><span>音名</span><select id="preview-spelling-main" aria-label="シャープ・フラット表記"><option value="sharp">#表記</option><option value="preserve">元表記</option><option value="flat">♭表記</option></select></label>
           <button id="preview-key-settings" class="score-window-button" type="button">キー詳細設定…</button>
-          <label class="final-bar-setting"><input id="final-bars-through" type="checkbox"> <span>小節線を貫通させる</span></label>
+          <span class="score-display-switch" id="final-score-display" role="group" aria-label="譜面の表示"><button type="button" data-score-choice="classic" aria-pressed="true">旧版</button><button type="button" data-score-choice="beta" aria-pressed="false">β版</button></span>
           </div>
         </details>
         <div id="final-output-shell" class="editor-shell">

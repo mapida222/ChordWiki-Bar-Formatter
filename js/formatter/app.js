@@ -2,7 +2,7 @@
   "use strict";
   const $ = (selector) => document.querySelector(selector);
   const elements = {
-    settingsGrid: $("#settings-grid"), settingsAdvanced: $("#settings-advanced"), settingsAdvancedGrid: $("#settings-advanced-grid"), settingsProfilePicker: $("#settings-profile-picker"), settingsRecommendationValues: $("#settings-recommendation-values"), customProfileNameField: $("#custom-profile-name-field"), customProfileName: $("#custom-profile-name"), settingsPanel: $("#settings-panel"), settingsShell: $("#settings-shell"), settingsBody: $("#settings-body"), settingsToggle: $("#settings-toggle"), settingsExampleToggle: $("#settings-example-toggle"), theme: $("#setting-theme"), fontSelect: $("#setting-editor-font"), fontSizeValue: $("#font-size-value"), scrollSync: $("#scroll-sync"), addedBackground: $("#added-background"), plainEditBars: $("#plain-edit-bars"), finalBarsThrough: $("#final-bars-through"), previewTransposeMain: $("#preview-transpose-main"), previewTransposeMainDown: $("#preview-transpose-main-down"), previewTransposeMainUp: $("#preview-transpose-main-up"), previewSpellingMain: $("#preview-spelling-main"), previewTranspose: $("#preview-transpose"), previewTransposeDown: $("#preview-transpose-down"), previewTransposeUp: $("#preview-transpose-up"), previewSpelling: $("#preview-spelling"), previewDoubleSharp: $("#preview-double-sharp"), previewTheoretical: $("#preview-theoretical"), openScoreWindow: $("#open-score-window"),
+    settingsGrid: $("#settings-grid"), settingsAdvanced: $("#settings-advanced"), settingsAdvancedGrid: $("#settings-advanced-grid"), settingsProfilePicker: $("#settings-profile-picker"), settingsRecommendationValues: $("#settings-recommendation-values"), customProfileNameField: $("#custom-profile-name-field"), customProfileName: $("#custom-profile-name"), settingsPanel: $("#settings-panel"), settingsShell: $("#settings-shell"), settingsBody: $("#settings-body"), settingsToggle: $("#settings-toggle"), settingsExampleToggle: $("#settings-example-toggle"), theme: $("#setting-theme"), fontSelect: $("#setting-editor-font"), fontSizeValue: $("#font-size-value"), scrollSync: $("#scroll-sync"), addedBackground: $("#added-background"), plainEditBars: $("#plain-edit-bars"), scoreDisplay: $("#final-score-display"), previewTransposeMain: $("#preview-transpose-main"), previewTransposeMainDown: $("#preview-transpose-main-down"), previewTransposeMainUp: $("#preview-transpose-main-up"), previewSpellingMain: $("#preview-spelling-main"), previewTranspose: $("#preview-transpose"), previewTransposeDown: $("#preview-transpose-down"), previewTransposeUp: $("#preview-transpose-up"), previewSpelling: $("#preview-spelling"), previewDoubleSharp: $("#preview-double-sharp"), previewTheoretical: $("#preview-theoretical"), openScoreWindow: $("#open-score-window"),
     correctionCard: $(".correction-card"), correctionHeading: $(".correction-card .editor-heading"), correctionContext: $(".correction-context-bar"), outputHeading: $(".output-card .editor-heading"), outputSettingsToggle: $("#output-settings-toggle"), outputSettingsMobile: $("#output-settings-mobile"), previewSettingsToggle: $("#preview-settings-toggle"), previewSettingsMobile: $("#preview-settings-mobile"), removalControls: $(".removal-controls"), correction: $("#correction-text"), input: $("#input-text"), output: $("#output-text"), finalOutput: $("#final-output-text"), finalPreview: $("#final-score-preview"), committedOutput: $("#committed-output-text"),
     workspace: $(".workspace"), fontPanel: $(".font-panel"), displaySettingsShell: $("#display-settings-shell"), displaySettingsToggle: $("#display-settings-toggle"), correctionGuide: $(".correction-input-guide"), guideToggleAll: $("#guide-toggle-all"), correctionShell: $("#correction-shell"), inputShell: $("#input-shell"), outputShell: $("#output-shell"), finalOutputShell: $("#final-output-shell"),
     correctionLines: $("#correction-lines"), correctionModes: $("#correction-modes"), correctionGrid: $("#correction-grid"), inputLines: $("#input-lines"), outputLines: $("#output-lines"), finalOutputLines: $("#final-output-lines"), committedOutputLines: $("#committed-output-lines"),
@@ -210,7 +210,7 @@
   const SETTINGS_EXAMPLES_OPEN_STORAGE_KEY = "chordWikiBarFormatter.settingsExamplesOpen.v1";
   const THEME_STORAGE_KEY = "chordWikiBarFormatter.theme.v1";
   const PLAIN_EDIT_BARS_STORAGE_KEY = "chordWikiBarFormatter.plainEditBars.v1";
-  const FINAL_BARS_THROUGH_STORAGE_KEY = "chordWikiBarFormatter.finalBarsThrough.v1";
+  let scoreDisplay = "classic";
   const PREVIEW_TRANSPOSE_STORAGE_KEY = "chordWikiBarFormatter.previewTranspose.v2";
   const PREVIEW_SPELLING_STORAGE_KEY = "chordWikiBarFormatter.previewSpelling.v1";
   const PREVIEW_THEORETICAL_STORAGE_KEY = "chordWikiBarFormatter.previewTheoretical.v1";
@@ -1631,7 +1631,7 @@
       theoretical: elements.previewTheoretical.checked,
       doubleSharp: "##",
       keySections: [],
-      barsThrough: elements.finalBarsThrough.checked,
+      scoreDisplay,
       theme: elements.theme.value,
       editorFont: elements.fontSelect.value,
       editorFontStack: getComputedStyle(document.documentElement).getPropertyValue("--editor-font").trim(),
@@ -1645,7 +1645,6 @@
     scoreWindowBridge.publish(scoreWindowPayload());
   }
   function renderFinalPreview() {
-    elements.finalPreview.classList.toggle("bars-through", elements.finalBarsThrough.checked);
     // finalOutput already contains the exact, measure-aware hyphen omission
     // result. The score preview must not hide every `----` token by CSS,
     // because split rhythms such as 35/53/335 are intentionally retained.
@@ -1785,7 +1784,6 @@
         removalLinked,
         lyricHyphenMode: elements.lyricHyphenMode.value,
         plainEditBars: elements.plainEditBars.checked,
-        finalBarsThrough: elements.finalBarsThrough.checked,
         previewTranspose: Number.parseInt(elements.previewTranspose.value, 10) || 0,
         previewSpelling: elements.previewSpelling.value,
         previewTheoretical: elements.previewTheoretical.checked,
@@ -1866,7 +1864,6 @@
   }
   function persistFeatureSettings() {
     localStorage.setItem(PLAIN_EDIT_BARS_STORAGE_KEY, String(elements.plainEditBars.checked));
-    localStorage.setItem(FINAL_BARS_THROUGH_STORAGE_KEY, String(elements.finalBarsThrough.checked));
     localStorage.setItem(PREVIEW_TRANSPOSE_STORAGE_KEY, elements.previewTranspose.value);
     localStorage.setItem(PREVIEW_SPELLING_STORAGE_KEY, elements.previewSpelling.value);
     localStorage.setItem(PREVIEW_THEORETICAL_STORAGE_KEY, String(elements.previewTheoretical.checked));
@@ -1915,7 +1912,6 @@
       : (state.hideLyricHyphens ? "minimize" : "target");
     updateLyricHyphenControls();
     elements.plainEditBars.checked = Boolean(state.plainEditBars);
-    elements.finalBarsThrough.checked = Boolean(state.finalBarsThrough);
     elements.previewTranspose.value = String(Math.max(window.ChordWikiTranspose.transposeMin, Math.min(window.ChordWikiTranspose.transposeMax, Number(state.previewTranspose) || 0)));
     elements.previewSpelling.value = ["preserve", "sharp", "flat"].includes(state.previewSpelling) ? state.previewSpelling : "preserve";
     syncPreviewControlMirrors();
@@ -1991,7 +1987,6 @@
     const draftSections = draftKeySectionSettings();
     const transposed = window.ChordWikiTranspose.transposeText(elements.finalOutput.value, elements.previewTranspose.value, elements.previewSpelling.value, elements.previewTheoretical.checked, draftSections, "##");
     const text = addKeySectionPreviewDirectives(transposed, sections, draftSections);
-    elements.keySettingsPreview.classList.toggle("bars-through", elements.finalBarsThrough.checked);
     window.ChordWikiPreview.renderInto(elements.keySettingsPreview, text);
     keyPreviewTargets = [];
     const model = window.ChordWikiPreview.parse(text);
@@ -2139,7 +2134,6 @@
     elements.historyTextPreview.textContent = "";
     elements.historyTextPreview.hidden = true;
     elements.historyPreview.hidden = false;
-    elements.historyPreview.classList.remove("bars-through");
     elements.historyPreview.innerHTML = '<p class="history-preview-empty">履歴を選択すると、譜面全体を確認できます。</p>';
     setHistoryPreviewMode(historyPreviewMode);
   }
@@ -2171,7 +2165,6 @@
     elements.historyPreviewDate.textContent = formatSavedAt(entry.savedAt);
     elements.historyRestore.disabled = false;
     elements.historyPreviewTabs.hidden = false;
-    elements.historyPreview.classList.toggle("bars-through", Boolean(entry.settings?.finalBarsThrough));
     setHistoryPreviewMode(historyPreviewMode);
   }
   const DAMAGED_SOURCE_LABELS = {
@@ -2609,7 +2602,11 @@
     markActivity();
   });
   elements.plainEditBars.addEventListener("change", () => { persistFeatureSettings(); updateRenderedOutputs(); markActivity(); });
-  elements.finalBarsThrough.addEventListener("change", () => { persistFeatureSettings(); renderFinalPreview(); markActivity(); });
+  window.ChordWikiPreview.bindScoreDisplay(elements.scoreDisplay, (display) => {
+    scoreDisplay = display;
+    localStorage.setItem(window.ChordWikiPreview.scoreDisplayKey, display);
+    publishScoreWindow();
+  });
   function refreshGlobalKeySettings() {
     persistFeatureSettings();
     renderFinalPreview();
@@ -2639,7 +2636,10 @@
     updatePreviewTransposeButtons();
     elements.previewTheoretical.checked = Boolean(payload.theoretical);
     if (Array.isArray(payload.keySections)) keySectionSettings = payload.keySections;
-    elements.finalBarsThrough.checked = Boolean(payload.barsThrough);
+    if (payload.scoreDisplay === "classic" || payload.scoreDisplay === "beta") {
+      scoreDisplay = window.ChordWikiPreview.setScoreDisplay(elements.scoreDisplay, payload.scoreDisplay);
+      localStorage.setItem(window.ChordWikiPreview.scoreDisplayKey, scoreDisplay);
+    }
     persistFeatureSettings();
     renderFinalPreview();
   }
@@ -4450,7 +4450,7 @@
   document.documentElement.classList.add("colorized-editors", "bold-chords");
   elements.addedBackground.checked = localStorage.getItem(ADDED_BACKGROUND_STORAGE_KEY) !== "false";
   elements.plainEditBars.checked = localStorage.getItem(PLAIN_EDIT_BARS_STORAGE_KEY) === "true";
-  elements.finalBarsThrough.checked = localStorage.getItem(FINAL_BARS_THROUGH_STORAGE_KEY) === "true";
+  scoreDisplay = window.ChordWikiPreview.setScoreDisplay(elements.scoreDisplay, localStorage.getItem(window.ChordWikiPreview.scoreDisplayKey));
   elements.previewTranspose.value = String(Math.max(window.ChordWikiTranspose.transposeMin, Math.min(window.ChordWikiTranspose.transposeMax, Number(localStorage.getItem(PREVIEW_TRANSPOSE_STORAGE_KEY)) || 0)));
   const savedPreviewSpelling = localStorage.getItem(PREVIEW_SPELLING_STORAGE_KEY) || "preserve";
   elements.previewSpelling.value = ["preserve", "sharp", "flat"].includes(savedPreviewSpelling) ? savedPreviewSpelling : "preserve";
