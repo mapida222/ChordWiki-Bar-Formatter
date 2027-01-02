@@ -6,7 +6,7 @@ html[data-theme="dark"] body .ui.ui.ui :is(button,summary):not(:disabled):hover{
 html[data-theme="dark"] body .ui.ui.ui .lab-bar .ui-tabs button{background-color:var(--ui-soft)!important;color:var(--muted)!important}
 html[data-theme="dark"] body .ui.ui.ui a.realtime-editor-open{background-color:var(--panel)!important;color:var(--text)!important;border-color:var(--ui-line)!important}
 html[data-theme="dark"] body .ui.ui.ui.ui button.ui-primary{background-color:var(--text)!important;color:var(--bg)!important;border-color:var(--text)!important}
-html[data-theme="dark"] body .ui .ui-row h2,html[data-theme="dark"] body .ui label,html[data-theme="dark"] body .ui .preview-control>span,html[data-theme="dark"] body .ui .final-bar-setting>span{color:var(--text)!important}
+html[data-theme="dark"] body .ui .ui-row h2,html[data-theme="dark"] body .ui label,html[data-theme="dark"] body .ui .preview-control>span,html[data-theme="dark"] body .ui .score-display-switch>span{color:var(--text)!important}
 
 /* 行として認識していない行（切り替えの対象がない行）には状態を出さない */
 html.row-edit-a10 body .correction-mode-row[data-a10-tag="auto"]:not(:has(.a10-switch))::after,html.row-edit-a10 body .correction-mode-row[data-lab-state=""]::after{display:none!important}
@@ -51,7 +51,7 @@ html body .ui.ui .lab-top{justify-content:flex-end!important}
 html body .ui.ui .lab-top>h2{margin-right:auto!important}
 html body .ui.ui .lab-top .preview-controls{margin-left:0!important;justify-content:flex-end!important}
 html body .ui.ui .lab-top .lab-group.ui-right{margin-left:0!important}
-html body .ui.ui .lab-top .final-bar-setting{order:-1}
+html body .ui.ui .lab-top .score-display-switch{order:-1}
 /* 記号の一覧は左の色線を付けない */
 html body details.guide-item,html[data-theme="dark"] body .ui.ui details.guide-item{border-left:0!important}
 html.row-edit-a10 body .lab-body .compare-active{background:transparent!important;box-shadow:none!important}

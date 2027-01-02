@@ -25,7 +25,7 @@
       </select></label>
       <label class="preview-control" for="window-double-sharp"><span>重♯</span><select id="window-double-sharp" aria-label="ダブルシャープ表記"><option value="##">##</option><option value="x">x</option></select></label>
       <label class="final-bar-setting" title="{key:}ごとに転調を判定し、bb・##を含む異名同音を使い分けます"><input id="window-theoretical" type="checkbox"> <span>キー・転調に合わせて異名同音を自動選択</span></label>
-      <label class="final-bar-setting"><input id="window-bars-through" type="checkbox"> <span>小節線を貫通させる</span></label>
+      <span class="score-display-switch" id="window-score-display" role="group" aria-label="譜面の表示"><button type="button" data-score-choice="classic" aria-pressed="true">旧版</button><button type="button" data-score-choice="beta" aria-pressed="false">β版</button></span>
       <button id="window-copy" class="score-window-button" type="button">表示中の譜面をコピー</button>
     </div>
   </header>
