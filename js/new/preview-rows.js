@@ -63,6 +63,18 @@ export function createPreviewRows(w) {
     current = corr.value.slice(0, corr.selectionStart).split('\n').length - 1;
     [...list.children].forEach((row, i) => row.classList.toggle('lab-current', i === current));
   };
+  // The visible preview is a clone. Keep selection in sync without redrawing or scrolling.
+  d.addEventListener("cbf:linked-position", () => {
+    list.querySelectorAll(".correction-code-selected").forEach(el => el.classList.remove("correction-code-selected"));
+    const original = preview.querySelector(".correction-code-selected");
+    if (!original) return;
+    const row = original.closest("[data-source-line]");
+    if (!row) return;
+    const clone = list.children[[...preview.children].indexOf(row)];
+    const selector = ".cw-code-token, .cw-rhythm-token";
+    const slot = [...row.querySelectorAll(selector)].indexOf(original);
+    clone?.querySelectorAll(selector)[slot]?.classList.add("correction-code-selected");
+  });
   for (const ev of ['click', 'keyup', 'input']) corr.addEventListener(ev, mark);
   // キー入力で下の端の行へ移った時は、その下の1行も見えるところまで送る（クリックでは動かさない）
   const keepRowBelow = () => w.requestAnimationFrame(() => {
