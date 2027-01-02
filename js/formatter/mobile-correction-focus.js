@@ -19,6 +19,7 @@
   heading.setAttribute("tabindex", "-1");
   let active = false;
   let lineIndex = 0;
+  let slotIndex = -1;
   let lastVisibleLine = -1;
   let framePending = false;
   const originalInputMode = editor.getAttribute("inputmode");
@@ -56,13 +57,14 @@
       card.style.setProperty(name, value);
       toolbar.style.setProperty(name, value);
     }
-    rowLabel.textContent = `${lineIndex + 1}行目を編集中`;
     const text = output.value.split(/\r\n|\r|\n/)[lineIndex] || "";
     result.textContent = text || "（空行）";
     if (preview && window.ChordWikiPreview && text !== lastResult) {
       window.ChordWikiPreview.renderInto(preview, text);
       lastResult = text;
     }
+    const selected = window.ChordWikiPreview?.markCorrectionCode(preview, text, slotIndex, window.CBFConverter?.isChordSymbol);
+    rowLabel.textContent = (lineIndex + 1) + "行目を編集中" + (selected ? "｜" + selected : "");
     // Layout owns scrolling only; the original app still owns values, selection,
     // slots, composition and Undo. Never reparent or replace the focused editor.
     if (lastVisibleLine !== lineIndex) {
@@ -104,6 +106,7 @@
   }
   document.addEventListener("cbf:linked-position", (event) => {
     lineIndex = Math.max(0, event.detail.lineIndex);
+    slotIndex = event.detail.slotIndex;
     schedule();
   });
   const requestStart = () => window.requestAnimationFrame(() => {

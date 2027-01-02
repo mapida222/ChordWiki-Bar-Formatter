@@ -72,7 +72,24 @@
     renderer.renderInto(element, parse(text));
   }
 
+  // Do not guess if a renderer omitted or re-ordered a chord.
+  function markCorrectionCode(row, source, slotIndex, isChord) {
+    if (!row) return null;
+    row.querySelectorAll(".correction-code-selected").forEach(el => el.classList.remove("correction-code-selected"));
+    if (!Number.isInteger(slotIndex) || slotIndex < 0 || !source || typeof isChord !== "function") return null;
+    const names = [...source.matchAll(/\[([^\[\]\r\n]+)\]/g)]
+      .map(match => match[1]).filter(name => name === "○" || isChord(name));
+    const nodes = [...row.querySelectorAll(".cw-code-token, .cw-rhythm-token")]
+      .filter(node => node.classList.contains("cw-code-token") || node.textContent.trim() === "○");
+    if (names.length !== nodes.length || !names.every((name, index) => name === nodes[index].textContent.trim())) return null;
+    const token = nodes[slotIndex];
+    if (!token) return null;
+    token.classList.add("correction-code-selected");
+    return names[slotIndex];
+  }
+
   return {
+    markCorrectionCode,
     configureParser,
     parse,
     render,

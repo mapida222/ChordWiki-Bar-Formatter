@@ -140,6 +140,8 @@
   let authoredWhiteNoteCounts = [];
   let linkedLineIndex = -1;
   let linkedSlotIndex = -1;
+  let linkedCorrectionSelection = false;
+  const correctionPreviewTextByRow = new WeakMap();
   let correctionSymbolOffset = -1;
   let correctionCaretMode = "slot";
   let correctionUndoStack = [];
@@ -834,6 +836,7 @@
     const selection = CBFCorrectionInput.slotSelection(lines[resolvedLine] || "", slotIndex);
     linkedLineIndex = resolvedLine;
     linkedSlotIndex = selection?.index ?? -1;
+    linkedCorrectionSelection = true;
     correctionCaretMode = "slot";
     const lineOffset = correctionLineOffset(resolvedLine);
     const start = selection ? lineOffset + selection.start : lineOffset;
@@ -920,9 +923,16 @@
     elements.correctionPosition.textContent = `${linkedLineIndex + 1}行目｜${resolvedIndex + 1}番目 ${correctionTargetAt(linkedLineIndex, resolvedIndex)}｜${slot.character}＝${correctionBeatLabel(slot.character)}`;
   }
   function applyPreviewActiveLine() {
-    elements.finalPreview?.querySelectorAll("[data-source-line]").forEach((line) => {
+    const preview = elements.finalPreview;
+    preview?.querySelectorAll(".correction-code-selected").forEach(token => token.classList.remove("correction-code-selected"));
+    let selectedRow;
+    preview?.querySelectorAll("[data-source-line]").forEach((line) => {
       line.classList.toggle("compare-active", Number(line.dataset.sourceLine) === linkedLineIndex);
+      if (line.classList.contains("compare-active")) selectedRow = line;
     });
+    if (linkedCorrectionSelection && selectedRow) {
+      window.ChordWikiPreview?.markCorrectionCode(selectedRow, correctionPreviewTextByRow.get(selectedRow), linkedSlotIndex, CBFConverter.isChordSymbol);
+    }
   }
   function keepPreviewLineInView() {
     if (window.matchMedia("(max-width: 699px)").matches || linkedLineIndex < 0) return;
@@ -968,6 +978,7 @@
   function updateActivePosition(textarea, _gutter, activate = false, eventType = "") {
     const shouldAutoFollowActiveLine = eventType === "keyup" || eventType === "input";
     if (activate) {
+      linkedCorrectionSelection = textarea === elements.correction;
       linkedLineIndex = activeLineIndex(textarea);
       linkedSlotIndex = slotIndexAt(textarea, linkedLineIndex, lineColumnAtSelection(textarea));
       if (textarea === elements.correction && textarea.selectionEnd - textarea.selectionStart <= 1) {
@@ -1647,7 +1658,10 @@
       previewText.split(/\r\n|\r|\n/).forEach((sourceLine, sourceLineIndex) => {
         if (/^\s*#/.test(sourceLine)) return;
         const previewRow = previewRows[previewRowIndex++];
-        if (previewRow) previewRow.dataset.sourceLine = String(sourceLineIndex);
+        if (previewRow) {
+          previewRow.dataset.sourceLine = String(sourceLineIndex);
+          correctionPreviewTextByRow.set(previewRow, sourceLine);
+        }
       });
     }
     applyPreviewActiveLine();

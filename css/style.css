@@ -558,6 +558,7 @@ main { padding: 12px 0 28px; }
 .cw-link a { color: #1683ff; text-decoration: underline; text-underline-offset: 2px; }
 .cw-blank { height: 1em; }
 .cw-score-line { display: block; width: max-content; min-width: 100%; margin: 1em 0; line-height: 1.5; white-space: pre; }
+.correction-code-selected { border-radius: 3px; color: var(--text); background: color-mix(in srgb, var(--focus) 34%, var(--panel)); box-shadow: inset 0 -2px 0 var(--focus); }
 .cw-score-line.compare-active { border-radius: 3px; background: color-mix(in srgb, var(--focus) 16%, transparent); }
 .cw-segment { position: static; display: inline; }
 .cw-chord { position: relative; top: -1.1em; color: var(--syntax-chord); font-family: sans-serif; font-size: 100%; line-height: inherit; white-space: nowrap; }
